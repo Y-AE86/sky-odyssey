@@ -134,6 +134,7 @@
   };
   const bodyTrailMs=210, weaponTrailCount=4, atlasHitDelay=80;
   const shockwaveMs=260, chromaticMs=100;
+  const bloomThreshold=.62, bloomStrength=.55;
   // Filter coordinates describe the captured rectangle in CSS pixels. inputSize
   // and inputClamp are supplied by Pixi for the actual DPR and pooled texture.
   const impactFragment=`
@@ -143,6 +144,7 @@
     uniform vec4 inputSize, inputClamp, outputFrame;
     uniform vec2 uCenter, uSplitCenter, uSplitExtentInv;
     uniform float uRadius, uWidth, uAmplitude, uGlint, uSplit, uImpactGrade;
+    uniform float uBloomThreshold, uBloomStrength;
 
     void main() {
       vec2 uv = vTextureCoord;
@@ -186,7 +188,23 @@
         float silver = smoothstep(0.19, 0.78, luma) * color.a;
         color.rgb = mix(color.rgb, vec3(silver), uImpactGrade);
       }
-      gl_FragColor = color + vec4(vec3(0.72, 0.88, 1.0) * glint, glint);
+      vec4 result = color + vec4(vec3(0.72, 0.88, 1.0) * glint, glint);
+      if (uBloomStrength > 0.0) {
+        vec2 stepUV = inputSize.zw * 2.4;
+        vec3 bloom = vec3(0.0);
+        for (int y = -1; y <= 1; ++y) {
+          for (int x = -1; x <= 1; ++x) {
+            vec2 offset = vec2(float(x), float(y)) * stepUV;
+            vec3 sampleLight = texture2D(uSampler, clamp(uv + offset, inputClamp.xy, inputClamp.zw)).rgb;
+            float luma = dot(sampleLight, vec3(0.299, 0.587, 0.114));
+            bloom += sampleLight * max(0.0, luma - uBloomThreshold);
+          }
+        }
+        vec3 bloomOut = bloom * (uBloomStrength / 9.0);
+        result.rgb += bloomOut;
+        result.a = clamp(result.a + max(bloomOut.r, max(bloomOut.g, bloomOut.b)), 0.0, 1.0);
+      }
+      gl_FragColor = result;
     }`;
 
   class CameraImpulses {
@@ -195,7 +213,8 @@
       this.area=new P.Rectangle();
       const create=()=>new P.Filter(undefined,impactFragment,{
         uCenter:new Float32Array(2),uSplitCenter:new Float32Array(2),uSplitExtentInv:new Float32Array(2),
-        uRadius:0,uWidth:1,uAmplitude:0,uGlint:0,uSplit:0,uImpactGrade:0
+        uRadius:0,uWidth:1,uAmplitude:0,uGlint:0,uSplit:0,uImpactGrade:0,
+        uBloomThreshold:bloomThreshold,uBloomStrength:0
       });
       this.shockwaveFilter=create();
       this.chromaticFilter=create();
@@ -219,6 +238,8 @@
       const filter=this.wave ? this.shockwaveFilter : this.chromaticFilter;
       const u=filter.uniforms;
       u.uImpactGrade=grade;
+      u.uBloomThreshold=bloomThreshold;
+      u.uBloomStrength=bloomStrength;
       if(this.wave) {
         const wave=this.wave, t=clamp((time-wave.time)/shockwaveMs);
         if(wave.targets) {
@@ -262,6 +283,7 @@
       this.area.width=w;
       this.area.height=h;
       if(this.current!==filter) {
+        if(this.current)this.current.uniforms.uBloomStrength=0;
         this.layer.filterArea=this.area;
         this.layer.filters=[filter];
         this.current=filter;
@@ -269,6 +291,7 @@
     }
     detach() {
       if(!this.current)return;
+      this.current.uniforms.uBloomStrength=0;
       this.layer.filters=null;
       this.layer.filterArea=null;
       this.current=null;
@@ -279,7 +302,8 @@
       if(split)active.push('chromatic');
       return {active,shockwave:wave ? {x:wave.x,y:wave.y,radius:wave.radius,amplitude:wave.amplitude,
         progress:wave.progress,duration:shockwaveMs} : null,
-        chromatic:split ? {offset:split.offset,progress:split.progress,duration:chromaticMs} : null};
+        chromatic:split ? {offset:split.offset,progress:split.progress,duration:chromaticMs} : null,
+        bloom:wave || split ? {threshold:bloomThreshold,strength:bloomStrength} : null};
     }
     destroy() {
       this.detach();
@@ -1758,7 +1782,7 @@
       return {renderer:this.app?'pixi-webgl':'canvas2d',resolution:this.ratio, canvas:[this.canvas.width,this.canvas.height],
         lighting:this.lighting || null,
         camera:{zoom:this.camera.zoom,x:this.camera.x,y:this.camera.y,kick:!!this.camera.kick,focus:this.camera.focus,
-          hitstopRemaining:this.hitstopRemaining,filters:this.impulses?.inspect() || {active:[],shockwave:null,chromatic:null},
+          hitstopRemaining:this.hitstopRemaining,filters:this.impulses?.inspect() || {active:[],shockwave:null,chromatic:null,bloom:null},
           flashStart:this.flashStart,flashAlpha:Number(this.impactFlash.style.opacity),flashDuration:impactFlashMs,
           pulseClock:this.impactRings.at(-1)?.start ?? null,ringCount:this.impactRings.length,ringDuration:impactRingMs,
           returnPulse:this.lastReturnPulse},

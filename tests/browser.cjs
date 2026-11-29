@@ -544,8 +544,10 @@ async function runGacha(p,spec) {
   await checkBleed(p,spec,'gacha');
   await screenForReview(p,spec,'gacha');
   const initial=await state(p);
+  await panel(p,'pool','up').click();
   await panel(p,'rates').click();assert((await p.getByRole('dialog').innerText()).includes('75%'));
-  await panel(p,'dismiss').click();await panel(p,'draw',1).click();
+  await panel(p,'dismiss').click();await panel(p,'pool','standard').click();
+  await panel(p,'draw',1).click();
   assert.equal(await p.locator('.pn-result-card').count(),1);
   await panel(p,'dismiss').click();await panel(p,'pool','up').click();
   await panel(p,'draw',10).click();assert.equal(await p.locator('.pn-result-card').count(),10);
@@ -584,7 +586,7 @@ async function runSaveDialog(p,spec) {
   assert.deepEqual(event.event.days,[1]);assert.equal(event.tickets,beforeEvent.tickets+1);assert.equal(event.cores,beforeEvent.cores+5);
   await action(p,'event').click();assert((await p.getByRole('dialog').innerText()).includes('今日补给已领取'));
   await action(p,'close').click();await action(p,'shop').click();assert((await p.getByRole('dialog').innerText()).includes('160'));
-  await auditArt(p,'shop','[role=dialog]',['item_gem','item_ticket']);
+  await auditArt(p,'shop','[role=dialog]',['item_ticket','ui_btn_gold']);
   await action(p,'close').click();
   await action(p,'atlas').click();assert.equal(await p.locator('[data-entry]').count(),playable.length);
   const catalog=await p.evaluate(()=>Sky.D.heroes.map(({id,faction})=>({id,faction})));
@@ -1565,8 +1567,15 @@ async function run(browser,origin,spec) {
     assert.deepEqual(after.formation,before.formation);assert.equal(after.cleared,before.cleared);
     assert.deepEqual(after.pity,before.pity);
     await exerciseLateGameArt(p,spec);
+    // These legacy probes assert the atlas fallback. The CG path has its own suite.
+    const vfxVideoIds=await p.evaluate(()=>{
+      const ids=Sky.vfxVideoIds;
+      Sky.vfxVideoIds=[];
+      return ids;
+    });
     const wave3=await illustratedParty(p,spec);
     const wave5={natural:wave3.h06Vfx,teammateEffects:wave3.teammateEffects,skipped:await exerciseVfxCutSkip(p,spec)};
+    await p.evaluate(ids=>{Sky.vfxVideoIds=ids;},vfxVideoIds);
     delete wave3.h06Vfx;delete wave3.teammateEffects;
     wave5.offlinePackRequests=requested.filter(url=>url.endsWith('/offline-vfx.js')).length;
     // The full campaign exercise also reloads the app once to verify save compatibility.

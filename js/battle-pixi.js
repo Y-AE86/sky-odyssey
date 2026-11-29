@@ -441,7 +441,7 @@
   class BattleCamera {
     constructor() {this.reset();}
     reset() {
-      this.zoom=1; this.x=this.y=this.focus=0;
+      this.zoom=1; this.x=this.y=this.focus=this.kickX=this.kickY=0;
       this.aim={x:.5,y:.5}; this.kick=null; this.move=null;
     }
     frame(aim,time) {
@@ -468,13 +468,16 @@
         if(t===1)this.kick=null;
       }
       const zoom=1+.115*this.focus+punch;
-      const gutter=Math.max(6,w*.007);
-      // Fit the current pose rectangles, including weapons, lunge and recoil.
-      // Only spend as much horizontal camera movement as the frame can carry.
+      const overflow=this.kick?9:0;
+      const gutter=Math.max(6,w*.007,overflow);
+      // Fit the lineup first, then let the kick spend the inset down to the screen edge.
       this.zoom=right>left ? Math.min(zoom,(w-2*gutter)/(right-left)) : zoom;
-      const desiredX=(1-this.zoom)*this.aim.x*w+(.5-this.aim.x)*.16*this.focus*w+dx;
-      this.x=Math.max(gutter-left*this.zoom,Math.min(w-gutter-right*this.zoom,desiredX));
+      const minX=gutter-left*this.zoom, maxX=w-gutter-right*this.zoom;
+      const desiredX=(1-this.zoom)*this.aim.x*w+(.5-this.aim.x)*.16*this.focus*w;
+      const framedX=Math.max(minX,Math.min(maxX,desiredX));
+      this.x=Math.max(minX-overflow,Math.min(maxX+overflow,framedX+dx));
       this.y=(1-this.zoom)*this.aim.y*h+(.51-this.aim.y)*.12*this.focus*h+dy;
+      this.kickX=dx; this.kickY=dy;
     }
   }
   class BattleScene {
@@ -520,7 +523,9 @@
       this.rim.setAttribute('aria-hidden','true');
       this.rim.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:2;opacity:0';
       host.append(this.domLayer,this.canvas);
-      (document.querySelector('#bleed[data-page="battle"]') || host).append(this.rim);
+      const backdrop=document.querySelector('#bleed[data-page="battle"]');
+      this.backdrop=powerSave?null:backdrop;
+      (backdrop || host).append(this.rim);
       // Avoid consuming two WebGL contexts just to test support. Renderer's exception
       // uses a fresh canvas, since a canvas cannot switch its context type.
       try {
@@ -1062,8 +1067,8 @@
         const source=this.byKey[hit.source] || attacker;
         const dx=(n.x-source.x)*this.w,dy=(n.y-source.y)*this.h,dist=Math.hypot(dx,dy)||1;
         const dir={x:dx/dist,y:dy/dist};
-        const requested=finisher?90:guardBreak?80:hit.crit?74:accent?68:
-          split?32+Math.round(10*progression):24+Math.round(4*progression);
+        const requested=finisher?120:guardBreak?100:hit.crit?90:accent?85:
+          split?55+Math.round(10*progression):45+Math.round(4*progression);
         const hold=allowHold?Math.min(requested,meta.holdLimit ?? Infinity):0;
         this.hitstopRemaining=Math.max(this.hitstopRemaining,hold);
         const strength=hit.periodic?.34:heavy?1:light?.69:.82;
@@ -1074,7 +1079,7 @@
           localSpark:!this.powerSave,beat:meta.beat,beats:meta.beats};
         if(!this.powerSave){
           const strong=finisher || hit.crit;
-          const power=strong?.012:heavy?.0085:light?.0023:ultimate?.0048:.0035;
+          const power=strong?.0192:heavy?.0136:light?.0037:ultimate?.0077:.0056;
           if(!hit.periodic && (!meta.sharedBeat || strong) && !presentation?.collapsed)
             this.camera.strike(dir,power,this.feedbackClock,!!presentation);
           const size=n.pose?.size ?? this.h*.204*n.depth*n.magnification;
@@ -1090,7 +1095,7 @@
       }else{
         if(hit.kind==='heal' && (!quietSupport || hit.amount>0))this.vfx?.healRing(n.key,effectClock);
         if(finisher && allowHold && !quietSupport){
-          const hold=Math.min(65,meta.holdLimit ?? Infinity);
+          const hold=Math.min(100,meta.holdLimit ?? Infinity);
           this.hitstopRemaining=Math.max(this.hitstopRemaining,hold);
           this.camera.strike({x:this.byKey[actor].side==='ally'?.70:-.70,y:-.52},.009,this.feedbackClock);
           this.lastImpact={actor,target:n.key,critical:false,finisher,hold,sparks:0,beat:meta.beat,beats:meta.beats};
@@ -1345,7 +1350,7 @@
       const response=!this.powerSave && age<145 ? force : 0;
       const spring=response ? response*(-Math.exp(-age/21)+.54*Math.sin(age*.118)*Math.exp(-age/50)) : 0;
       const jitter=response ? response*(1-age/145)*Math.exp(-age/58) : 0;
-      const shakeX=jitter ? Math.sin(age*.247+.46)*w*.0033*jitter : 0;
+      const shakeX=jitter ? Math.sin(age*.247+.46)*w*.007*jitter : 0;
       const shakeY=jitter ? Math.cos(age*.29)*h*.0020*jitter : 0;
       const x=ground.x+shakeX,y=ground.y-lift+shakeY;
       const actionPose=n.rigPose || n.basicPose;
@@ -1483,6 +1488,39 @@
         c.restore();
       }
     }
+    shakeBackdrop(dx,dy) {
+      const backdrop=this.backdrop, active=!!(dx || dy);
+      if(!backdrop || (!active && !this.backdropKick))return;
+      const domain=active?backdrop.querySelector('.battle-domain img'):null;
+      if(this.shakenDomain && this.shakenDomain!==domain){
+        this.shakenDomain.style.translate='';
+        this.shakenDomain.style.scale='';
+      }
+      this.shakenDomain=domain;
+      if(!active){
+        this.backdropKick.hidden=true;
+        return;
+      }
+      if(!this.backdropKick){
+        const layer=document.createElement('div');
+        layer.className='battle-backdrop-kick';
+        layer.setAttribute('aria-hidden','true');
+        layer.style.cssText='position:absolute;inset:0;z-index:-1;pointer-events:none;background:center/cover no-repeat';
+        layer.style.backgroundImage=backdrop.style.backgroundImage;
+        backdrop.prepend(layer);
+        this.backdropKick=layer;
+      }
+      // Keep the existing cover crop and expand only enough to cover the translated edges.
+      const overscan=1+2*Math.max(Math.abs(dx)/this.w,Math.abs(dy)/this.h);
+      const translate=dx+'px '+dy+'px';
+      this.backdropKick.hidden=false;
+      this.backdropKick.style.translate=translate;
+      this.backdropKick.style.scale=overscan;
+      if(domain){
+        domain.style.translate=translate;
+        domain.style.scale=overscan;
+      }
+    }
     render(time,effectClock=0,speed=1) {
       if (!this.ready || this.disposed || !this.w) return;
       if (window.devicePixelRatio !== this.ratio) this.resize();
@@ -1498,6 +1536,7 @@
         right=Math.max(right,n.pose.right);
       }
       cam.update(this.feedbackClock,w,h,left,right);
+      this.shakeBackdrop(cam.kickX,cam.kickY);
       if(this.app){
         this.battleCamera.position.set(cam.x,cam.y); this.battleCamera.scale.set(cam.zoom);
         this.contactFxLayer?.position.set(cam.x,cam.y); this.contactFxLayer?.scale.set(cam.zoom);
@@ -1662,6 +1701,8 @@
     destroy() {
       this.disposed=true;
       this.landings.length=0;
+      this.shakeBackdrop(0,0);
+      this.backdropKick?.remove();
       this.rim.remove();
       this.observer.disconnect();
       this.vfx?.destroy();

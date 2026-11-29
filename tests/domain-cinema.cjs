@@ -612,7 +612,7 @@ function verifyLedger(trace,id,{actor,video=true,collapsed=false,expectedCounts,
       assert(final.finisher && final.feedback.wave && final.feedback.split && final.feedback.stop>=65,
         id+' climactic contact has full weight');
       const light=chunks.filter(hit=>hit.event.emphasis==='light' && !hit.entry.crit && !hit.feedback.guardBreak);
-      assert(light.length && light.every(hit=>!hit.feedback.wave && !hit.feedback.split && hit.feedback.stop<44),
+      assert(light.length && light.every(hit=>!hit.feedback.wave && !hit.feedback.split && hit.feedback.stop<=65),
         id+' lighter contacts do not stack heavy hitstop');
     }
   }
@@ -628,8 +628,8 @@ function timedHits(active,hits,id,rate){
   return hits.map(hit=>{
     assert(hit.media?.heroId===id,id+' live video at hit');
     const ms=hit.media.presentedMediaTime*1000;
-    const previous=active.findLast(row=>row.time<hit.time)?.media.presentedMediaTime ?? 0;
-    assert(previous*1000 < hit.due && ms>=hit.due,id+' hit uses the first presented frame that reaches its cue');
+    const queued=active.filter(row=>row.time<hit.time && row.media.presentedMediaTime*1000>=hit.due);
+    assert(ms>=hit.due && queued.every(row=>row.media.held),id+' hit uses its cue frame or waits for a prior hitstop');
     assert(ms-hit.due<=Math.max(125,rate*90),id+' media frame offset '+(ms-hit.due));
     return {index:hit.index,due:hit.due,presented:Math.round(ms),offset:Math.round(ms-hit.due),amount:hit.amount,
       target:hit.target,finisher:hit.finisher,stateOnly:!!hit.event?.stateOnly};
@@ -697,12 +697,22 @@ function measureVideo(trace,id,rate){
   assert(active.every(row=>!row.active.some(fx=>fx.hero===id && fx.role!=='spark')),
     id+' nine-grid burst is omitted on video path');
   assert(visible.some(row=>row.media.currentTime>.3 && row.media.framesUploaded>=5));
-  assert(active.find(row=>row.media.framesUploaded).media.alpha<=.05,id+' fade starts at first uploaded video frame');
-  if(rate===1)assert(active.some(row=>row.media.alpha>.05 && row.media.alpha<.95 && row.media.presentedMediaTime<.3),
-    id+' fade-in has an actually painted intermediate step');
+  const uploaded=active.filter(row=>row.media.framesUploaded>0);
+  assert(uploaded[0].media.alpha<=.05,id+' fade starts at first uploaded video frame');
+  const smooth=t=>{
+    const x=Math.max(0,Math.min(t,1));
+    return x*x*(3-2*x);
+  };
+  // Headless Chromium can skip the only intermediate frame of an 80ms fade.
+  assert(uploaded.every(({media})=>{
+    const age=media.presentedMediaTime*1000;
+    const intro=smooth((age-media.firstPresentedTime*1000)/80);
+    const tail=1-smooth((age-2430)/420);
+    return closeTo(media.alpha,intro*tail,.005);
+  }),id+' fade-in and final 420ms tail follow sampled decoded times');
   assert(visible.some(row=>row.media.alpha>.96));
-  assert(visible.some(row=>row.media.presentedMediaTime>=2.57 && row.media.alpha<.62),
-    id+' final 420ms opacity tail');
+  assert(uploaded.some(row=>row.media.presentedMediaTime>=2.57 && row.media.alpha<.62),
+    id+' reached its late opacity tail');
   assert(visible.every(row=>row.media.held || closeTo(row.media.playbackRate,rate,.05)));
   const {count:expectedCounts,targets:expectedTargets}=cinematics[id];
   const ledger=verifyLedger(trace,id,{expectedCounts,expectedTargets});
@@ -783,9 +793,8 @@ function verifyImpactHold(trace,id,rate){
   assert(contacts.length>=6 && contacts.every(hit=>hit.feedback.localSpark),
     id+' every decoded CG hit receives a target spark');
   const noncritical=contacts.filter(hit=>!hit.entry.crit && !hit.finisher && hit.event.emphasis==='light');
-  assert(noncritical.some(hit=>hit.feedback.stop>=30 && hit.feedback.stop<=44),id+' ordinary CG contact has a perceptible hold');
-  assert(contacts.at(-1).feedback.stop>=65 && contacts.at(-1).feedback.stop<=95,
-    id+' finisher uses the heavy hold range');
+  assert(noncritical.some(hit=>hit.feedback.stop>=55 && hit.feedback.stop<=65),id+' ordinary CG contact has a perceptible hold');
+  assert.equal(contacts.at(-1).feedback.stop,120,id+' finisher uses the full 120ms hold');
   const anchor=held.at(-1).media.anchor;
   const opponents=new Set(contacts.map(hit=>hit.target));
   assert(anchor.x>.5 && anchor.targets.length>0 && anchor.targets.every(key=>opponents.has(key)),
@@ -959,7 +968,7 @@ async function runDomainCinema(browser,origin,spec,{root,out,newCinema,impact,im
           await p.waitForFunction(()=>cinemaProbe.contacts.some(item=>!item.ultimate && !item.impact.critical));
           rally.ordinary=(await read()).contacts.find(item=>!item.ultimate && !item.impact.critical).impact;
         }
-        assert(rally.ordinary.hold>=22 && rally.ordinary.hold<=28,'ordinary contact adds a light 22–28ms hold');
+        assert(rally.ordinary.hold>=45 && rally.ordinary.hold<=49,'ordinary contact adds a light 45–49ms hold');
         await settle();
         if(out && rate===1)await start({screens:true});
       }

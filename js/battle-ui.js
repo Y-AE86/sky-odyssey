@@ -11,7 +11,7 @@
     frostShatter:'寒星碎裂',frostSplash:'冰伤溅射',shieldBreak:'碎盾回生',
     undying:'免死庇护',lastStand:'圣翼庇护',lastStandShield:'圣翼护盾'};
   const shortCutMs=850, cinematicRates=[1,3/1.9,3/1.25], ultimateHitDelay=80;
-  const cgHitstopBudget=720, finalHitReserve=95;
+  const cgHitstopBudget=1100, finalHitReserve=125, minCgBeatHold=55;
   let current;
 
   function control(action,label) {
@@ -394,7 +394,8 @@
       const previous=holdOwners.get(event.beatAt);
       if(!previous || priority>previous.priority)holdOwners.set(event.beatAt,{event,priority});
     }
-    return {cursor:0,amounts:new Map(),committed:new Set(),holdOwners,holdUsed:0};
+    const beatsLeft=[...holdOwners.values()].filter(({event})=>!event.finisher).length;
+    return {cursor:0,amounts:new Map(),committed:new Set(),holdOwners,holdUsed:0,beatsLeft};
   }
   function syncMediaHold(s,now) {
     if(s.impactPlan?.videoVfx){
@@ -417,15 +418,21 @@
       s.elapsed=Math.max(s.elapsed,mediaTime);
       s.scene.moveUltimate(s.elapsed,s.duration,s.effectClock);
       while(playback.cursor<events.length && events[playback.cursor].due<=s.elapsed+.000001){
-        const event=events[playback.cursor++];
+        const event=events[playback.cursor];
+        const owner=playback.holdOwners.get(event.beatAt)?.event;
+        // A decoded frame can cover several nearby beats. Give each owner its own pause.
+        if(owner===event && s.scene.hitstopRemaining>0)break;
+        playback.cursor++;
         const {hit,index,due,commit,count,finisher,part=0,parts=1}=event;
         if(!event.stateOnly && hit.amount>0)playback.amounts.set(index,(playback.amounts.get(index) || 0)+hit.amount);
         if(commit)playback.committed.add(index);
-        const owner=playback.holdOwners.get(event.beatAt)?.event;
         const shieldBreak=hit.kind==='damage' && hit.shield===0 && s.scene.byKey[hit.target].shield>0;
         const sharedBeat=!!owner && owner!==event && !shieldBreak;
         const before=s.scene.hitstopRemaining;
-        const holdLimit=Math.max(0,cgHitstopBudget-playback.holdUsed-(finisher?0:finalHitReserve));
+        // Reflections and early heavy hits can only spend what later beats do not need.
+        if(owner===event && !finisher)playback.beatsLeft--;
+        const reserve=finisher?0:finalHitReserve+playback.beatsLeft*minCgBeatHold;
+        const holdLimit=Math.max(0,cgHitstopBudget-playback.holdUsed-reserve);
         showHit(s,hit,index,due,now,{finisher,beat:part+1,beats:parts,presentation:event,sharedBeat,holdLimit},count);
         playback.holdUsed+=s.scene.hitstopRemaining-before;
       }

@@ -12,6 +12,12 @@
     undying:'免死庇护',lastStand:'圣翼庇护',lastStandShield:'圣翼护盾'};
   const shortCutMs=850, cinematicRates=[1,3/1.9,3/1.25], ultimateHitDelay=80;
   const cgHitstopBudget=1100, finalHitReserve=125, minCgBeatHold=55;
+  const openingMs=2200, openingSweepAt=2100, openingSweepMs=220, openingBannerMs=420;
+  const openingPhases=[[300,'scrim'],[900,'arrays'],[1400,'buffs'],[1900,'pillars'],[2100,'pulse'],[openingMs,'sweep']];
+  const openingBuffs={ink:['攻势','#dec6ff'],ice:['星辉','#b4ecff'],water:['灵泉','#a7ffde'],
+    light:['护佑','#ffe4a4'],gear:['战备','#ffd6a1'],blood:['攻势','#ffc0d6'],thunder:['雷鸣','#c5d4ff'],fire:['焰势','#ffbd99']};
+  const unitProgress=value=>Math.max(0,Math.min(1,value));
+  const soften=value=>value*value*(3-2*value);
   let current;
 
   function control(action,label) {
@@ -476,6 +482,92 @@
     }
     refreshUI(s);
   }
+  function openingElement(parent,className,text) {
+    const el=document.createElement('div');
+    el.className='battle-opening-'+className;
+    if(text)el.textContent=text;
+    parent.append(el);
+    return el;
+  }
+  function startOpening(s) {
+    const layer=openingElement(s.root,'layer');
+    layer.setAttribute('aria-hidden','true');
+    const scrim=openingElement(layer,'scrim');
+    const allies=s.battle.units.filter(unit=>unit.side==='ally' && unit.hp>0)
+      .sort((a,b)=>s.scene.byKey[a.key].x-s.scene.byKey[b.key].x);
+    const badges=allies.map((unit,index)=>{
+      const hero=Sky.D.hero(unit.heroId);
+      const [label,color]=hero.id==='h10'?['月华','#bfe0ff']:openingBuffs[hero.element] || openingBuffs.light;
+      return {key:unit.key,label,color,start:900+45*index,el:null};
+    });
+    s.opening={active:true,elapsed:0,layer,scrim,badges,tailEpoch:null,sweep:null,banner:null};
+  }
+  function endOpening(s,completed=false) {
+    const opening=s.opening;
+    if(!opening)return;
+    if(opening.active){
+      opening.active=false;
+      s.scene.setOpeningProgress(null,s.effectClock);
+    }
+    opening.scrim?.remove();
+    opening.scrim=null;
+    for(const badge of opening.badges)badge.el?.remove();
+    opening.badges.length=0;
+    if(completed){
+      opening.elapsed=openingMs;
+      opening.tailEpoch=s.hudClock-s.elapsed;
+      return;
+    }
+    opening.layer?.remove();
+    opening.layer=opening.sweep=opening.banner=null;
+    opening.tailEpoch=null;
+  }
+  function drawOpening(s) {
+    const opening=s.opening;
+    if(!opening?.layer)return;
+    const t=opening.active?opening.elapsed:s.hudClock-opening.tailEpoch;
+    if(opening.active){
+      const enter=1-(1-unitProgress(t/220))**3;
+      opening.scrim.style.opacity=String(.35*enter*(1-soften(unitProgress((t-1900)/300))));
+      for(const badge of opening.badges){
+        const age=t-badge.start;
+        if(age<0)continue;
+        if(age>=320){badge.el?.remove();badge.el=null;continue;}
+        const point=s.scene.flagPoint(badge.key),h=s.scene.h;
+        if(!point || !h)continue;
+        if(!badge.el){
+          badge.el=openingElement(opening.layer,'buff',badge.label);
+          badge.el.style.setProperty('--opening-buff-color',badge.color);
+        }
+        const p=unitProgress(age/155), arc=4*p*(1-p);
+        const x=point.x-h*.044*(1-p),y=point.y+h*(.090*(1-p)-.030*p-.032*arc);
+        badge.el.style.left=x+'px';
+        badge.el.style.top=y+'px';
+        badge.el.style.opacity=String(soften(unitProgress(age/45))*(1-soften(unitProgress((age-220)/100))));
+        badge.el.style.scale=String(.74+.26*(1-(1-p)**2));
+      }
+    }
+
+    const sweepAge=t-openingSweepAt;
+    if(sweepAge<0)return;
+    if(sweepAge>=openingBannerMs){
+      endOpening(s);
+      return;
+    }
+    if(sweepAge<openingSweepMs){
+      opening.sweep ||= openingElement(opening.layer,'sweep');
+      const p=sweepAge/openingSweepMs;
+      opening.sweep.style.left=(-46+152*p)+'%';
+      opening.sweep.style.opacity=String(Math.sin(Math.PI*p)**.65);
+    }else{
+      opening.sweep?.remove();
+      opening.sweep=null;
+    }
+    opening.banner ||= openingElement(opening.layer,'banner','战斗开始');
+    const show=1-(1-unitProgress(sweepAge/75))**3;
+    opening.banner.style.opacity=String(show*(1-soften(unitProgress((sweepAge-175)/245))));
+    opening.banner.style.scale=String(.90+.10*show);
+  }
   function nextAction(s) {
     if(s.battle.done) {finish(s);return;}
     let action=null;
@@ -540,6 +632,11 @@
     if(s.phase==='cutin')return;
     s.elapsed=reached?Math.max(s.elapsed,due):s.elapsed+elapsed;
     if(s.phase==='ready') {
+      if(s.opening?.active){
+        s.opening.elapsed=Math.min(openingMs,s.elapsed);
+        if(s.elapsed>=openingMs)endOpening(s,true);
+        else s.scene.setOpeningProgress(s.opening.elapsed);
+      }
       if(s.elapsed>=s.duration) nextAction(s);
       return;
     }
@@ -575,6 +672,7 @@
       advance(s,Math.min(300,gap),now);
       if(s.phase!=='result') {
         s.scene.render(now,s.effectClock,s.speed);
+        drawOpening(s);
         placeNumbers(s);
         if(s.scene.ready) {s.presentedFrames++; s.renderedMs+=gap;}
       }
@@ -590,6 +688,7 @@
     flushPresentation(s,performance.now(),false);
     s.phase='result';
     cancelAnimationFrame(s.frame);
+    endOpening(s);
     Sky.Battle.finish(s.battle);
     s.scene.resetMotion(true); s.scene.state(s.battle.units); s.scene.render(performance.now(),s.effectClock);
     releaseVideos(s); hideTotal(s); s.numbers.replaceChildren(); s.labels.length=0;
@@ -639,7 +738,13 @@
     if(cast && !s.auto && !cast.disabled && s.phase!=='result') {
       Sky.sound('tap');
       s.queued.add(Number(cast.dataset.cast)); refreshUI(s);
-      if(s.phase==='ready') s.elapsed=s.duration;
+      if(s.phase==='ready'){
+        s.elapsed=s.duration;
+        if(s.opening?.active){
+          endOpening(s);
+          s.scene.render(performance.now(),s.effectClock,s.speed);
+        }
+      }
       return;
     }
     const key=event.target.closest('[data-battle]')?.dataset.battle;
@@ -696,12 +801,13 @@
     const powerSave=ui.state.settings.powerSave;
     const backdrop=document.getElementById('bleed');
     const scene=new Sky.BattleScene(root.querySelector('.battle-stage'),battle.units,powerSave,backdrop.dataset.scene);
-    const s={root,battle,scene,backdrop,powerSave,auto:true,speed:1,queued:new Set(),posters:new Map(),videos:new Map(),domains:new Map(),phase:'loading',elapsed:0,effectClock:0,hudClock:0,carry:0,labels:[],duration:450,
+    const s={root,battle,scene,backdrop,powerSave,auto:true,speed:1,queued:new Set(),posters:new Map(),videos:new Map(),domains:new Map(),phase:'loading',elapsed:0,effectClock:0,hudClock:0,carry:0,labels:[],duration:powerSave?450:openingMs,opening:null,
       cards:[...root.querySelectorAll('.battle-card')],autoButton:root.querySelector('[data-battle="auto"]'),speedButton:root.querySelector('[data-battle="speed"]'),
       round:root.querySelector('.battle-round strong'),total:root.querySelector('.battle-total'),
       ribbons:Object.fromEntries([...root.querySelectorAll('.battle-skill')].map(el=>[el.dataset.side,el])),
       numbers:root.querySelector('.battle-numbers'),rage:{},cutins:0,burstCount:0,totalUpdates:0,presentedFrames:0,renderedMs:0};
     current=s;
+    if(!powerSave)scene.setOpeningProgress(0);
     root.addEventListener('click',e=>click(s,e));
     sync(s);
     prepareDomains(s);
@@ -712,21 +818,24 @@
       const lobby=ultimate ? null : Sky.posterVideo.preload(id);
       if(ultimate || lobby)s.videos.set(id,{ultimate,lobby});
     }
-    scene.load().then(()=>{
-      if(current!==s || s.phase==='result') return;
-      s.phase='ready'; s.last=performance.now(); s.due=s.last+1000/(powerSave?30:60); scene.render(s.last);
+    const ready=()=>{
+      if(current!==s || s.phase==='result')return;
+      s.phase='ready';
+      if(!powerSave)startOpening(s);
+      s.last=performance.now(); s.due=s.last+1000/(powerSave?30:60);
+      scene.render(s.last);
       s.frame=requestAnimationFrame(t=>loop(s,t));
-    }).catch(error=>{
-      if(current!==s || s.phase==='result') return;
-      // Surface a missing/replaced artwork to the player while preserving the
-      // deterministic engine and settlement buttons on the battlefield.
+    };
+    scene.load().then(ready,error=>{
+      if(current!==s || s.phase==='result')return;
       ui.toast(error.message);
-      s.phase='ready'; s.last=performance.now(); s.due=s.last+1000/(powerSave?30:60); s.frame=requestAnimationFrame(t=>loop(s,t));
+      ready();
     });
   }
   function destroy() {
     preparing=null;
     if(!current)return;
+    endOpening(current);
     releaseVideos(current);
     hideTotal(current);
     cancelAnimationFrame(current.frame);
@@ -735,8 +844,10 @@
   }
   function inspect() {
     if(!current)return preparing ? {ready:false,phase:'loading'} : null;
-    const s=current;
-    return {...s.scene.inspect(),phase:s.phase,round:s.battle.round,cutins:s.cutins,burstCount:s.burstCount,
+    const s=current, active=!!s.opening?.active, elapsed=s.opening?.elapsed ?? 0;
+    const opening={active,elapsed,duration:s.powerSave?0:openingMs,
+      phase:active ? openingPhases.find(([end])=>elapsed<end)?.[1] ?? 'done' : 'done'};
+    return {...s.scene.inspect(),opening,phase:s.phase,round:s.battle.round,cutins:s.cutins,burstCount:s.burstCount,
       totalUpdates:s.totalUpdates,presentedFrames:s.presentedFrames,renderedMs:s.renderedMs,
       auto:s.auto,speed:s.speed,done:s.battle.done,win:s.battle.win,settled:s.battle.settled};
   }

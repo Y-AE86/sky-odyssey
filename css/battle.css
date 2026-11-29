@@ -33,6 +33,39 @@ body:has(.battle-page.spotlight) #bleed:has(.battle-domain[data-phase="active"])
 @keyframes domain-retreat {from{opacity:1}to{opacity:0}}
 @keyframes domain-drift {from{transform:scale(1)}to{transform:scale(1.05)}}
 .battle-stage {overflow:hidden; isolation:isolate; z-index:0;}
+.battle-opening-layer {
+  position:absolute; inset:0; z-index:1; overflow:hidden; pointer-events:none;
+}
+.battle-opening-layer > * {position:absolute; pointer-events:none;}
+.battle-opening-scrim {inset:0; background:#060a18; opacity:0;}
+.battle-opening-buff {
+  --opening-buff-color:#ffe4a4;
+  translate:-50% -50%; display:flex; align-items:center; gap:.38em;
+  padding:.30em .72em .32em; border:1px solid var(--opening-buff-color); border-radius:.24em;
+  font:700 clamp(10px,1.05cqw,16px)/1 var(--display); letter-spacing:.12em; white-space:nowrap;
+  color:var(--opening-buff-color); background:linear-gradient(155deg,#26334bea,#100f21ed);
+  box-shadow:0 0 .8em #b8d1ff52,inset 0 0 .46em #c6dcff28; text-shadow:0 0 .48em currentColor;
+}
+.battle-opening-buff::before {
+  content:'✦'; font-size:.72em; color:#fff7dc;
+}
+.battle-opening-sweep {
+  inset:-11% auto; width:52%; transform:skewX(-13deg);
+  background:linear-gradient(90deg,#fff0 2%,#eff8ff37 29%,#f6fbffc7 51%,#fff 55%,#fff4db98 60%,#fff0 96%);
+}
+.battle-opening-banner {
+  left:50%; top:46%; translate:-50% -50%; min-width:35%;
+  padding:.40em 1.30em .48em; text-align:center; white-space:nowrap; isolation:isolate;
+  color:#fff7df; font:800 clamp(25px,4.02cqw,62px)/1.12 var(--display); letter-spacing:.25em;
+  text-indent:.25em; text-shadow:0 2px .18em #271525,0 0 .56em #ffe39da6;
+  background:linear-gradient(90deg,transparent,#141328c9 23%,#1f1932ed 50%,#141328c9 77%,transparent);
+}
+.battle-opening-banner::before,.battle-opening-banner::after {
+  content:''; position:absolute; inset:0 0 auto; height:1px;
+  background:linear-gradient(90deg,transparent,#d7ac64 26%,#fff4cd 50%,#d7ac64 74%,transparent);
+  box-shadow:0 0 .25em #ffce83aa;
+}
+.battle-opening-banner::after {inset:auto 0 0;}
 #stage:has(.battle-wide-cg), #view:has(.battle-wide-cg),
 .battle-page:has(.battle-wide-cg), .battle-stage.battle-wide-cg {overflow:visible;}
 .battle-vfx-decoder {

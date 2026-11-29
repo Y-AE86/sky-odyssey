@@ -814,6 +814,9 @@
       this.render(performance.now(),0);
       await effectsReady;
     }
+    setOpeningProgress(elapsed,clock) {
+      this.vfx?.setOpeningProgress(elapsed,clock);
+    }
     planUltimate(action,clock,speed) {
       this.ultimatePlan=this.vfx?.plan(action,clock,speed);
       return this.ultimatePlan;
@@ -1013,6 +1016,7 @@
         this.rim.style.opacity=0; this.rimStart=null;
         this.groundRings?.clear(); this.sparks?.clear();
         this.overlay?.clear();
+        this.setOpeningProgress(null);
         this.vfx?.destroy();
         this.impulses?.destroy();
         this.impulses=null;

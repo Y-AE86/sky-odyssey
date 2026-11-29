@@ -66,6 +66,7 @@
   const emberColors={ink:0xc18aff,ice:0x8fefff,water:0x69ebcd,light:0xffdf87,
     gear:0xffae61,blood:0xff698f,thunder:0x75bfff,fire:0xff8449};
   const groundAuraPulseMs=600, groundAuraFadeMs=240;
+  const groundSyncPeriod=2000, groundSyncMs=260;
   const canvases=new Map();
   const bound=(value,min,max)=>Math.max(min,Math.min(max,value));
   const smooth=(start,end,value)=>{
@@ -218,6 +219,8 @@
       this.groundLayer=groundLayer || layer;
       this.screenLayer=screenLayer;
       this.groundAuras=new Map();
+      this.opening=null;
+      this.groundSyncStart=null;
       if(this.screenLayer){
         this.groundAuraLayer=new P.Container();
         this.groundAuraLayer.eventMode='none';
@@ -868,6 +871,123 @@
       state.view.destroy({children:true});
       this.statuses.delete(state.id);
     }
+    setOpeningProgress(elapsed,clock=null){
+      if(elapsed===null){
+        if(this.opening){
+          this.opening.floor?.destroy();
+          this.clearOpeningLights(this.opening);
+        }
+        this.opening=null;
+        this.groundSyncStart=clock;
+        return;
+      }
+      if(!this.screenLayer || this.disposed)return;
+      this.opening ||= {elapsed,floor:null,lightsLayer:null,beamTexture:null,lights:new Map()};
+      this.opening.elapsed=elapsed;
+    }
+    clearOpeningLights(opening){
+      opening.lightsLayer?.destroy({children:true});
+      opening.beamTexture?.destroy(true);
+      opening.lightsLayer=null;
+      opening.beamTexture=null;
+      opening.lights.clear();
+    }
+    makeOpeningBeam(){
+      const canvas=document.createElement('canvas');
+      canvas.width=64; canvas.height=192;
+      const ctx=canvas.getContext('2d');
+      const across=ctx.createLinearGradient(0,0,64,0);
+      across.addColorStop(0,'#fff0');
+      across.addColorStop(.22,'#ffffff52');
+      across.addColorStop(.50,'#ffffffe6');
+      across.addColorStop(.78,'#ffffff52');
+      across.addColorStop(1,'#fff0');
+      ctx.fillStyle=across;
+      ctx.fillRect(0,0,64,192);
+      const height=ctx.createLinearGradient(0,0,0,192);
+      height.addColorStop(0,'#fff0');
+      height.addColorStop(.32,'#ffffff37');
+      height.addColorStop(.72,'#ffffffaa');
+      height.addColorStop(1,'#fff');
+      ctx.globalCompositeOperation='destination-in';
+      ctx.fillStyle=height;
+      ctx.fillRect(0,0,64,192);
+      return new P.Texture(new P.BaseTexture(canvas,{mipmap:P.MIPMAP_MODES.OFF,scaleMode:P.SCALE_MODES.LINEAR}));
+    }
+    drawOpeningGround(w,h){
+      const opening=this.opening,t=opening.elapsed;
+      if(!opening.floor){
+        opening.floor=new P.Graphics();
+        opening.floor.eventMode='none';
+        opening.floor.blendMode=P.BLEND_MODES.ADD;
+        this.groundAuraLayer.addChildAt(opening.floor,0);
+      }
+      const floor=opening.floor;
+      if(opening.width!==w || opening.height!==h){
+        opening.width=w; opening.height=h;
+        floor.clear();
+        floor.lineStyle(Math.max(.8,h*.00135),0xeecf8a,.78);
+        floor.drawEllipse(w*.5,h*.72,w*.451,h*.172);
+        floor.drawEllipse(w*.5,h*.72,w*.423,h*.151);
+        floor.lineStyle(Math.max(.65,h*.00112),0xdbaa65,.69);
+        for(let row=0;row<6;row++){
+          const depth=row/5, y=h*(.559+.302*depth**1.25);
+          const rx=w*(.033+.033*depth),ry=h*(.018+.009*depth);
+          for(let col=-6;col<=6;col++){
+            const x=w*.5+(col+(row%2)*.5)*rx*1.55;
+            floor.moveTo(x-rx,y).lineTo(x,y-ry).lineTo(x+rx,y).lineTo(x,y+ry).lineTo(x-rx,y);
+            if((row+col+6)%3===0){
+              floor.moveTo(x-rx*.16,y).lineTo(x+rx*.16,y);
+              floor.moveTo(x,y-ry*.36).lineTo(x,y+ry*.36);
+            }
+          }
+        }
+      }
+      const entry=bound(t/300,0,1);
+      floor.alpha=.18*(1-(1-entry)**2)*(1-smooth(1900,2200,t));
+      if(t>=1400 && t<1900){
+        this.drawOpeningLights(opening,w,h,t-1400);
+      }else if(opening.lightsLayer){
+        this.clearOpeningLights(opening);
+      }
+    }
+    drawOpeningLights(opening,w,h,age){
+      if(!opening.lightsLayer){
+        opening.lightsLayer=new P.Container();
+        opening.lightsLayer.eventMode='none';
+        this.groundAuraLayer.addChildAt(opening.lightsLayer,1);
+        opening.beamTexture=this.makeOpeningBeam();
+      }
+      const lift=1-(1-bound(age/155,0,1))**2;
+      const spread=1-(1-bound(age/350,0,1))**2;
+      const fade=1-smooth(270,500,age);
+      for(const n of this.units){
+        const aura=this.groundAuras.get(n.key);
+        if(n.hp<=0 || !aura?.view)continue;
+        let light=opening.lights.get(n.key);
+        if(!light){
+          const beam=lightSprite(opening.beamTexture), wheel=lightSprite(aura.sprite.texture);
+          const wheelView=new P.Container();
+          beam.anchor.set(.5,1);
+          beam.tint=wheel.tint=aura.sprite.tint;
+          wheelView.eventMode='none';
+          wheelView.addChild(wheel);
+          opening.lightsLayer.addChild(wheelView,beam);
+          light={beam,wheel,wheelView};
+          opening.lights.set(n.key,light);
+        }
+        const {beam,wheel,wheelView}=light, body=unitAnchor(n,w,h);
+        beam.position.set(body.x,body.y-body.height*.012);
+        beam.width=body.height*(.83-.39*smooth(130,500,age));
+        beam.height=body.height*1.67*lift;
+        beam.alpha=.75*lift*fade;
+        const size=body.height*(.4+.75*spread)/wheel.texture.width;
+        wheelView.position.set(body.x,body.y-body.height*.31);
+        wheelView.scale.set(size,size*.42);
+        wheelView.alpha=.47*lift*fade;
+        wheel.rotation=n.slot*.62+age*.0044;
+      }
+    }
     pulseGroundAura(actorKey,clock){
       if(!this.screenLayer || this.disposed || !(this.nodes[actorKey]?.hp>0))return;
       const aura=this.groundAuras.get(actorKey);
@@ -882,6 +1002,15 @@
       aura.pulseStart=clock;
     }
     drawGroundAuras(clock,w,h){
+      const opening=this.opening;
+      if(opening && !opening.revealAt){
+        const order=this.units.filter(n=>n.hp>0).sort((a,b)=>unitAnchor(a,w,h).x-unitAnchor(b,w,h).x);
+        opening.revealAt=new Map(order.map((n,i)=>[n.key,300+i*60]));
+      }
+      const age=this.groundSyncStart===null ? -1 : clock-this.groundSyncStart;
+      const pSync=opening ? (opening.elapsed-1900)/200 : age>=groundSyncPeriod ? (age%groundSyncPeriod)/groundSyncMs : -1;
+      const syncPulse=pSync>0 && pSync<1 ? Math.sin(Math.PI*pSync) : 0;
+      const syncPulseScale=1+.08*syncPulse;
       for(const n of this.units){
         const ally=n.side==='ally';
         let aura=this.groundAuras.get(n.key);
@@ -890,19 +1019,19 @@
           const artKey=ally?'status_heal_ring':'status_curse';
           const art=this.artTextures.get(artKey);
           if(!art)continue;
-          const view=new P.Container(),sprite=lightSprite(art.texture),ring=lightSprite(art.texture);
+          const view=new P.Container(),sprite=lightSprite(art.texture),ring=lightSprite(art.texture),inner=lightSprite(art.texture);
           view.eventMode='none';
           const tint=ally ? mixTint(emberColors[Sky.D.hero(n.heroId).element] ?? emberColors.light,255,.55) :
             n.boss?0xffb8cf:0xd8b8ff;
-          sprite.tint=ring.tint=tint;
+          sprite.tint=ring.tint=inner.tint=tint;
           ring.visible=false;
-          view.addChild(ring,sprite);
+          view.addChild(ring,sprite,inner);
           this.groundAuraLayer.addChild(view);
-          aura=Object.assign(aura ?? {pulseStart:null,pulseTurn:0},{artKey,view,sprite,ring,ending:null});
+          aura=Object.assign(aura ?? {pulseStart:null,pulseTurn:0},{artKey,view,sprite,ring,inner,ending:null});
           this.groundAuras.set(n.key,aura);
         }
 
-        const {view,sprite,ring,pulseStart,pulseTurn}=aura;
+        const {view,sprite,ring,inner,pulseStart,pulseTurn}=aura;
         aura.ending=n.hp>0 ? null : aura.ending ?? clock;
         const release=aura.ending===null ? 0 : smooth(0,groundAuraFadeMs,clock-aura.ending);
         if(release>=1){
@@ -911,23 +1040,31 @@
           continue;
         }
 
+        const revealAge=opening ? opening.elapsed-(opening.revealAt.get(n.key) ?? Infinity) : Infinity;
+        const reveal=1-(1-bound(revealAge/220,0,1))**3;
+        aura.revealed=view.visible=revealAge>=0;
+        aura.syncPulseScale=syncPulseScale;
         const body=unitAnchor(n,w,h);
-        const baseScale=body.height*(n.boss?1.08:.92)/sprite.texture.width;
+        const baseScale=body.height*(n.boss?1.08:.92)/sprite.texture.width*(.44+.56*reveal);
         view.position.set(body.x,body.y-body.height*.015);
         view.scale.set(baseScale,baseScale*.36);
-        view.alpha=(.38+.62*(n.flag?.alpha ?? 1))*(1-release);
+        view.alpha=(.38+.62*(n.flag?.alpha ?? 1))*(1-release)*reveal;
 
         const phase=n.slot*1.1;
         const direction=ally?1:-1;
-        const rotation=phase+(ally?.20:-.22)*clock/1000;
+        const rotation=phase+.20*clock/1000;
         const breath=.035*Math.sin(clock*Math.PI*2/2400+phase);
         const pulseAge=pulseStart===null ? -1 : clock-pulseStart;
         const p=aura.pulseProgress=bound(pulseAge/groundAuraPulseMs,0,1);
         const pulsing=pulseAge>=0 && p<1;
         const left=1-p;
         sprite.rotation=rotation+direction*(pulseTurn+groundAuraPulseTurn(p));
-        sprite.scale.set(pulsing ? 1+.32*Math.sin(Math.PI*p) : 1);
-        sprite.alpha=bound((ally?.24:.22)+breath+(pulsing ? .44*left**1.4 : 0),0,.78);
+        const mainScale=syncPulseScale*(pulsing ? 1+.32*Math.sin(Math.PI*p) : 1);
+        sprite.scale.set(mainScale);
+        sprite.alpha=bound((ally?.24:.22)+breath+.16*syncPulse+(pulsing ? .44*left**1.4 : 0),0,.78);
+        inner.rotation=phase+.8-.35*clock/1000;
+        inner.scale.set(.68*mainScale);
+        inner.alpha=.65*sprite.alpha;
         ring.visible=pulsing;
         if(pulsing){
           ring.scale.set(1+.75*(1-left**2.4));
@@ -1106,6 +1243,7 @@
       if(this.disposed)return;
       if(this.screenLayer){
         this.drawGroundAuras(clock,w,h);
+        if(this.opening)this.drawOpeningGround(w,h);
         this.drawStates(clock,w,h);
         this.drawFlights(clock,w,h);
         this.drawVideoFx(w,h);
@@ -1162,6 +1300,7 @@
       this.active.delete(entry);
     }
     clear(){
+      this.setOpeningProgress(null);
       this.stopVideoFx();
       for(const entry of this.active)this.remove(entry);
       for(const burst of this.embers)this.removeEmbers(burst);
@@ -1191,10 +1330,12 @@
         statuses:[...this.statuses.values()].map(s=>({key:s.key,target:s.target,phase:s.ending===null?'active':'release',
           rotation:s.sprite.rotation,perspective:s.view.scale.y/s.view.scale.x,source:s.art.source,blendMode:s.sprite.blendMode,
           x:s.view.x,y:s.view.y,layer:s.ground?'ground':'over'})),
-         groundAuras:[...this.groundAuras].filter(([,aura])=>aura.view).map(([key,{artKey,view,sprite,ring,pulseProgress}])=>
-           ({key,artKey,alpha:view.alpha*sprite.alpha,scale:view.scale.x*sprite.scale.x,
+         groundAuras:[...this.groundAuras].filter(([,aura])=>aura.view).map(([key,aura])=>{
+           const {artKey,view,sprite,ring,inner,pulseProgress,syncPulseScale,revealed}=aura;
+           return {key,artKey,alpha:view.alpha*sprite.alpha,scale:view.scale.x*sprite.scale.x,
              perspective:view.scale.y/view.scale.x,rotation:sprite.rotation,
-             pulsing:ring.visible,pulseProgress,layer:'ground'}))};
+             pulsing:ring.visible,pulseProgress,layer:'ground',innerRotation:inner.rotation,syncPulseScale,revealed};
+         })};
     }
     destroy(){
       this.disposed=true;

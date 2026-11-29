@@ -355,3 +355,187 @@ body:has(#view .pn-map) #bleed[data-page="campaign"]::after {
   .pn-enemy-title>b,.pn-reward>span,.pn-pity>div:first-child>strong,.pn-section-tag {font-size:10px}
   .pn-feature,.pn-hero-caption {padding-bottom:.7cqw}
 }
+
+/* Seven pools share the fitted stage and independent preview / action columns. */
+.pn-gacha-expanded .pn-gacha-stage {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.pn-luminous-item {mix-blend-mode:screen}
+.pn-gacha-expanded .pn-pool-tabs {position:absolute;z-index:2;top:12%;left:2.3%;right:2.3%;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.25cqw}
+.pn-gacha-expanded .pn-pool-tabs>.pn-tab {display:flex;align-items:center;justify-content:center;gap:.38cqw;min-width:0;min-height:3.85cqw;padding:0 .05cqw}
+.pn-pool-tabs .pn-mark {width:1.95cqw;height:1.8cqw}
+.pn-gacha-expanded .pn-guide-link {
+  display:inline-flex;align-items:center;gap:.35cqw;padding:.35cqw .8cqw .48cqw;white-space:nowrap;
+  border-block-end:1px solid #d9b872;background:linear-gradient(125deg,#4b3a2ee8,#292b42ee);color:#ffdda2;min-height:2.75cqw;
+}
+.pn-gacha-expanded .pn-guide-link>.pn-mark {width:1.55cqw;height:1.5cqw}
+.pn-gacha-expanded .pn-summon-panel {top:24%;bottom:7%;width:44.6%;padding:.9cqw 1.35cqw 0}
+.pn-gacha-expanded .pn-pool-data {padding:.3cqw .5cqw 0}
+.pn-gacha-expanded .pn-pool-data h2 {font-size:2.65cqw;letter-spacing:.06em}
+.pn-gacha-expanded .pn-pool-data>p {line-height:1.45;margin:.55cqw 0}
+.pn-gacha-expanded .pn-featured-list {gap:.72cqw}
+.pn-gacha-expanded .pn-featured-list>div:not(.pn-rate-note) {width:5.55cqw}
+.pn-gacha-expanded .pn-featured-list .quality {width:5.3cqw}
+.pn-gacha-expanded .pn-featured-list>div>span:not(.quality) {width:100%;display:block;text-align:center;overflow:hidden;text-overflow:ellipsis}
+.pn-gacha-expanded .pn-rate-note {margin-left:.45cqw;padding-left:.7cqw}
+.pn-gacha-expanded .pn-pity {margin:.45cqw 0 .65cqw;padding-top:.5cqw}
+.pn-gacha-expanded .pn-gacha-links {display:flex;justify-content:flex-end}
+.pn-gacha-expanded .pn-gacha-action-art {inset:20% 45% 0 -2%}
+.pn-gacha-expanded .pn-gacha-action-art.banner {
+  inset:24% 49% 24% 3%;mask-image:linear-gradient(180deg,#000 76%,transparent 100%);
+}
+.pn-gacha-expanded .pn-gacha-action-art.banner img {object-position:center}
+.pn-gacha-expanded .pn-gacha-action-art.weapon-art {
+  inset:21% 48% 20% 4%;mask-image:none;
+  background:radial-gradient(ellipse at 50% 67%,#b7965d40,transparent 42%),radial-gradient(ellipse at center,#334f7369,transparent 72%);
+}
+.pn-gacha-expanded .pn-gacha-action-art.weapon-art img {object-fit:contain;object-position:center}
+.pn-gacha-expanded .pn-feature {bottom:7.5%;left:3.85%;padding:.7cqw 5cqw .7cqw 1.4cqw;background:linear-gradient(90deg,#101a2bea,transparent)}
+.pn-gacha-expanded .pn-feature h2 {font-size:3.25cqw}
+.pn-gacha-expanded .pn-feature strong {font-size:2cqw}
+.pn-weapon-wish {
+  margin:auto 0;display:flex;align-items:center;justify-content:space-between;gap:.9cqw;
+  padding:.72cqw .75cqw;border-inline-start:2px solid #a58955;background:linear-gradient(100deg,#9d74442a,#252e4744);
+}
+.pn-weapon-wish>div {min-width:0;display:grid;gap:.15cqw}
+.pn-weapon-wish b {font-size:1.28cqw;color:#ffe1a0}
+.pn-weapon-wish span {color:var(--p-muted)}
+.pn-weapon-wish>.pn-button {--btn-h:3.65cqw;width:10.6cqw}
+.pn-weapon-pool .pn-summon-buttons .pn-button {width:17cqw}
+.pn-draw-results .pn-repeat:disabled {cursor:default;opacity:.55;filter:grayscale(1)}
+.pn-draw-results .pn-repeat:has(.pn-draw-cost+.pn-draw-cost) {width:16cqw;--btn-h:4.6cqw}
+.pn-result-front.weapon-reward {
+  background:radial-gradient(ellipse at 50% 43%,#d1b27755,transparent 52%),linear-gradient(150deg,#1d2844,#091326 80%);
+}
+.pn-result-front .pn-weapon-result-art {min-width:0;flex:1;display:grid;place-items:center;width:100%}
+.pn-result-front .pn-weapon-result-art .pn-itemframe {width:78%;max-width:12cqw}
+.pn-result-front .pn-weapon-result-art>.pn-mark {width:50%;height:auto;aspect-ratio:1}
+.pn-result-front>em>span {display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.pn-result-front.weapon-reward>em,.pn-result-front>em:has(.pn-bonus-shards) {flex-direction:column;line-height:1.12}
+.pn-result-front>em .pn-mark {width:1.1em;height:1.1em}
+
+/* Guide cards pair portrait ownership with two usable jumps. */
+.pn-guide-dialog {width:86%;padding:1.3cqw 1.65cqw}
+.pn-guide-dialog .pn-dialog-title,.pn-catalog-dialog .pn-dialog-title {margin-bottom:.7cqw}
+.pn-guide-grid {min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.76cqw;padding-right:.2cqw}
+.pn-guide-card {min-width:0;border:1px solid #9d88556f;background:#101c35}
+.pn-guide-card>header {
+  position:relative;isolation:isolate;overflow:hidden;min-height:5cqw;
+  display:flex;align-items:end;justify-content:space-between;gap:.6cqw;padding:.4cqw .72cqw;
+}
+.pn-guide-card>header::after {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#111b32f5,#111b3277 63%,#111b32da)}
+.pn-guide-art {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 46%;z-index:-2}
+.pn-guide-card h3 {font-size:1.5cqw;color:#fff2c2;line-height:1.35}
+.pn-guide-card header>span {font-size:.93cqw;color:#f3e2b1;white-space:nowrap}
+.pn-guide-card-body {padding:.3cqw .72cqw .4cqw}
+.pn-guide-team {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.35cqw;padding:.2cqw 0 .3cqw}
+.pn-guide-team>span {position:relative;display:grid;justify-items:center;gap:.02cqw;min-width:0}
+.pn-guide-team .quality {width:4.35cqw}
+.pn-guide-team .core .quality {filter:drop-shadow(0 0 .26cqw #efc77b56)}
+.pn-guide-team .missing .quality {filter:saturate(.3) brightness(.65)}
+.pn-guide-team small {width:100%;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pn-guide-team i,.pn-guide-armory i {font-style:normal;color:#b6ead1}
+.pn-guide-team i {position:absolute;top:.09cqw;right:.42cqw;line-height:1;padding:.1cqw .2cqw;background:#141d34}
+.pn-guide-card .missing i,.pn-guide-armory .missing {color:#b7bfd2}
+.pn-guide-card-body>p {font-size:1cqw;color:#f4ebd4}
+.pn-guide-card .pn-guide-scenario {font-size:.94cqw;color:#c7d5e8}
+.pn-guide-armory {display:flex;flex-wrap:wrap;gap:.42cqw 1cqw;align-items:center;margin:.28cqw 0;color:#ebcc93;font-size:.92cqw}
+.pn-guide-armory>span {display:inline-flex;align-items:center;gap:.22cqw}
+.pn-guide-armory .pn-mark {width:1.75cqw;height:1.75cqw}
+.pn-guide-armory .missing .pn-mark {opacity:.52}
+.pn-guide-actions {display:flex;gap:.42cqw;border-top:1px solid #9d885538;padding-top:.35cqw}
+.pn-guide-actions>.pn-button {--btn-h:3.05cqw;width:10cqw;font-size:1.04cqw;padding-inline:.2cqw}
+
+/* Equipment's fifth slot has its own redirection, ownership and workshop. */
+.pn-equipment .pn-equip-grid {grid-template-rows:repeat(3,minmax(0,1fr));gap:.6cqw}
+.pn-equipment .pn-equip-grid .pn-itemframe {width:5.75cqw}
+.pn-equipment .pn-native-slot {grid-column:1/-1;border-left-color:#e7b867}
+.pn-native-arrow {margin-left:auto;padding-inline:.65cqw}
+.pn-weapon-picker .pn-bag-list,.pn-weapon-catalog {min-height:0;overflow:auto;overscroll-behavior:contain}
+.pn-weapon-picker-actions {display:flex;justify-content:end;gap:.7cqw;padding-top:.8cqw}
+.pn-picker-empty {padding:1cqw 0 1.2cqw;color:var(--p-muted)}
+.pn-catalog-dialog {width:76%}
+.pn-catalog-note {margin:0 0 .65cqw;color:var(--p-muted)}
+.pn-catalog-note .pn-cost {display:inline-flex;align-items:center;gap:.2cqw;color:#f6dba4}
+.pn-weapon-catalog {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5cqw .9cqw}
+.pn-weapon-catalog>article {
+  min-width:0;display:flex;align-items:center;gap:.45cqw;padding:.28cqw .45cqw;
+  background:linear-gradient(90deg,#31415873,#202b4260);border-inline-start:1px solid #9b8d6a9c;
+}
+.pn-weapon-catalog>article.on {border-inline-start:2px solid #f3cb77;background:linear-gradient(90deg,#51453795,#28314964)}
+.pn-weapon-catalog .pn-itemframe {width:4.8cqw}
+.pn-weapon-catalog>article>div {min-width:0;flex:1;display:grid}
+.pn-weapon-catalog>article small {margin-top:.18cqw}
+.pn-weapon-catalog .pn-button {--btn-h:3.25cqw;width:9.6cqw;font-size:1.07cqw}
+.pn-panel-bg {
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;opacity:.45;
+  mask-image:linear-gradient(90deg,#000 20%,#000b 50%,transparent 100%);
+}
+.pn-weapon.pn-forge {position:relative;isolation:isolate;grid-template-columns:minmax(0,.88fr) minmax(0,1.45fr);gap:.85cqw;padding:.5cqw .65cqw}
+.pn-forge .pn-weapon-copy {max-height:100%;overflow:auto;overscroll-behavior:contain;padding-right:.25cqw}
+.pn-forge-caption {display:flex;align-items:baseline;justify-content:space-between;gap:.35cqw}
+.pn-forge-caption b {color:#f8d99e;white-space:nowrap}
+.pn-forge .pn-weapon-copy h2 {margin:.2cqw 0 .45cqw;font-size:2cqw}
+.pn-forge .pn-weapon-copy p {line-height:1.45}
+.pn-forge .pn-weapon-bonus {margin:.4cqw 0 .4cqw;gap:.25cqw .9cqw;flex-wrap:wrap}
+.pn-forge .pn-forge-trait {font-size:1.04cqw;color:#e3cfaa}
+.pn-forge-ranks {display:flex;align-items:center;gap:.28cqw;flex-wrap:wrap;margin:.52cqw 0}
+.pn-forge-ranks i {
+  font-style:normal;font-size:.95cqw;padding:.14cqw .38cqw;border:1px solid #7181a160;color:#a5b3d0;background:#19233f;
+}
+.pn-forge-ranks i.on {border-color:#bd9e61;color:#ffe4a4;background:#3d3441}
+.pn-forge-ranks small {margin-left:.25cqw;font-size:.85cqw}
+.pn-forge-actions {display:flex;align-items:center;justify-content:flex-start;gap:.35cqw}
+.pn-forge-actions .pn-button {--btn-h:3.85cqw;width:11.4cqw;font-size:1.06cqw}
+.pn-forge-actions [data-panel="weapon-enhance"] {flex-direction:column;gap:.05cqw}
+.pn-forge-actions [data-panel="weapon-enhance"]>small>span {display:inline-flex;align-items:center}
+.pn-roster .pn-link {padding:.25cqw .3cqw;white-space:nowrap;color:#f2d7a0;font-size:1.02cqw;min-height:2.8cqw}
+.pn-roster .pn-link:hover {text-decoration:underline}
+.pn-formation-layout {min-height:0;overflow:auto;overscroll-behavior:contain}
+.pn-bond-mechanism {font-size:.82cqw;color:#aebacf;margin:.12cqw .2cqw!important;line-height:1.5}
+.pn-bond-mechanism b {margin-right:.45cqw;color:#d4c19b}
+.pn-bond-mechanism.on,.pn-bond-mechanism.on b {color:#f3d492}
+
+/* Every node exposes its own star gate and actual skill data. */
+.pn-awakening {position:relative;isolation:isolate;height:100%;display:flex;flex-direction:column;overflow:auto;padding:.15cqw .65cqw}
+.pn-awakening .pn-panel-bg {mask-image:linear-gradient(180deg,#000,transparent 93%)}
+.pn-awake-head {display:flex;justify-content:space-between;align-items:center;padding:0 0 .4cqw;gap:1cqw}
+.pn-awake-head h2 {font-size:1.62cqw;color:#f9e0aa}
+.pn-awake-head>span {color:var(--p-muted);font-size:1.03cqw}
+.pn-awake-track {position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8cqw;padding:1.05cqw 0 .75cqw}
+.pn-awake-track::before {content:"";position:absolute;top:47%;left:3%;right:3%;height:1px;background:#91794c}
+.pn-awake-track .pn-awake-node {
+  position:relative;display:grid;justify-items:center;align-content:center;gap:.16cqw;min-height:8cqw;padding:.2cqw .2cqw 1.15cqw;line-height:1.12;
+  background:url(../assets/ui/ui_tab_idle.png) center/100% 100% no-repeat;color:#aeb8cf;
+}
+.pn-awake-track .pn-awake-node.on {background-image:url(../assets/ui/ui_tab_active.png);color:#ffe7ab}
+.pn-awake-node .pn-mark {width:3.15cqw;height:3.15cqw;opacity:.62}
+.pn-awake-node.unlocked {color:#f6db9c}
+.pn-awake-node.unlocked .pn-mark,.pn-awake-node.on .pn-mark {opacity:1}
+.pn-awake-node span {font-size:.87cqw}
+.pn-awake-detail {padding:.45cqw .85cqw;border-inline-start:1px solid #bba16980;background:linear-gradient(90deg,#13213fea,#13213f72)}
+.pn-awake-detail h3 {font-size:1.4cqw;color:#ffe3aa;margin:.23cqw 0}
+.pn-awake-detail p {color:#e7e9f0;font-size:1.04cqw;line-height:1.5}
+
+@media(max-height:510px) and (orientation:landscape) {
+  .pn-gacha-expanded .pn-guide-link {min-height:24px;font-size:max(11px,1.15cqw)}
+  .pn-gacha-expanded .pn-pool-tabs>.pn-tab {min-height:24px;font-size:max(10px,1.27cqw)}
+  .pn-gacha-expanded .pn-pool-tabs .pn-mark {width:1.8cqw;height:1.6cqw}
+  .pn-gacha-expanded .pn-currencies {gap:.55cqw}
+  .pn-gacha-expanded .pn-featured-list>div>span:not(.quality),.pn-rate-note {font-size:10px}
+  .pn-gacha-expanded .pn-pity>small {font-size:10px}
+  .pn-gacha-expanded .pn-summon-buttons .pn-button,.pn-weapon-wish>.pn-button {font-size:max(10px,1.16cqw)}
+  .pn-weapon-wish b,.pn-weapon-wish span {font-size:max(10px,1.14cqw)}
+  .pn-guide-dialog {width:94%;max-height:94%;padding:.9cqw 1.3cqw}
+  .pn-guide-dialog .pn-dialog-title {padding-bottom:.5cqw;margin-bottom:.48cqw}
+  .pn-guide-grid {gap:.54cqw}
+  .pn-guide-card>header {min-height:4.2cqw}
+  .pn-guide-card h3 {font-size:max(11px,1.45cqw)}
+  .pn-guide-card header>span,.pn-guide-armory,.pn-guide-card .pn-guide-scenario {font-size:max(9px,.95cqw)}
+  .pn-guide-card-body>p {font-size:max(10px,1.02cqw)}
+  .pn-guide-actions>.pn-button,.pn-weapon-catalog .pn-button {font-size:10px;--btn-h:max(23px,3.05cqw);width:calc(var(--btn-h)*3)}
+  .pn-weapon-catalog>article>div {font-size:max(10px,1.05cqw)}
+  .pn-roster-panel .pn-tabs .pn-tab {font-size:max(10px,1.14cqw);padding-inline:0;border-width:0 .63cqw;border-image-width:0 .63cqw}
+  .pn-forge .pn-weapon-copy p,.pn-awake-detail p {font-size:max(10px,1.02cqw)}
+  .pn-forge-actions .pn-button {font-size:max(10px,1.06cqw)}
+  .pn-forge-actions [data-panel="weapon-enhance"]>small {font-size:8px}
+  .pn-forge-ranks small,.pn-roster .pn-link,.pn-awake-node span,.pn-bond-mechanism {font-size:max(9px,.9cqw)}
+}

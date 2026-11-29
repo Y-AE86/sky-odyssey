@@ -10,13 +10,14 @@
   const hero = id => S.D.hero(id);
   const photo = (id, kind, className = "") => '<img draggable="false" alt="" class="' + className + '" src="' + escape(S.art(id, kind)) + '">';
   const act = (action, value = "") => 'data-panel="' + action + '" data-value="' + escape(value) + '"';
-  const tab = (text, action, value, active) => '<button type="button" class="pn-tab' + (active ? ' on' : '') + '" aria-pressed="' + active + '" ' + act(action, value) + '>' + text + '</button>';
+  const tab = (text, action, value, active, label="") => '<button type="button" class="pn-tab' + (active ? ' on' : '') +
+    '" aria-pressed="' + active + '" '+(label?' aria-label="'+escape(label)+'" ':'')+act(action, value) + '>' + text + '</button>';
   const button = (text, action, value = "", color = "gold", disabled = false) =>
     '<button type="button" class="pn-button ' + color + '" ' + act(action, value) + (disabled ? " disabled" : "") + '>' + text + '</button>';
   const titleNames = {roster:"星灵养成", gacha:"星穹召唤", campaign:"航线推图"};
   const glyphs = {arrow:'→',back:'‹',close:'×',check:'✓'};
   const navArt = {orbit:'gacha',ranks:'formation',flag:'codex',duel:'formation',star:'gacha'};
-  const itemArt = {coin:'coin',diamond:'gem',ticket:'ticket',shards:'shard',core:'core'};
+  const itemArt = {coin:'coin',diamond:'gem',ticket:'ticket',shards:'shard',core:'core',weaponTicket:'weapon_ticket',ember:'weapon_ember'};
   const gearArt = {blade:0,castle:3,crown:1};
   function image(url, cls="pn-mark") {
     return '<img class="'+cls+'" alt="" draggable="false" src="'+escape(url)+'">';
@@ -25,6 +26,10 @@
   function mark(key) {
     if(key==='lock') return '<span class="pn-mark pn-lock" aria-hidden="true"></span>';
     if(glyphs[key]) return '<span class="pn-mark pn-symbol" aria-hidden="true">'+glyphs[key]+'</span>';
+    if(key==="weaponTicket" || key==="ember"){
+      const art=S.art.optional("items/item_"+itemArt[key]+".png");
+      return image(art || S.art.item(itemArt[key]),art?"pn-mark pn-luminous-item":"pn-mark");
+    }
     if(itemArt[key]) return image(S.art.item(itemArt[key]));
     if(navArt[key]) return image(S.art.icon(navArt[key]));
     if(gearArt[key]!==undefined) return image(S.art.gear(gearArt[key],"UR"));
@@ -33,8 +38,8 @@
   function resource(key, label, amount) {
     return '<span class="pn-resource" title="' + label + '">' + mark(key) + '<span>' + label + '</span><b>' + money(amount) + '</b></span>';
   }
-  function header(title, resources = "") {
-    return '<header class="pn-head"><button type="button" data-action="home" aria-label="返回主城" class="pn-home">' + mark("back") + '</button><h1>' + title + '</h1><span class="pn-head-rule"></span><div class="pn-currencies">' + resources + '</div></header>';
+  function header(title, resources = "", actions = "") {
+    return '<header class="pn-head"><button type="button" data-action="home" aria-label="返回主城" class="pn-home">' + mark("back") + '</button><h1>' + title + '</h1><span class="pn-head-rule"></span><div class="pn-currencies">' + resources + '</div>' + actions + '</header>';
   }
   function framedGear(slot, rarity) {
     const grade=(rarity || "R").toLowerCase();
@@ -42,15 +47,67 @@
       '<img alt="" src="assets/ui/frame_'+grade+'.png"></span>';
   }
   function costText(amount, unit) {
-    const key={"星币":"coin","晶核":"core","星钻":"diamond","张唤星券":"ticket"}[unit];
+    const key={"星币":"coin","晶核":"core","星钻":"diamond","张唤星券":"ticket","星兵券":"weaponTicket","星铸余烬":"ember"}[unit];
     return '<span class="pn-cost">'+mark(key)+'<strong>'+money(amount)+'</strong> '+unit+'</span>';
   }
   function resGroup() {
     const s = state();
     return resource("coin","星币",s.coins) + resource("core","晶核",s.cores);
   }
-  const subviews = ["共鸣与升星","星装","本命武装","技能详情"];
-  const skillTypes = [["skill_basic","普攻"],["skill_ult","必杀"],["skill_passive","被动"],["skill_awaken","觉醒"]];
+  const subviews = ["共鸣与升星","星装","本命武装","技能详情","觉醒星轨"];
+  const skillTypes = [["skill_basic","普攻",1],["skill_ult","必杀",1],["skill_passive","被动",3],
+    ["skill_awaken","觉醒",5],["skill_awaken","星辉",6]];
+  const awakeningNodes = [[1,0,"起始"],[3,2,"星脉"],[5,3,"命星"],[6,4,"星辉"]];
+  const statLabels = {hp:"生命",atk:"攻击",def:"防御",speed:"速度",crit:"暴击率",hit:"命中",healing:"治疗效果",
+    heal:"治疗效果",control:"控制命中"};
+  const backdrop = (url,cls) => url ? image(url,cls) : "";
+  const weapon = id => S.D.weapon(id);
+  const weaponLabel = id => weapon(id)?.name || hero(id)?.weapon || "";
+  function weaponFrame(id) {
+    const grade=(weapon(id)?.rarity || "UR").toLowerCase();
+    return '<span class="pn-itemframe pn-weapon-frame grade-'+grade+'"><span>'+ (id ? photo(id,"weapon","pn-mark") : mark("blade")) +
+      '</span><img alt="" src="assets/ui/frame_'+grade+'.png"></span>';
+  }
+  function weaponDetail(id) {
+    const w=weapon(id);
+    return w?.description || w?.desc || "";
+  }
+  function weaponBonuses(item,host) {
+    const bonus=S.Save.weaponStats(item,host);
+    return Object.entries(bonus).filter(([stat,n])=>statLabels[stat] && n>0).map(([stat,n])=>
+      '<span>'+statLabels[stat]+' <b>+'+(/^(crit|hit|heal|healing|control)$/.test(stat)?percent(n):money(Math.round(n)))+'</b></span>').join("");
+  }
+  function forge(h) {
+    const s=state(), item=S.Save.weaponFor(s,h.id), id=item?.weaponId || h.id;
+    const linked=item?.weaponId===h.id, cost=item && S.Save.weaponEnhanceCost(item);
+    return '<div class="pn-weapon pn-forge">'+backdrop(S.art.panelBackdrop("forge"),"pn-panel-bg")+
+      '<div class="pn-weapon-emblem">'+photo(id,"weapon")+'</div><div class="pn-weapon-copy"><div class="pn-forge-caption"><p>'+
+      (linked ? "本命共鸣 · 全额属性" : item ? "借用 · 白值 50%" : "专武槽空置 · 本命图鉴") + '</p>' +
+      (item ? '<b>Lv.'+item.level+'　R'+item.refine+'</b>' : "")+'</div><h2>'+escape(weaponLabel(id))+'</h2>' +
+      (item ? '<div class="pn-weapon-bonus">'+weaponBonuses(item,h.id)+'</div>' : '<p>穿戴后获得属性。本命星灵可激活专属词条。</p>') +
+      '<p class="pn-forge-trait">'+(item && !linked?'借用中的专武联动未激活。':escape(weaponDetail(id)))+'</p>' +
+      (item ? '<div class="pn-forge-ranks" aria-label="精炼 '+item.refine+' / 5">'+
+          Array.from({length:5},(_,i)=>'<i class="'+(i<item.refine?'on':'')+'">R'+(i+1)+'</i>').join("")+
+          '<small>同名专武自动精炼</small></div>' : '')+
+      '<div class="pn-forge-actions">'+button(item?"更换专武":"选择专武","weapon-picker","","cyan")+
+      (item ? button(item.level>=50 ? "已满级" : '<span>强化专武</span><small><span title="星币">'+mark("coin")+money(cost.coins)+
+        '</span><span title="晶核">'+mark("core")+money(cost.cores)+'</span></small>',
+        "weapon-enhance",item.uid,"gold",item.level>=50 || s.coins<cost.coins || s.cores<cost.cores)+
+        '<button class="pn-link" '+act("weapon-unequip")+'>卸下</button>' :
+        '<button class="pn-link" '+act("weapon-summon",h.id)+'>星兵专武池 '+mark("arrow")+'</button>')+'</div></div></div>';
+  }
+  function awakening(h,count) {
+    const node=awakeningNodes.find(([star])=>star===P.awaken) || awakeningNodes[1];
+    const [star,skillIndex,title]=node, skill=h.skills[skillIndex], unlocked=count>=star;
+    return '<div class="pn-awakening">'+backdrop(S.art.panelBackdrop("awakening"),"pn-panel-bg")+
+      '<div class="pn-awake-head"><h2>觉醒星轨</h2><span>当前 '+count+' 星</span></div>'+
+      '<div class="pn-awake-track" aria-label="星级机制">'+awakeningNodes.map(([level,index,label])=>
+        '<button type="button" class="pn-awake-node'+(count>=level?' unlocked':'')+(star===level?' on':'')+
+        '" aria-pressed="'+(star===level)+'" '+act("awake-node",level)+'>'+
+        image(S.art.badge(skillTypes[index][0]))+'<b>'+level+' 星</b><span>'+label+'</span></button>').join("")+'</div>'+
+      '<div class="pn-awake-detail"><small>'+star+' 星 · '+title+' · '+(unlocked?'已解锁':'未解锁')+'</small><h3>'+
+      escape(skill?.name || title)+'</h3><p>'+escape(skill?.desc || "")+'</p></div></div>';
+  }
   function rosterPanel(h) {
     const s = state(), count = s.stars[h.id], fragments = s.shards[h.id] || 0, cost = S.Save.upgradeCost(s);
     const st = S.Save.stats(s, h.id);
@@ -65,6 +122,7 @@
     }
     if (P.rosterTab === 1) {
       const kit=S.Save.equippedUpgrade(s,h.id);
+      const native=S.Save.weaponFor(s,h.id);
       return '<div class="pn-equipment"><div class="pn-inline-title"><h2>星装配置</h2><div class="pn-kit-actions">' + button("一键配装","auto-equip",h.id,"cyan") + button('<span>一键强化</span><small>'+mark("coin")+money(kit.cost)+'</small>',"enhance-all",h.id,"gold",!kit.items.length || s.coins<kit.cost) + '</div></div><div class="pn-equip-grid">' +
         S.D.slots.map((label,i) => {
           const item = s.bag.find(it => it.uid === s.equipment[h.id]?.[i]);
@@ -72,20 +130,21 @@
           const primary = bonus ? '<span class="pn-gear-stat" title="装备基础加成"><small>'+ (bonus.atk ? '攻击':'生命')+'</small><strong>+'+money(Math.round(bonus.atk || bonus.hp))+'</strong></span>' : '';
           return '<button class="pn-equip-slot" ' + act("gear-slot", i) + '>' + framedGear(i,item?.rarity) +
             '<span><small>' + label + '</small><b>' + escape(item?.name || "未装备") + '</b><em>' + (item ? escape(item.rarity) + '　+' + item.level : "选择星装") + '</em></span>'+primary+'</button>';
-        }).join("") + '</div></div>';
+        }).join("") +
+        '<button type="button" class="pn-equip-slot pn-native-slot" data-slot="4" '+act("weapon-picker")+'>'+
+        weaponFrame(native?.weaponId || h.id)+'<span><small>第 5 格 · 本命专武</small><b>'+
+        escape(native ? weaponLabel(native.weaponId) : "未装备")+'</b><em>'+
+        (native ? 'Lv.'+native.level+'　R'+native.refine : "选择专武")+'</em></span>'+
+        '<span class="pn-native-arrow" aria-hidden="true">'+mark("arrow")+'</span></button></div></div>';
     }
-    if (P.rosterTab === 2) {
-      const bonus=percent(h.weaponBonus);
-      return '<div class="pn-weapon"><div class="pn-weapon-emblem">' + photo(h.id,"weapon") +
-        '</div><div class="pn-weapon-copy"><p>已共鸣 · ' + h.rarity + '</p><h2>' + escape(h.weapon) +
-        '</h2><p>共鸣常驻，生命与攻击加成已计入面板。</p><div class="pn-weapon-bonus">' +
-        '<span>生命 <b>+' + bonus + '</b></span><span>攻击 <b>+' + bonus + '</b></span></div></div></div>';
-    }
-    const selected = h.skills[P.skill];
+    if (P.rosterTab === 2) return forge(h);
+    if (P.rosterTab === 4) return awakening(h,count);
+    const selected = h.skills[P.skill], requirement=skillTypes[P.skill][2];
     return '<div class="pn-skills"><div class="pn-skill-row">' + skillTypes.map(([icon,label],i) =>
       '<button type="button" class="pn-skill' + (i===P.skill ? ' on' : '') + '" aria-pressed="' + (i===P.skill) + '" ' + act("skill",i) + '>' +
       image(S.art.badge(icon)) + '<small>' + label + '</small></button>').join("") + '</div><div class="pn-skill-detail"><p>' +
-      skillTypes[P.skill][1] + '</p><h2>' + escape(selected.name) + '</h2><p>' + escape(selected.desc) + '</p></div></div>';
+      skillTypes[P.skill][1]+(requirement>1?' · '+requirement+' 星'+(count>=requirement?'已解锁':'解锁'):'')+
+      '</p><h2>' + escape(selected?.name || skillTypes[P.skill][1]) + '</h2><p>' + escape(selected?.desc || "") + '</p></div></div>';
   }
   function roster() {
     const s = state();
@@ -115,7 +174,9 @@
           '<b>'+escape(h.name.split(" · ")[0])+'</b><small class="pn-profession">'+escape(h.role.split(" · ")[1].replace(/^[前后]排/,""))+'</small></button>';
       }).join("") + '</div>').join("") + '<small>' + (P.formSlot==null ? "数字为我方出手顺序。依次选择两个阵位可互换。" : "已选阵位，可点另一阵位或候补星灵换位。") + '</small></div>' +
       '<aside class="pn-form-side"><h3>阵营羁绊</h3>' + S.Save.bonds(s.formation).map(b =>
-        '<div class="pn-bond' + (b.tier ? ' on' : '') + '">' + factionBadge(b.faction) + '<b>'+b.faction+'</b><small>'+b.count+' 人</small><em>' + (b.tier ? '+' + Math.round(b.bonus*100) + '%' : '未激活') + '</em></div>').join("") +
+        '<div class="pn-bond-block"><div class="pn-bond' + (b.tier ? ' on' : '') + '">' + factionBadge(b.faction) +
+        '<b>'+b.faction+'</b><small>'+b.count+' 人</small><em>' + (b.tier ? '+' + Math.round(b.bonus*100) + '%' : '未激活') + '</em></div>'+
+        (b.mechanisms || []).map(m=>'<p class="pn-bond-mechanism'+(b.count>=m.tier?' on':'')+'"><b>'+m.tier+' 人</b>'+escape(m.description)+'</p>').join("")+'</div>').join("") +
       '<p class="pn-bond-rule">同阵营上阵 2 / 4 / 6 人，生命、攻击与防御分别提升 6% / 12% / 20%。</p><h3>候补星灵</h3><div class="pn-bench">' + (bench.length ? bench.map(id=>'<button '+act("bench",id)+'>'+S.ui.frame(id)+'<small>'+escape(hero(id).name.split(" · ")[0])+'</small></button>').join("") : '<p>已拥有的星灵均已上阵</p>') +
       '</div></aside></div>');
   }
@@ -128,44 +189,192 @@
         (it.uid===equipped ? button('<span>强化</span><small>'+mark("coin")+money(S.Save.enhanceCost(it))+'</small>',"enhance",it.uid,"cyan",it.level>=50 || s.coins<S.Save.enhanceCost(it)) : button(wearer ? "占用中" : "装备","equip",it.uid,"gold",!!wearer)) + '</div>';
     }).join("") + '</div>');
   }
+  function weaponPicker() {
+    const s=state(), equipped=S.Save.weaponFor(s,P.hero), h=hero(P.hero);
+    const available=[...s.weaponBag].sort((a,b)=>Number(b.weaponId===h.id)-Number(a.weaponId===h.id) ||
+      b.refine-a.refine || b.level-a.level);
+    const rows=available.map(item=>{
+      const owner=s.owned.find(id=>s.equippedWeapon[id]===item.uid);
+      const same=item.uid===equipped?.uid;
+      return '<div class="pn-bag-item">'+weaponFrame(item.weaponId)+'<div><b>'+escape(weaponLabel(item.weaponId))+
+        ' · Lv.'+item.level+' / R'+item.refine+'</b><small>'+
+        (item.weaponId===h.id?"本命共鸣":"共享白值 50%")+(owner?' · '+escape(hero(owner).name)+' 装备中':'')+'</small></div>'+
+        button(same?"已装备":owner?"转移装备":"装备","weapon-equip",item.uid,same?"dark":"gold",same)+'</div>';
+    }).join("");
+    const footer='<div class="pn-weapon-picker-actions">'+
+      (equipped?button("卸下专武","weapon-unequip","","dark"):"")+
+      button("前往专武池","weapon-summon",h.id,"cyan")+'</div>';
+    return dialog(h.name+" · 专武库",'<div class="pn-bag-list">'+(rows || '<p class="pn-picker-empty">专武库暂无装备。</p>')+
+      '</div>'+footer,"pn-weapon-picker");
+  }
   function dialog(title, body, className = "") {
-    return '<div class="pn-scrim"><section class="pn-dialog pn-glass ' + className + '" role="dialog" aria-modal="true" aria-label="' + escape(title) + '"><div class="pn-dialog-title"><h2>'+title+'</h2><button aria-label="关闭" '+act("dismiss")+'>'+mark("close")+'</button></div>'+body+'</section></div>';
+    return '<div class="pn-scrim"><section class="pn-dialog pn-glass ' + className + '" role="dialog" aria-modal="true" aria-label="' + escape(title) + '"><div class="pn-dialog-title"><h2>'+escape(title)+'</h2><button aria-label="关闭" '+act("dismiss")+'>'+mark("close")+'</button></div>'+body+'</section></div>';
+  }
+  const poolLooks={
+    standard:{tab:"常驻星池",title:"群星回响",hero:"h02",preview:["h07","h09","h10"]},
+    up:{tab:"当期 UP",title:"幽冥墨莲",hero:"h01",preview:["h01","h08","h11"]},
+    faction_donghuang:{tab:"东煌星域",title:"东煌星域池",hero:"h09"},
+    faction_shenghui:{tab:"圣辉星域",title:"圣辉星域池",hero:"h04"},
+    faction_jiqiao:{tab:"机巧星域",title:"机巧星域池",hero:"h08"},
+    faction_miying:{tab:"秘影星域",title:"秘影星域池",hero:"h11"},
+    weapon:{tab:"星兵专武",title:"星兵专武池"}
+  };
+  const poolOrder=["standard","up","faction_donghuang","faction_shenghui","faction_jiqiao","faction_miying","weapon"];
+  const poolInfo = id => S.Save.pools.find(pool=>pool.id===id);
+  const isWeaponPool = () => P.pool==="weapon";
+  const heroShort = id => hero(id).name.split(" · ")[0];
+  function poolRules(id) {
+    if(id==="standard")return S.D.heroes.length+" 位星灵常驻，同品质均分概率。";
+    if(id==="up")return "UR 星灵中，幽冥墨姬占 "+percent(S.Save.poolRates.up)+"。";
+    if(id==="faction_shenghui" || id==="faction_jiqiao")
+      return "SSR 定向 "+percent(poolInfo(id).focus)+"，UR 保底另赠本阵营碎片 ×15。";
+    if(id!=="weapon")return "UR 与 SSR 均有 "+percent(poolInfo(id).focus)+" 概率定向本阵营。";
+    return "星兵券优先，余额不足自动以 "+S.Save.weaponPrice+" 星钻 / 抽补齐。";
+  }
+  function drawCost(s,n,weaponPool) {
+    const cost=weaponPool && S.Save.weaponCost(s,n);
+    return weaponPool ?
+      (cost.weaponTickets ? '<span class="pn-draw-cost" title="星兵券">'+mark("weaponTicket")+'×'+cost.weaponTickets+'</span>' : '')+
+      (cost.diamonds ? '<span class="pn-draw-cost" title="星钻">'+mark("diamond")+money(cost.diamonds)+'</span>' : '') :
+      '<span class="pn-draw-cost" title="唤星券">'+mark("ticket")+'×'+n+'</span>';
+  }
+  function poolFeature(s,look,pool) {
+    const wish=s.weaponWish.id, weaponPool=pool.weapon, id=weaponPool?(wish || "h01"):look.hero;
+    const h=hero(id), w=weaponPool && weapon(id), banner=S.art.poolBanner(P.pool);
+    return '<div class="pn-gacha-action-art'+(banner?" banner":"")+(weaponPool && !banner?" weapon-art":"")+'">'+
+      (banner ? image(banner,"pn-pool-banner") : photo(id,weaponPool?"weapon":"poster"))+'</div>'+
+      '<div class="pn-feature"><div><strong>'+(w?.rarity || h.rarity)+'</strong><span>'+
+      (weaponPool ? (wish?"已定轨 · ":"预览 · ")+escape(h.name) : h.faction + '　·　' + escape(h.role))+
+      '</span></div><h2>'+escape(weaponPool?weaponLabel(id):h.name)+'</h2><span>'+
+      escape(weaponPool?(wish?"本命联动专武":"选定心愿后可积累命定值"):h.ult)+'</span></div>';
   }
   function gacha() {
-    const s=state(), featured=P.pool==="up", id=featured?"h01":"h02", h=hero(id), pity=s.pity[P.pool];
-    const preview=featured?['h01','h08','h11']:['h07','h09','h10'];
-    const {ur,ssr,up}=S.Save.poolRates;
-    return '<section class="pn-page pn-gacha" aria-label="星穹召唤">' + header(titleNames.gacha,resource("diamond","星钻",s.diamonds)+resource("ticket","唤星券",s.tickets)) +
-      '<div class="pn-gacha-action-art">' + photo(id,"poster") + '</div><div class="pn-feature"><div><strong>UR</strong><span>' + h.faction + '　·　' + escape(h.role) +
-      '</span></div><h2>' + escape(h.name) + '</h2><span>' + escape(h.ult) + '</span></div>' +
-      '<div class="pn-summon-panel pn-glass"><nav class="pn-tabs">'+tab("常驻星穹池","pool","standard",!featured)+tab("东煌限定 UP","pool","up",featured)+'</nav>' +
-      '<div class="pn-pool-data"><div class="pn-inline-title"><div class="pn-pool-emblem">'+mark("orbit")+'</div><button aria-label="概率说明" title="概率说明" class="pn-question" '+act("rates")+'>?</button></div>' +
-      '<h2>' + (featured?"幽冥墨莲":"群星回响") + '</h2><p>' + (featured ? "UR 星灵中，幽冥墨姬占 "+percent(up)+"。" : S.D.heroes.length+" 位星灵常驻星穹。") + '</p>' +
-      '<div class="pn-featured-list" aria-label="核心星灵预览">'+preview.map(id=>'<div>'+S.ui.frame(id)+'<span>'+hero(id).name.split(' · ')[0]+'</span><small>'+hero(id).rarity+'</small></div>').join('')+'<div class="pn-rate-note"><span>基础概率</span><b>UR　'+percent(ur)+'</b><b>SSR　'+percent(ssr)+'</b></div></div>'+
-      '<div class="pn-pity"><div><strong>UR 保底进度</strong><b>' + pity.ur + '<small> / 60</small></b></div>' + S.ui.bar(pity.ur/60*100,"cyan") + '<small>再召唤 ' + (60-pity.ur) + ' 次必得 UR</small></div>' +
-      '<div class="pn-summon-buttons">' + button('单次召唤 <span class="pn-draw-cost">'+mark("ticket")+'×1</span>',"draw",1,"cyan") + button('十连召唤 <span class="pn-draw-cost">'+mark("ticket")+'×10</span>',"draw",10) + '</div><button class="pn-exchange-link" ' + act("exchange-dialog",1)+'>星钻兑券　' + mark("arrow") + '</button></div></div></section>';
+    const s=state(), pool=poolInfo(P.pool), look=poolLooks[P.pool], weaponPool=pool.weapon;
+    const pity=S.Save.poolPity(s,P.pool), {ur,ssr,weapon:weaponRate}=S.Save.poolRates;
+    const resources=resource("diamond","星钻",s.diamonds)+(weaponPool?
+      resource("weaponTicket","星兵券",s.weaponTickets)+resource("ember","星铸余烬",s.weaponEmbers):
+      resource("ticket","唤星券",s.tickets));
+    const preview=look.preview || S.D.heroes.filter(h=>h.faction===pool.faction).map(h=>h.id);
+    const spotlight=weaponPool ? '<div class="pn-weapon-wish"><div><small>命定定轨</small><b>'+
+      escape(s.weaponWish.id?weaponLabel(s.weaponWish.id):"尚未选择心愿")+'</b><span>'+
+      (s.weaponWish.id && s.weaponWish.misses?'下一把必出心愿专武':"命定值 "+s.weaponWish.misses+" / 1")+
+      '</span></div>'+button("设定心愿","weapon-wish","","cyan")+'</div>' :
+      '<div class="pn-featured-list" aria-label="核心星灵预览">'+preview.map(id=>'<div>'+S.ui.frame(id)+
+      '<span>'+heroShort(id)+'</span><small>'+hero(id).rarity+'</small></div>').join("")+
+      '<div class="pn-rate-note"><span>基础概率</span><b>UR '+percent(ur)+'</b><b>SSR '+percent(ssr)+'</b></div></div>';
+    return '<section class="pn-page pn-gacha pn-gacha-expanded'+(weaponPool?" pn-weapon-pool":"")+'" aria-label="星穹召唤">'+
+      backdrop(S.art.panelBackdrop("gacha"),"pn-gacha-stage")+
+      header(titleNames.gacha,resources,'<button type="button" class="pn-guide-link" '+act("guide")+'>'+
+        mark("flag")+'阵容攻略</button>')+
+      '<nav class="pn-tabs pn-pool-tabs" aria-label="召唤卡池">'+poolOrder.map(id=>{
+        const type=poolInfo(id);
+        const icon=type.faction?factionBadge(type.faction):type.weapon?mark("weaponTicket"):"";
+        return tab(icon+'<span>'+poolLooks[id].tab+'</span>',"pool",id,id===P.pool,type.name);
+      }).join("")+'</nav>'+poolFeature(s,look,pool)+
+      '<div class="pn-summon-panel pn-glass"><div class="pn-pool-data"><div class="pn-inline-title"><h2>'+look.title+
+      '</h2><button type="button" aria-label="概率说明" title="概率说明" class="pn-question" '+act("rates")+'>?</button></div>'+
+      '<p>'+poolRules(P.pool)+'</p>'+spotlight+
+      '<div class="pn-pity"><div><strong>'+(weaponPool?"专武保底":pool.faction?"阵营共享 UR 保底":"UR 保底进度")+
+      '</strong><b>'+pity.count+'<small> / '+pity.limit+'</small></b></div>'+
+      S.ui.bar(pity.count/pity.limit*100,"cyan")+'<small>再召唤 '+(pity.limit-pity.count)+' 次必得 '+
+      (weaponPool?'专武 · 基础 '+percent(weaponRate):'UR')+'</small></div>'+
+      '<div class="pn-summon-buttons">'+[1,10].map(n=>button((n===1?"单次召唤":"十连召唤")+drawCost(s,n,weaponPool),
+        "draw",n,n===1?"cyan":"gold",weaponPool && !S.Save.weaponCost(s,n).affordable)).join("")+'</div>'+
+      '<div class="pn-gacha-links">'+(weaponPool?
+      '<button class="pn-exchange-link" '+act("weapon-redeem")+'>余烬兑换 '+mark("arrow")+'</button>' :
+      '<button class="pn-exchange-link" '+act("exchange-dialog",1)+'>星钻兑券 '+mark("arrow")+'</button>')+'</div></div></div></section>';
   }
   function rates() {
-    const {ur,ssr,up}=S.Save.poolRates;
+    const {ur,ssr,weapon:weaponRate}=S.Save.poolRates, pool=poolInfo(P.pool);
+    if(pool.weapon)return dialog("专武召唤规则",'<div class="pn-rates"><div class="pn-rate-values"><span><em>UR / SSR 专武</em><b>'+
+      percent(weaponRate)+'</b></span></div><p>连续 '+(pool.pityLimit-1)+' 抽未得专武时，第 '+pool.pityLimit+
+      ' 抽必得。每次获得专武后重计。</p>'+
+      '<p>选中心愿后，获得其他专武会积累 1 点命定值。下一把专武必中心愿。切换心愿保留已有命定值。</p>'+
+      '<p>每抽获得 1 星铸余烬，未抽得专武时另得强化晶核。重复专武自动精炼，满 R5 的重复专武转换为额外余烬。</p></div>');
     return dialog("召唤概率", '<div class="pn-rates"><div class="pn-rate-values">' +
       [["UR",ur],["SSR",ssr]].map(([grade,rate])=>'<span><em>'+grade+'</em><b>'+percent(rate)+'</b></span>').join("") +
-      '</div><p>两个卡池均可召唤全部 '+S.D.heroes.length+' 位星灵，分别累计 UR 保底。连续 59 抽未得 UR，第 60 抽必得 UR。获得 UR 后重计。</p><p>常驻池同品质星灵均分概率。东煌 UP 池的 UR 有 '+percent(up)+' 为幽冥墨姬，其余 UR 均分 '+percent(1-up)+'，SSR 均分该品质概率。首次十连至少获得幽冥墨姬、冰灵或凌波玉笛中的一位。重复获得的星灵会转为碎片。</p></div>');
+      '</div><p>'+poolRules(P.pool)+' '+(pool.faction?'四个阵营池共享一个计数。':'当期 UP 与常驻池分别计数。')+
+      '连续 59 抽未得 UR，第 60 抽必得 UR。获得 UR 后重计。</p>'+
+      '<p>当期 UP 或常驻池的首次十连有开航礼遇。重复获得的星灵会转为碎片。</p></div>');
+  }
+  const teamGuides=[
+    {id:"burn",title:"东煌灼烧引爆队",heroes:["h09","h01","h03","h04","h07","h02"],weapons:["h09","h01"],
+      tactic:"凰姬叠烧，墨姬引爆诅咒，玉笛补足续航。",scene:"高防首领 · 长线爬塔",
+      links:[["前往东煌池","faction_donghuang"],["定轨凤枪","h09"]]},
+    {id:"freeze",title:"冰雷永冻控杀队",heroes:["h02","h08","h07","h04","h10","h03"],weapons:["h02","h08"],
+      tactic:"冰灵延长冻结，希露破甲，望舒提速回怒。",scene:"可冻结的精英队 · 星环演武",
+      links:[["前往东煌池","faction_donghuang"],["前往机巧池","faction_jiqiao"]]},
+    {id:"assassin",title:"秘影切后秒杀队",heroes:["h11","h06","h07","h04","h10","h05"],weapons:["h11","h06"],
+      tactic:"莉莉丝削弱敌方后排，暗冕接斩，望舒供能。",scene:"敌方后排治疗 · 远程阵容",
+      links:[["前往秘影池","faction_miying"]]},
+    {id:"shield",title:"圣辉反伤协战队",heroes:["h04","h10","h05","h08","h03","h07"],weapons:["h04","h05"],
+      tactic:"艾莉娅施盾反伤，瑶光净化，薇尔协战补枪。",scene:"多段攻击 · 持久战",
+      links:[["前往圣辉池","faction_shenghui"],["前往机巧池","faction_jiqiao"]]}
+  ];
+  function guide() {
+    const s=state(), held=new Set(s.weaponBag.map(item=>item.weaponId));
+    return dialog("阵容攻略",'<div class="pn-guide-grid">'+teamGuides.map(team=>{
+      const artwork=S.art.guideBanner(team.id), heroCount=team.heroes.filter(id=>s.owned.includes(id)).length;
+      const weaponCount=team.weapons.filter(id=>held.has(id)).length;
+      return '<article class="pn-guide-card" data-guide="'+team.id+'"><header>'+
+        (artwork ? image(artwork,"pn-guide-art") : photo(team.heroes[0],"poster","pn-guide-art"))+
+        '<h3>'+team.title+'</h3><span>已拥有 · 星灵 '+heroCount+'/'+team.heroes.length+' · 专武 '+weaponCount+'/'+team.weapons.length+'</span></header>'+
+        '<div class="pn-guide-card-body"><div class="pn-guide-team">'+team.heroes.map((id,i)=>{
+          const has=s.owned.includes(id);
+          return '<span class="'+(has?'owned':'missing')+(i<3?' core':'')+'" title="'+escape(hero(id).name)+' · '+(has?'已拥有':'未拥有')+'">'+
+            S.ui.frame(id)+'<small>'+heroShort(id)+'</small><i aria-label="'+(has?'已拥有':'未拥有')+'">'+(has?'✓':'—')+'</i></span>';
+        }).join("")+'</div><p>'+team.tactic+'</p><small class="pn-guide-scenario">'+team.scene+'</small>'+
+        '<div class="pn-guide-armory" aria-label="推荐专武">'+team.weapons.map(id=>{
+          const has=held.has(id);
+          return '<span class="'+(has?'owned':'missing')+'" title="'+(has?'已拥有':'未拥有')+'">'+
+            photo(id,"weapon","pn-mark")+escape(weaponLabel(id))+'<i aria-label="'+(has?'已拥有':'未拥有')+'">'+(has?'✓':'—')+'</i></span>';
+        }).join("")+'</div><div class="pn-guide-actions">'+team.links.map(([label,id])=>
+          button(label,id.startsWith("faction_")?"guide-pool":"guide-wish",id,id.startsWith("faction_")?"dark":"gold")).join("")+'</div></div></article>';
+    }).join("")+'</div>',"pn-guide-dialog");
+  }
+  function weaponCatalog(redeem) {
+    const s=state(), ids=S.D.weapons.map(item=>item.id), cost=S.Save.weaponRedeemPrice;
+    const title=redeem?"星铸余烬兑换":"选择心愿专武";
+    const note=redeem?costText(s.weaponEmbers,"星铸余烬")+'　每把消耗 '+cost+'。':
+      "同一时间只可定轨一把专武。切换心愿保留当前命定值。";
+    return dialog(title,'<p class="pn-catalog-note">'+note+'</p><div class="pn-weapon-catalog">'+ids.map(id=>{
+      const current=s.weaponWish.id===id, name=escape(weaponLabel(id));
+      const item=s.weaponBag.find(it=>it.weaponId===id);
+      return '<article class="'+(!redeem && current?'on':'')+'">'+weaponFrame(id)+'<div><b>'+name+'</b><small>'+
+        (item?'已拥有 R'+item.refine:'尚未获得')+' · '+weapon(id).rarity+'</small></div>'+
+        button(redeem?"兑换 ×"+cost:current?"已定轨":"设为心愿",redeem?"weapon-redeem-confirm":"weapon-wish-set",id,
+          redeem?"gold":"cyan",redeem?s.weaponEmbers<cost:current)+'</article>';
+    }).join("")+'</div>',"pn-catalog-dialog");
   }
   function exchangeDialog() {
     const need=P.exchangeCount;
     return dialog("兑换唤星券",'<div class="pn-exchange-info">'+mark("ticket")+'<h3>'+costText(need*160,"星钻")+'　→　'+costText(need,"张唤星券")+'</h3><p>当前持有 '+money(state().diamonds)+' 星钻</p>'+button("确认兑换","exchange",need)+'</div>');
   }
   function results() {
-    const one=P.draws.length===1, ready=P.revealed;
+    const one=P.draws.length===1, ready=P.revealed, weaponPool=isWeaponPool();
     return '<div class="pn-draw-results' + (ready?' instant':'') + (one?' single':'') + '" role="dialog" aria-modal="true" aria-label="召唤结果">' +
       '<div class="pn-reveal-light"></div><header><h2>召唤结果</h2><div class="pn-reveal-actions"><button '+act("skip")+(ready?' hidden':'')+' class="pn-skip">跳过动画 '+mark("arrow")+'</button>'+
-      (one?'':'<button '+act("draw",10)+(ready?'':' hidden')+' aria-label="再抽十次，消耗十张唤星券" class="pn-repeat pn-button gold">再抽十次 <span class="pn-draw-cost">'+mark("ticket")+'×10</span></button>')+'</div></header>'+
+      (one?'':'<button '+act("draw",10)+(ready?'':' hidden')+(weaponPool && !S.Save.weaponCost(state(),10).affordable?' disabled':'')+
+        ' aria-label="'+(weaponPool?'再抽十次专武':'再抽十次，消耗十张唤星券')+'" class="pn-repeat pn-button gold">再抽十次 '+
+        drawCost(state(),10,weaponPool)+'</button>')+'</div></header>'+
       '<div class="pn-result-grid">' + P.draws.map((r,i)=>{
+        if(r.type==="weapon" || r.type==="material"){
+          const weaponReward=r.type==="weapon";
+          const detail=weaponReward ? (r.isNew?"首次获得":r.overflow?"满阶转化":"精炼至 R"+r.refine) :
+            "晶核 ×"+money(r.cores);
+          return '<div class="pn-result-card result-'+r.rarity.toLowerCase()+'" data-reward="'+r.type+'"'+
+            (weaponReward?' data-weapon="'+escape(r.id)+'"':'')+' style="--i:'+i+'"><div class="pn-result-front weapon-reward">'+
+            '<small>'+r.rarity+'</small><div class="pn-weapon-result-art">'+(weaponReward?weaponFrame(r.id):mark("core"))+'</div>'+
+            '<b>'+escape(weaponReward?weaponLabel(r.id):"强化晶核")+'</b><em>'+detail+
+            '<span>'+mark("ember")+' 余烬 +'+money(r.embers)+'</span></em></div></div>';
+        }
         const h=hero(r.id);
         return '<div class="pn-result-card result-'+r.rarity.toLowerCase()+'" data-hero="'+r.id+'" style="--i:'+i+'"><div class="pn-result-front illustrated">'+
           photo(r.id,"poster","pn-card-scene")+'<small>'+r.rarity+'</small>'+S.ui.frame(r.id)+'<b>'+escape(h.name)+'</b><em class="'+(r.isNew?'is-new':'')+'">'+
-          (r.isNew?'NEW · 初次相遇':mark("shards")+' 碎片 ×'+r.shards)+'</em></div></div>';
-      }).join("")+'</div>'+button("收下星灵","dismiss")+'</div>';
+          (r.isNew?'NEW · 初次相遇':mark("shards")+' 碎片 ×'+r.shards)+
+          (r.bonusShards?'<span class="pn-bonus-shards" title="'+escape(hero(r.bonusShards.id).name)+'">'+mark("shards")+
+            ' 附赠'+heroShort(r.bonusShards.id)+' ×'+r.bonusShards.amount+'</span>':'')+'</em></div></div>';
+      }).join("")+'</div>'+button(weaponPool?"收下":"收下星灵","dismiss")+'</div>';
   }
 
   const trialIcons = {tower:"castle", boss:"crown", arena:"duel"};
@@ -217,6 +426,10 @@
     switch (P.overlay) {
     case "formation": return formation();
     case "gear": return gearPicker();
+    case "weapon-picker": return weaponPicker();
+    case "weapon-wish": return weaponCatalog(false);
+    case "weapon-redeem": return weaponCatalog(true);
+    case "guide": return guide();
     case "draws": return results();
     case "exchange": return exchangeDialog();
     case "rates": return rates();
@@ -240,8 +453,9 @@
     S.ui.save();
     if (success) S.ui.toast(success);
   }
-  const navigationSounds=new Set(["roster-tab","skill","art","hero","filter","pool","mode","chapter","stage","trial","formation"]);
-  const upgradeSounds=new Set(["upgrade","star","enhance-all","enhance"]);
+  const navigationSounds=new Set(["roster-tab","skill","awake-node","art","hero","filter","pool","guide-pool","mode",
+    "chapter","stage","trial","formation"]);
+  const upgradeSounds=new Set(["upgrade","star","enhance-all","enhance","weapon-enhance","weapon-redeem-confirm"]);
   function onClick(e) {
     const target=e.target.closest("button[data-panel]");
     if (!target||target.disabled) return;
@@ -253,6 +467,7 @@
       switch (key) {
       case "roster-tab": P.rosterTab=n; break;
       case "skill": P.skill=n; break;
+      case "awake-node": P.awaken=n; break;
       case "art": P.view=v; break;
       case "hero": P.hero=v; P.skill=1; break;
       case "filter": {
@@ -268,6 +483,13 @@
       case "gear-slot": P.gearSlot=n; P.overlay="gear"; break;
       case "equip": commit(()=>S.Save.equip(s,P.hero,P.gearSlot,v),"星装已装备"); break;
       case "enhance": commit(()=>S.Save.enhance(s,v),"星装强化成功"); break;
+      case "weapon-picker": P.overlay="weapon-picker"; break;
+      case "weapon-equip":
+        commit(()=>S.Save.equipWeapon(s,P.hero,v),"专武已装备"); P.overlay=""; P.rosterTab=2; break;
+      case "weapon-unequip":
+        commit(()=>S.Save.equipWeapon(s,P.hero,null),"专武已卸下"); P.overlay=""; break;
+      case "weapon-enhance": commit(()=>S.Save.enhanceWeapon(s,v),"专武强化成功"); break;
+      case "weapon-summon": S.ui.go("gacha",{pool:"weapon"}); return;
       case "formation": P.formSlot=null; P.overlay="formation"; break;
       case "position":
         if (P.formSlot==null) P.formSlot=n;
@@ -277,6 +499,21 @@
         if (P.formSlot==null) {S.ui.toast("请先选择要替换的阵位");return;}
         commit(()=>S.Save.assign(s,P.formSlot,v),"出战阵容已调整"); P.formSlot=null; break;
       case "pool": P.pool=v; break;
+      case "guide": P.overlay="guide"; break;
+      case "guide-pool": P.pool=v; P.overlay=""; break;
+      case "guide-wish":
+        commit(()=>S.Save.setWeaponWish(s,v),"已定轨"+weaponLabel(v)); P.pool="weapon"; P.overlay=""; break;
+      case "weapon-wish": P.overlay="weapon-wish"; break;
+      case "weapon-wish-set":
+        commit(()=>S.Save.setWeaponWish(s,v),"已定轨"+weaponLabel(v)); P.overlay=""; break;
+      case "weapon-redeem": P.overlay="weapon-redeem"; break;
+      case "weapon-redeem-confirm": {
+        const grant=S.Save.redeemWeapon(s,v);
+        S.ui.save();
+        S.ui.toast(grant.overflow?"满阶专武已转换为星铸余烬":
+          grant.isNew?"已兑换"+weaponLabel(v):weaponLabel(v)+"已精炼至 R"+grant.refine);
+        break;
+      }
       case "rates": P.overlay="rates"; break;
       case "exchange-dialog": P.exchangeCount=n; P.requestedDraw=0; P.overlay="exchange"; break;
       case "exchange":
@@ -284,7 +521,9 @@
         if (P.requestedDraw) {const count=P.requestedDraw; P.requestedDraw=0; draw(count);}
         break;
       case "draw":
-        if (s.tickets<n) {S.sound("tap");P.exchangeCount=n-s.tickets; P.requestedDraw=n; P.overlay="exchange";} else draw(n);
+        if (!isWeaponPool() && s.tickets<n) {
+          S.sound("tap");P.exchangeCount=n-s.tickets; P.requestedDraw=n; P.overlay="exchange";
+        } else draw(n);
         break;
       case "skip":
         finishReveal(true); return;
@@ -340,9 +579,14 @@
   function render(page, options = {}) {
     destroy();
     const s=state();
-    Object.assign(P, {page,hero:options.hero||s.owned[0],view:"poster",rosterTab:options.rosterTab===1?1:0,faction:"",skill:1,formSlot:null,
-      pool:"standard",stage:Math.min(10,Math.max(1,options.stage||s.cleared+1)),trial:"tower",trials:!!options.trials,
-      overlay:page==="roster" && options.formation?"formation":"",requestedDraw:0});
+    const pool=poolOrder.includes(options.pool)?options.pool:"standard";
+    const overlay=page==="roster" && options.formation?"formation":
+      page==="gacha" && options.overlay==="weapon-redeem"?"weapon-redeem":"";
+    Object.assign(P, {page,hero:options.hero||s.owned[0],view:"poster",
+      rosterTab:Number.isInteger(options.rosterTab) && subviews[options.rosterTab] ? options.rosterTab : 0,
+      faction:"",skill:1,awaken:3,formSlot:null,pool,
+      stage:Math.min(10,Math.max(1,options.stage||s.cleared+1)),trial:"tower",trials:!!options.trials,
+      overlay,requestedDraw:0});
     P.chapter=S.D.stages[P.stage-1].chapter;
     paint();
     S.ui.root.addEventListener("click",onClick);

@@ -657,14 +657,15 @@
       this.actionStart=clock; this.trailIndex=0;
       this.action=action;
       this.openingImpact=true;
-      const n=this.byKey[action.actor], target=this.byKey[action.hits[0]?.target];
+      const n=this.byKey[action.actor];
+      const primary=action.hits.filter(hit=>!hit.auxiliary && !hit.periodic && hit.kind!=='state');
       this.impactHit=this.hasCinema && action.kind==='ultimate' ?
-        action.hits.findLastIndex(hit=>hit.kind==='damage' && hit.amount>0 && !hit.periodic &&
+        action.hits.findLastIndex(hit=>hit.kind==='damage' && hit.amount>0 && !hit.auxiliary && !hit.periodic &&
           this.byKey[hit.target]?.side!==n.side) : -1;
-      if(!target)return;
+      if(!primary.length)return;
       if(action.kind==='basic')this.vfx?.launchBasic(action,clock,this.basicHitMs);
       if(action.kind==='ultimate' && !this.powerSave){
-        const targets=[...new Set(action.hits.map(hit=>this.byKey[hit.target]))];
+        const targets=[...new Set(primary.map(hit=>this.byKey[hit.target]))];
         const cx=targets.reduce((sum,t)=>sum+t.x,0)/targets.length;
         const cy=targets.reduce((sum,t)=>sum+t.y,0)/targets.length;
         this.camera.frame({x:(n.x+cx*2)/3,y:(n.y+cy*2)/3-.11},this.feedbackClock);
@@ -745,7 +746,7 @@
     applyHitState(hit) {
       const n = this.byKey[hit.target];
       if(!n)return null;
-      n.hp=hit.hp;
+      if(hit.hp!==undefined)n.hp=hit.hp;
       if(hit.shield!==undefined)n.shield=hit.shield;
       if(hit.rage!==undefined)n.rage=hit.rage;
       if(hit.status)n.status={...hit.status};
@@ -754,6 +755,10 @@
     hit(actor,hit,element,ultimate,clock,effectClock,index,due,meta={}) {
       const n=this.applyHitState(hit);
       if(!n)return;
+      if(hit.kind==='state'){
+        if(ultimate && meta.presentation?.commit!==false)this.vfx?.markVideoHit(index);
+        return;
+      }
       if(hit.periodic){
         this.effects.push({actor:hit.source || actor,target:n.key,element:'fire',periodic:true,start:clock,duration:330});
         return;
@@ -773,7 +778,7 @@
       const attacker=this.byKey[actor];
       const screenHit=ultimate && damage && n.side!==attacker.side && index===this.impactHit;
       const videoBeat=!!plan?.videoVfx && plan.targets.has(index);
-      if(this.impulses && ultimate && !quietSupport && (damage ? n.side!==attacker.side : n.side===attacker.side)) {
+      if(this.impulses && ultimate && !quietSupport && !hit.auxiliary && (damage ? n.side!==attacker.side : n.side===attacker.side)) {
         const shock=split ? accent || finisher : this.openingImpact || finisher || screenHit || videoBeat;
         const color=split ? shock : hit.crit || finisher || screenHit || videoBeat ||
           (this.openingImpact && execution.has(attacker.heroId));
@@ -790,7 +795,7 @@
         const source=this.byKey[hit.source || actor];
         const dx=(n.x-source.x)*this.w,dy=(n.y-source.y)*this.h,dist=Math.hypot(dx,dy)||1;
         const dir={x:dx/dist,y:dy/dist};
-        const heavy=finisher || (!split && hit.crit);
+        const heavy=finisher || (!split && hit.crit && !hit.auxiliary);
         const hold=this.powerSave?0:heavy?72:split?(accent?26:0):!ultimate || videoBeat?43:0;
         this.hitstopRemaining=Math.max(this.hitstopRemaining,hold);
         n.reaction={dir,start:this.feedbackClock,motionStart:effectClock,light};
@@ -815,11 +820,12 @@
       }
       if(plan)this.vfx.impact(entries,effectClock,clock);
       const covered=plan && (plan.targets.has(index) || !damage);
+      const effectActor=hit.source || actor;
       if(!covered){
-        const spark=damage && (!ultimate || plan) && this.vfx?.spark(actor,n.key,index,due,effectClock,clock);
+        const spark=damage && (!ultimate || plan || hit.auxiliary) && this.vfx?.spark(effectActor,n.key,index,due,effectClock,clock);
         if(!spark){
           const fallbackUltimate=ultimate && !plan;
-          this.effects.push({actor,target:n.key,element,ultimate:fallbackUltimate,start:clock,duration:fallbackUltimate?625:325});
+          this.effects.push({actor:effectActor,target:n.key,element,ultimate:fallbackUltimate,start:clock,duration:fallbackUltimate?625:325});
         }
       }
     }

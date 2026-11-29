@@ -19,7 +19,7 @@
     h02:comboVideo([900,1200,1500,1950],[16,18,22,44],25),
     h03:supportVideo([1000,1800],1000,.34),
     h04:supportVideo([1100,1750],1750,.29),
-    h05:{...videoDefaults,beats:[350,850,1350,2150],earlyFinish:true,presentation:{
+    h05:{...videoDefaults,beats:[350,850,1350,2150],awakenedBeats:[350,850,1350,1750,2150],earlyFinish:true,presentation:{
       shotOffsets:[-60,-30,0],weights:[21,29,50],finalWeights:[17,23,60]
     }},
     h06:comboVideo([950,1120,1280,1460,1640,1850],[10,11,13,16,19,31],0),
@@ -313,22 +313,34 @@
       return entry;
     }
     supportPlan(action,targets,legacyDue,{applyAt,rageAt}){
-      const events=[];
+      const events=[], lastDue=new Map(), lastWaveByTarget=new Map();
+      const nextPrimary=new Set(targets.values());
+      const rageEffects=new Set(['cleanseBonus','weaponCleanseRage','awakeningRage']);
+      const wave=(hit,index)=>targets.has(index) ||
+        (rageAt!==undefined && hit.source===action.actor && rageEffects.has(hit.effect));
+      if(rageAt!==undefined){
+        action.hits.forEach((hit,index)=>{
+          if(wave(hit,index))lastWaveByTarget.set(hit.target,index);
+        });
+      }
       action.hits.forEach((hit,index)=>{
-        // Periodic damage stays behind the actual support wave, without
-        // contributing to its heal or shield total.
-        if(!targets.has(index)){
-          events.push({due:Math.max(applyAt+36,legacyDue[index]),hit,index,commit:true,count:false,support:true});
-          return;
-        }
-        const delayRage=rageAt!==undefined && hit.target!==action.actor &&
-          hit.rage!==this.nodes[hit.target].rage;
+        const primary=targets.has(index), inWave=wave(hit,index);
+        const last=lastWaveByTarget.get(hit.target);
+        const delayRage=inWave && last!==undefined && action.hits[last].rage!==undefined &&
+          action.hits[last].rage!==this.nodes[hit.target].rage;
         const {rage,...early}=hit;
-        events.push({due:applyAt,hit:delayRage?early:hit,index,commit:!delayRage,count:hit.amount>0,support:true});
-        if(delayRage){
-          // Keep the original hit pending until its deferred rage is applied.
-          // A video interruption can then reconcile that original snapshot.
-          events.push({due:rageAt,hit:{...hit,amount:0},index,commit:true,count:false,support:true,stateOnly:true});
+        const planned=hit.timing==='before'?0:inWave || nextPrimary.has(hit.target)?applyAt:
+          Math.max((rageAt??applyAt)+36,legacyDue[index]);
+        const due=Math.max(planned,lastDue.get(hit.target) ?? 0);
+        if(primary)nextPrimary.delete(hit.target);
+        const pending=delayRage && index===last;
+        events.push({due,hit:delayRage?early:hit,index,commit:!pending,count:primary && hit.amount>0,support:true});
+        lastDue.set(hit.target,due);
+        if(pending){
+          // Flush keeps this raw index pending until the support wave’s rage
+          // has landed. Other hits reconcile with their own snapshots.
+          events.push({due:rageAt,hit:{...hit,kind:'state',amount:0},index,commit:true,count:false,support:true,stateOnly:true});
+          lastDue.set(hit.target,rageAt);
         }
       });
       events.sort((a,b)=>a.due-b.due || a.index-b.index);
@@ -347,10 +359,21 @@
         const hit=action.hits[index];
         if(hit.amount>0)groups.get(target).positive.push({index,hit});
       }
+      let retargeted;
+      if(heroId==='h01' && groups.size>1){
+        const ordered=[...groups.values()].flatMap(group=>group.positive).sort((a,b)=>a.index-b.index);
+        if(ordered.length){
+          const cues=design.cues.map((base,i)=>({base,due:base,weight:design.weights[i]}));
+          const slots=divideCues(ordered,cues);
+          retargeted=new Map(ordered.map(({index},i)=>[index,slots[i]]));
+        }
+      }
       for(const {order,positive} of groups.values()){
         if(!positive.length)continue;
         let divided;
-        if(perShot){
+        if(retargeted){
+          divided=positive.map(({index})=>retargeted.get(index));
+        }else if(perShot){
           // Keep a burst on each engine shot's own beat, even when targets repeat.
           divided=positive.map(entry=>{
             const weights=legacyDue[entry.index]===spec.beats.at(-1)?design.finalWeights:design.weights;
@@ -393,7 +416,12 @@
         });
         events.push(...pieces);
       }
-      const lastForTarget=new Map();
+      const lastForTarget=new Map(), upcoming=new Map(), nextStart=[];
+      for(let i=action.hits.length-1;i>=0;i--){
+        const target=action.hits[i].target;
+        nextStart[i]=upcoming.get(target);
+        if(starts.has(i))upcoming.set(target,starts.get(i));
+      }
       action.hits.forEach((hit,index)=>{
         if(commits.has(index)){
           lastForTarget.set(hit.target,commits.get(index));
@@ -402,7 +430,8 @@
         const previous=lastForTarget.get(hit.target);
         const group=groups.get(hit.target);
         let due;
-        if(targets.has(index)){
+        if(hit.timing==='before')due=0;
+        else if(targets.has(index)){
           if(perShot)due=legacyDue[index];
           else if(design.stagger)due=design.cues.at(-1)+group.order*design.stagger;
           else{
@@ -417,7 +446,7 @@
         }
         // In particular, two reflected hits update the same caster. Their HP
         // snapshots must stay in engine order, even if a target was fully shielded.
-        due=Math.max(due,previous ?? 0);
+        due=Math.max(previous ?? 0,Math.min(due,nextStart[index] ?? spec.duration-1,spec.duration-1));
         commits.set(index,due);
         lastForTarget.set(hit.target,due);
         events.push({due,hit,index,commit:true,count:false,emphasis:'light'});
@@ -441,7 +470,8 @@
       const targets=new Map();
       action.hits.forEach((hit,index)=>{
         const target=this.nodes[hit.target];
-        if(target && !hit.periodic && hit.kind===kind && (kind==='damage' ? target.side!==actor.side : target.side===actor.side))
+        if(target && !hit.auxiliary && !hit.periodic && hit.kind===kind &&
+          (kind==='damage' ? target.side!==actor.side : target.side===actor.side))
           targets.set(index,hit.target);
       });
       if(!targets.size)return null;
@@ -450,13 +480,13 @@
       let attackNumber=0,lastHit=windup;
       const atlasDue=action.hits.map((hit,index)=>{
         if(targets.has(index))lastHit=windup+attackNumber++*stagger;
-        return targets.has(index) ? lastHit : lastHit+(hit.kind==='heal'?108:36);
+        return hit.timing==='before'?0:targets.has(index)?lastHit:lastHit+(hit.kind==='heal'?108:36);
       });
       const videoEntry=this.vfxVideos.get(actor.heroId);
       const spec=vfxVideoSpecs[actor.heroId] || videoDefaults;
       if(videoEntry && !videoEntry.failed && videoEntry.video.readyState>=2 && !videoEntry.video.seeking){
         const hitIndices=[...targets.keys()];
-        const beats=spec.beats;
+        const beats=hitIndices.length>spec.beats.length && spec.awakenedBeats || spec.beats;
         const hitTimeMap=new Map();
         if(spec.earlyFinish && hitIndices.length<=beats.length){
           hitIndices.forEach((index,i)=>hitTimeMap.set(index,beats[i]));
@@ -660,7 +690,7 @@
       }
     }
     spark(actor,target,index,due,clock,time){
-      this.landBasic(actor,target);
+      this.landBasic(actor,target,index);
       const atlas=this.atlases.get('spark');
       if(!atlas)return false;
       // A private sequence leaves the battle's seeded damage and target RNG alone.
@@ -674,18 +704,21 @@
       if(this.disposed || action.kind!=='basic')return;
       const actor=this.nodes[action.actor],key='proj_'+actor.heroId;
       const variant=variants[actor.heroId],artKey=variant ? 'proj_'+variant.projectile : key;
-      const hit=action.hits.find(hit=>hit.kind==='damage' && this.nodes[hit.target].side!==actor.side);
-      if(!hit || !this.artTextures.has(artKey))return;
-      this.flights.add({key,artKey,tint:variant?.tint ?? 0xffffff,actor:actor.key,target:hit.target,start:clock+80,end:clock+firstHitDue,
-        sprite:null,origin:null,progress:0});
+      if(!this.artTextures.has(artKey))return;
+      action.hits.forEach((hit,index)=>{
+        if(hit.kind!=='damage' || hit.auxiliary || hit.periodic || this.nodes[hit.target].side===actor.side)return;
+        const offset=index*36;
+        this.flights.add({key,artKey,index,tint:variant?.tint ?? 0xffffff,actor:actor.key,target:hit.target,
+          start:clock+80+offset,end:clock+firstHitDue+offset,sprite:null,origin:null,progress:0});
+      });
     }
     removeFlight(flight){
       flight.sprite?.destroy();
       this.flights.delete(flight);
     }
-    landBasic(actor,target){
+    landBasic(actor,target,index){
       for(const flight of this.flights)
-        if(flight.actor===actor && flight.target===target)this.removeFlight(flight);
+        if(flight.actor===actor && flight.target===target && flight.index===index)this.removeFlight(flight);
     }
     drawFlights(clock,w,h){
       for(const flight of this.flights){

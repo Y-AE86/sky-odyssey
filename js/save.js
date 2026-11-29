@@ -2,7 +2,23 @@
   'use strict';
   const {D} = globalThis.Sky;
   const KEY = 'sky_odyssey_save_v1';
-  const poolRates = {ur: 0.02, ssr: 0.98, up: 0.75};
+  const poolRates = {ur:.02,ssr:.98,up:.75,weapon:.05};
+  const weaponPrice=160, weaponRedeemPrice=50, weaponOverflow=10;
+  const pools=[
+    {id:'up',name:'当期 UP 星池',pityKey:'up',pityLimit:60},
+    {id:'standard',name:'常驻星池',pityKey:'standard',pityLimit:60},
+    ...[
+      ['donghuang','东煌',.75],
+      ['shenghui','圣辉',.80],
+      ['jiqiao','机巧',.80],
+      ['miying','秘影',.75]
+    ].map(([id,faction,focus])=>({id:'faction_'+id,name:faction+'星域池',faction,focus,pityKey:'faction',pityLimit:60})),
+    {id:'weapon',name:'星兵专武池',pityKey:'weapon',pityLimit:40,weapon:true}
+  ];
+  const poolsById=new Map(pools.map(pool=>[pool.id,pool]));
+  const factionMechanics=Object.fromEntries(D.factions.map(faction=>[
+    faction,[4,6].map(tier=>({tier,description:D.factionCombat[faction][tier]}))
+  ]));
   const heroIds = new Set(D.heroes.map(hero=>hero.id));
   const launchIds = new Set(['h01','h02','h03']);
   const featured = D.hero('h01');
@@ -15,7 +31,9 @@
     ['星铁短刃','星纹军刀','凛光长锋','群星之刃'], ['巡航轻甲','星纹软甲','天光重甲','星冠圣铠'],
     ['星图挂坠','流银指环','曙光星环','天穹之泪'], ['见习星盘','黄铜罗盘','航星仪','群星天球']
   ];
-  const resources = ['coins','cores','diamonds','tickets'];
+  const resources = ['coins','cores','diamonds','tickets','weaponTickets','weaponEmbers'];
+  const weaponAttributes=['hp','atk','def','speed','crit','control','healing'];
+  const weaponFields=['weaponBag','equippedWeapon','weaponTickets','weaponEmbers','weaponWish'];
   const audioDefaults = Object.freeze({music:true,muted:false,musicVolume:.46,soundVolume:.82});
   const check = (condition, msg) => { if (!condition) throw new Error(msg); };
   const dateOf = now => {
@@ -33,8 +51,12 @@
   function gear(index, slot, rank) {
     return {uid:'g'+String(index).padStart(3,'0'), name:gearNames[slot][rank], slot, rarity:D.rarities[rank],level:0};
   }
+  const fields = fn => Object.fromEntries([...heroIds].map(id=>[id,fn()]));
+  const weaponItem = id => ({uid:'w_'+id,weaponId:id,level:0,refine:1});
+  function weaponDefaults() {
+    return {weaponBag:[],equippedWeapon:fields(()=>null),weaponTickets:0,weaponEmbers:0,weaponWish:{id:null,misses:0}};
+  }
   function fresh(now = Date.now()) {
-    const fields = fn => Object.fromEntries([...heroIds].map(id => [id, fn()]));
     const bag = D.starter.map((id, i) => gear(i+1,i%4,0));
     for (let i=0; i<8; i++) bag.push(gear(7+i,i%4,i < 4 ? 1 : 2));
     const equipment = fields(heroFields.equipment);
@@ -42,15 +64,48 @@
     return {version:1, diamonds:4800, coins:6000, tickets:30, cores:120, level:1,
       owned:[...D.starter].sort(), formation:[...D.starter], stars:fields(heroFields.stars),
       shards:fields(heroFields.shards), bag, equipment, cleared:0,tower:0,bossBest:0,arenaWins:0,
-      pity:{standard:{ur:0,ssr:0},up:{ur:0,ssr:0}}, firstTenDone:false,
+      pity:{standard:{ur:0,ssr:0},up:{ur:0,ssr:0},faction:{ur:0,ssr:0},weapon:{draws:0}}, firstTenDone:false,
+      ...weaponDefaults(),
       settings:{powerSave:false,sound:true,poster:'h01',...audioDefaults},
       welfare:false, daily:dailyRecord(now), event:{start:calendarDay(now),days:[]},
       idleAt:Math.max(0,now-120000), idleCoreSeconds:0};
+  }
+  function migrateLegacyWeapons(s) {
+    if (weaponFields.some(key=>Object.hasOwn(s,key))) return;
+    Object.assign(s,weaponDefaults());
+    const starter=weaponItem('h01');
+    s.weaponBag.push(starter);
+    if (Array.isArray(s.owned) && s.owned.includes('h01')) s.equippedWeapon.h01=starter.uid;
+    if (s.pity && typeof s.pity==='object' && !Array.isArray(s.pity)) {
+      s.pity.faction ??= {ur:0,ssr:0};
+      s.pity.weapon ??= {draws:0};
+    }
+  }
+  function validateWeapons(s,valid) {
+    valid(Array.isArray(s.weaponBag) && s.weaponBag.length<=heroIds.size);
+    const byUid=new Map();
+    for (const item of s.weaponBag) {
+      valid(item && heroIds.has(item.weaponId) && item.uid==='w_'+item.weaponId && !byUid.has(item.uid) &&
+        integer(item.level,0,50) && integer(item.refine,1,5));
+      byUid.set(item.uid,item);
+    }
+    valid(s.equippedWeapon && typeof s.equippedWeapon==='object' && !Array.isArray(s.equippedWeapon) &&
+      Object.keys(s.equippedWeapon).length===heroIds.size);
+    const equipped=new Set();
+    for (const id of heroIds) {
+      const uid=s.equippedWeapon[id];
+      if (uid===null) continue;
+      valid(s.owned.includes(id) && byUid.has(uid) && !equipped.has(uid));
+      equipped.add(uid);
+    }
+    const wish=s.weaponWish;
+    valid(wish && (wish.id===null || heroIds.has(wish.id)) && integer(wish.misses,0,wish.id===null?0:1));
   }
   function validate(s) {
     const valid = x => check(x, '存档格式或数值无效');
     const counter = (val,max=1e12) => valid(integer(val,0,max));
     valid(s && s.version === 1);
+    migrateLegacyWeapons(s);
     resources.forEach(k => counter(s[k]));
     valid(integer(s.level,1,100));
     valid(Array.isArray(s.owned) && s.owned.length>=6 && s.owned.length<=heroIds.size && s.owned.every(id=>heroIds.has(id)));
@@ -75,8 +130,10 @@
         worn.add(uid);
       });
     }
+    validateWeapons(s,valid);
     counter(s.cleared,10); counter(s.tower,30); counter(s.bossBest); counter(s.arenaWins);
-    for (const p of ['standard','up']) {counter(s.pity?.[p]?.ur,59); counter(s.pity?.[p]?.ssr,9);}
+    for (const p of ['standard','up','faction']) {counter(s.pity?.[p]?.ur,59); counter(s.pity?.[p]?.ssr,9);}
+    counter(s.pity?.weapon?.draws,39);
     valid(s.firstTenDone===undefined || typeof s.firstTenDone==='boolean');
     valid(s.settings && typeof s.settings.sound==='boolean' && typeof s.settings.powerSave==='boolean');
     for(const key of ['music','muted'])valid(s.settings[key]===undefined || typeof s.settings[key]==='boolean');
@@ -162,14 +219,14 @@
     const event=launchEvent(s,now);
     check(event.active && !event.claimed,'本日航程补给不可领取');
     s.event.days.push(event.day);
-    const reward={tickets:event.day===7?3:1,cores:5};
+    const reward={tickets:event.day===7?3:1,cores:5,weaponTickets:event.day===7?3:1};
     gain(s,reward);return reward;
   }
   function bonds(formation) {
     return D.factions.map(faction => {
       const count = formation.filter(id => D.hero(id)?.faction===faction).length;
       const tier = count - count%2;
-      return {faction,count,tier,bonus:[0,.06,.12,.20][tier/2]};
+      return {faction,count,tier,bonus:[0,.06,.12,.20][tier/2],mechanisms:factionMechanics[faction]};
     });
   }
   const gearValue = item => (D.rarities.indexOf(item.rarity)+1)*14+item.level*5;
@@ -181,27 +238,41 @@
     const value=gearValue(item), factor=gearFactors[item.slot];
     return {hp:value*factor.hp, atk:value*factor.atk, def:value*factor.def};
   }
+  function weaponFor(s,id) {
+    const uid=s.equippedWeapon?.[id];
+    return uid ? s.weaponBag.find(item=>item.uid===uid) || null : null;
+  }
+  function weaponStats(item,id) {
+    const weapon=item && D.weapon(item.weaponId);
+    const ratio=weapon ? (weapon.heroId===id?1:.5)*(1+.02*item.level) : 0;
+    return Object.fromEntries(weaponAttributes.map(key=>[key,(weapon?.stats[key] || 0)*ratio]));
+  }
   function stats(s,id) {
     const h = D.hero(id);
     const grow = 1+(s.level-1)*.075+(s.stars[id]-1)*.105;
-    // The five Wave 6 profiles use final calibrated HP and attack. Normalize
-    // the included resonance before applying the active weapon multiplier.
-    const native = (1+h.weaponBonus)/(1+h.baseWeaponBonus);
-    const passive = s.stars[id]>=3 ? 1.08 : 1;
-    let hp=h.hp*grow, atk=h.atk*grow, def=h.def*grow;
+    // Some original profiles were calibrated with the old passive weapon already
+    // included. Normalize those bases before adding the actual equipped item.
+    const native=1+(h.baseWeaponBonus || 0);
+    let hp=h.hp/native*grow, atk=h.atk/native*grow, def=h.def*grow;
     for (const uid of s.equipment[id]) {
       const item=s.bag.find(it=>it.uid===uid);
       if (!item) continue;
       const bonus=gearStats(item);
       hp+=bonus.hp; atk+=bonus.atk; def+=bonus.def;
     }
-    return {hp:Math.round(hp*native), atk:Math.round(atk*native*passive),
-      def:Math.round(def), speed:h.speed};
+    const worn=weaponFor(s,id);
+    const {hp:weaponHP,atk:weaponATK,def:weaponDEF,speed,crit,control,healing}=weaponStats(worn,id);
+    const topStar=s.stars[id]===6;
+    return {hp:Math.round(hp+weaponHP),atk:Math.round(atk+weaponATK),
+      def:Math.round((def+weaponDEF)*(id==='h08' && topStar?1.18:1)),
+      speed:h.speed+speed+(id==='h10' && topStar?12:0),crit,control,healing,
+      weaponRank:worn?.weaponId===id?worn.refine:0};
   }
   function power(s,id) {
     if (!id) return s.formation.reduce((v,h) => v+power(s,h),0);
     const u=stats(s,id);
-    return Math.round(u.hp*.5+u.atk*3+u.def*2);
+    const extraSpeed=u.speed-D.hero(id).speed;
+    return Math.round(u.hp*.5+u.atk*3+u.def*2+extraSpeed*3+(u.crit+u.control+u.healing)*250);
   }
   const upgradeCost = s => ({coins:280+s.level*90,cores:5+s.level*2});
   function upgrade(s) {
@@ -268,42 +339,162 @@
     s.diamonds-=160*count; s.tickets+=count;
     return count;
   }
-  function draw(s,pool,n,rng=Math.random) {
-    check(['standard','up'].includes(pool) && [1,10].includes(n),'请选择有效的星池和召唤次数');
-    check(s.tickets>=n,'唤星券不足，可用星钻兑换');
-    const pity=s.pity[pool], results=[];
-    s.tickets-=n;
-    for (let i=0; i<n; i++) {
-      const roll=rng(), selection=rng();
-      const rarity=pity.ur>=59 || roll<poolRates.ur ? 'UR' : 'SSR';
-      const candidates=rarity==='UR' ? urHeroes : ssrHeroes;
-      let hero=candidates[Math.floor(selection*candidates.length)];
-      if(pool==='up' && rarity==='UR') {
-        hero=selection<poolRates.up ? featured
-          : otherUrHeroes[Math.floor((selection-poolRates.up)/(1-poolRates.up)*otherUrHeroes.length)];
+  function equipWeapon(s,id,uid) {
+    owned(s,id);
+    if (uid===null) {
+      s.equippedWeapon[id]=null;
+      return null;
+    }
+    const item=s.weaponBag.find(weapon=>weapon.uid===uid);
+    check(item,'请先获得这把本命专武');
+    const current=s.owned.find(hero=>s.equippedWeapon[hero]===uid);
+    if (current && current!==id) s.equippedWeapon[current]=null;
+    s.equippedWeapon[id]=uid;
+    return item;
+  }
+  const weaponEnhanceCost = item => ({coins:(item.level+1)*120,cores:2+Math.floor(item.level/5)});
+  function enhanceWeapon(s,uid) {
+    const item=s.weaponBag.find(weapon=>weapon.uid===uid);
+    check(item && item.level<50,'无法再强化这把专武');
+    const {coins,cores}=weaponEnhanceCost(item);
+    check(s.coins>=coins && s.cores>=cores,'星币或共鸣晶核不足');
+    s.coins-=coins;
+    s.cores-=cores;
+    return ++item.level;
+  }
+  function grantWeapon(items,id) {
+    let item=items.find(weapon=>weapon.weaponId===id);
+    const isNew=!item, overflow=item?.refine===5;
+    if (isNew) {
+      item=weaponItem(id);
+      items.push(item);
+    } else if (!overflow) item.refine++;
+    return {type:'weapon',id,uid:item.uid,rarity:D.weapon(id).rarity,
+      isNew,refine:item.refine,embers:overflow?weaponOverflow:0,cores:0,overflow};
+  }
+  function redeemWeapon(s,id) {
+    check(D.weapon(id) && s.weaponEmbers>=weaponRedeemPrice,'兑换专武需要 50 星铸余烬');
+    const result=grantWeapon(s.weaponBag,id);
+    s.weaponEmbers+=result.embers-weaponRedeemPrice;
+    return result;
+  }
+  function setWeaponWish(s,id) {
+    check(id===null || D.weapon(id),'请选择有效的心愿专武');
+    s.weaponWish={id,misses:id===null?0:s.weaponWish.misses};
+    return s.weaponWish;
+  }
+  function poolPity(s,id) {
+    const pool=poolsById.get(id);
+    check(pool,'请选择有效的星池');
+    const pity=s.pity[pool.pityKey];
+    return {count:pool.weapon?pity.draws:pity.ur,limit:pool.pityLimit,key:pool.pityKey};
+  }
+  function weaponCost(s,n) {
+    const weaponTickets=Math.min(s.weaponTickets,n);
+    const diamonds=(n-weaponTickets)*weaponPrice;
+    return {weaponTickets,diamonds,affordable:s.diamonds>=diamonds};
+  }
+  function rollUnit(rng) {
+    const value=rng();
+    check(Number.isFinite(value) && value>=0 && value<1,'召唤随机值无效');
+    return value;
+  }
+  const pick=(list,roll)=>list[Math.floor(roll*list.length)];
+  function chooseHero(pool,candidates,rarity,selection) {
+    if (pool.id==='up' && rarity==='UR') {
+      return selection<poolRates.up ? featured
+        : pick(otherUrHeroes,(selection-poolRates.up)/(1-poolRates.up));
+    }
+    if (pool.faction) {
+      const focused=candidates.filter(hero=>hero.faction===pool.faction);
+      const others=candidates.filter(hero=>hero.faction!==pool.faction);
+      if (focused.length && others.length) {
+        return selection<pool.focus ? pick(focused,selection/pool.focus)
+          : pick(others,(selection-pool.focus)/(1-pool.focus));
       }
-      // Apply the newcomer slot before inventory and pity so the displayed card,
-      // credited shards and counter resets all describe the same pull.
-      if(n===10 && i===9 && !s.firstTenDone && !launchIds.has(hero.id) &&
+    }
+    return pick(candidates,selection);
+  }
+  function drawHeroes(s,pool,n,rng) {
+    check(s.tickets>=n,'唤星券不足，可用星钻兑换');
+    const pity=s.pity[pool.pityKey];
+    const roster=new Set(s.owned), results=[];
+    const classic=pool.id==='standard' || pool.id==='up';
+    let misses=pity.ur;
+    for (let i=0; i<n; i++) {
+      const roll=rollUnit(rng), selection=rollUnit(rng), hardPity=misses===59;
+      const rarity=hardPity || roll<poolRates.ur ? 'UR' : 'SSR';
+      const candidates=rarity==='UR' ? urHeroes : ssrHeroes;
+      let hero=chooseHero(pool,candidates,rarity,selection);
+      // The original new-player ten-pull remains a perk of both main hero pools.
+      if(classic && n===10 && i===9 && !s.firstTenDone && !launchIds.has(hero.id) &&
           !results.some(result=>launchIds.has(result.id))) {
         hero=D.hero(rarity==='UR'?'h02':'h03');
       }
-      const id=hero.id, isNew=!s.owned.includes(id), shards=isNew ? 0 : rarity==='UR' ? 24 : 12;
+      const id=hero.id, isNew=!roster.has(id), shards=isNew ? 0 : rarity==='UR' ? 24 : 12;
+      roster.add(id);
+      const result={id,rarity,isNew,shards};
+      if(hardPity && pool.faction && !urHeroes.some(hero=>hero.faction===pool.faction)) {
+        const bonus=pick(ssrHeroes.filter(hero=>hero.faction===pool.faction),rollUnit(rng));
+        result.bonusShards={id:bonus.id,amount:15};
+      }
+      misses=rarity==='UR' ? 0 : misses+1;
+      results.push(result);
+    }
+    s.tickets-=n;
+    for (const {id,isNew,shards,bonusShards} of results) {
       if (isNew) s.owned.push(id);
       s.shards[id]+=shards;
-      pity.ur = rarity==='UR' ? 0 : pity.ur+1;
-      pity.ssr=0;
-      results.push({id,rarity,isNew,shards});
+      if (bonusShards) s.shards[bonusShards.id]+=bonusShards.amount;
     }
-    if(n===10)s.firstTenDone=true;
+    pity.ur=misses; pity.ssr=0;
+    if(classic && n===10) s.firstTenDone=true;
     return results;
+  }
+  function drawWeapons(s,n,rng) {
+    const cost=weaponCost(s,n);
+    check(cost.affordable,'星兵券与星钻不足，缺少的每抽需要 160 星钻');
+    const pity=s.pity.weapon;
+    const wish={...s.weaponWish};
+    const bag=s.weaponBag.map(item=>({...item}));
+    const results=[];
+    let misses=pity.draws;
+    for (let i=0;i<n;i++) {
+      const roll=rollUnit(rng), selection=rollUnit(rng);
+      if (misses===39 || roll<poolRates.weapon) {
+        const id=wish.id && wish.misses ? wish.id : pick(D.weapons,selection).id;
+        if (wish.id) wish.misses=Number(id!==wish.id);
+        const reward=grantWeapon(bag,id);
+        reward.embers++;
+        results.push(reward);
+        misses=0;
+      } else {
+        results.push({type:'material',id:'core',rarity:'SR',isNew:false,cores:1,embers:1});
+        misses++;
+      }
+    }
+    s.weaponTickets-=cost.weaponTickets;
+    s.diamonds-=cost.diamonds;
+    s.weaponBag=bag;
+    s.weaponWish=wish;
+    pity.draws=misses;
+    for (const reward of results) {
+      s.cores+=reward.cores;
+      s.weaponEmbers+=reward.embers;
+    }
+    return results;
+  }
+  function draw(s,id,n,rng=Math.random) {
+    const pool=poolsById.get(id);
+    check(pool && [1,10].includes(n),'请选择有效的星池和召唤次数');
+    return pool.weapon ? drawWeapons(s,n,rng) : drawHeroes(s,pool,n,rng);
   }
   function settle(s,battle) {
     check(battle.done,'战斗尚未结束');
     check(!battle.settled,'本场战斗已结算');
     const {kind,id}=battle.spec;
     const win=battle.win;
-    const loot={coins:win ? 140 : 24,cores:win ? 4 : 1,diamonds:0,tickets:0,first:false};
+    const loot={coins:win ? 140 : 24,cores:win ? 4 : 1,diamonds:0,tickets:0,weaponTickets:0,first:false};
     switch (kind) {
       case 'campaign':
         if (win && id===s.cleared+1) {
@@ -311,7 +502,8 @@
         } break;
       case 'tower':
         if (win && id===s.tower+1) {
-          loot.diamonds=100+id*6; loot.cores+=18+id; loot.first=true; s.tower=id;
+          loot.diamonds=100+id*6; loot.cores+=18+id; loot.weaponTickets=id%5===0 ? 2 : 1;
+          loot.first=true; s.tower=id;
         } break;
       case 'boss': {
         const score=battle.units.filter(u=>u.side==='ally').reduce((v,u)=>v+u.damage,0);
@@ -320,7 +512,11 @@
         s.bossBest=Math.max(s.bossBest,score); break;
       }
       case 'arena':
-        if (win) {s.arenaWins++; loot.tickets=s.arenaWins%3===0 ? 3 : 1;}
+        if (win) {
+          s.arenaWins++;
+          loot.tickets=s.arenaWins%3===0 ? 3 : 1;
+          loot.weaponTickets=s.arenaWins%3===0 ? 2 : 1;
+        }
         break;
       default: throw new Error('未知战场');
     }
@@ -334,7 +530,9 @@
     gain(s,loot); battle.settled=true;
     return loot;
   }
-  globalThis.Sky.Save={KEY,poolRates,audioDefaults,fresh,validate,load,write,exportJSON:s=>JSON.stringify(validate(s),null,2),
+  globalThis.Sky.Save={KEY,poolRates,pools,factionMechanics,audioDefaults,fresh,validate,load,write,exportJSON:s=>JSON.stringify(validate(s),null,2),
     importJSON,refreshDaily,idle,claimIdle,claimDaily,claimWelfare,launchEvent,claimEvent,bonds,stats,power,upgradeCost,upgrade,starCost,
-    starUp,assign,equip,wearer,autoEquip,gearStats,enhanceCost,enhance,equippedUpgrade,enhanceAll,exchange,draw,settle};
+    starUp,assign,equip,wearer,autoEquip,gearStats,enhanceCost,enhance,equippedUpgrade,enhanceAll,exchange,draw,settle,
+    poolPity,weaponCost,weaponPrice,weaponRedeemPrice,weaponOverflow,weaponFor,equippedWeapon:weaponFor,weaponStats,
+    equipWeapon,weaponEnhanceCost,enhanceWeapon,redeemWeapon,setWeaponWish};
 })();

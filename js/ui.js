@@ -53,7 +53,7 @@
       else if(root.classList.contains('clean')){S.sound('back');clean(false);}
     }
     if(e.key==='Tab'&&!overlay.hidden){
-      const focusable=[...overlay.querySelectorAll('button:not(:disabled),input:not([hidden]),textarea,a[href]')].filter(el=>el.getClientRects().length);
+      const focusable=[...overlay.querySelectorAll('button:not(:disabled),input:not([hidden]),select,textarea,a[href]')].filter(el=>el.getClientRects().length);
       const [first]=focusable,last=focusable.at(-1);
       if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}
       else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}
@@ -239,15 +239,23 @@
     if(action==='quests'){const d=V.refreshDaily(state);modal('每日任务','<div class="dialog-row"><div><b>例行出航</b><small>今日参加 1 场战斗　'+Math.min(d.battles,1)+' / 1</small></div><strong>'+amount('gem','× 80','星钻')+'</strong></div><div class="dialog-actions">'+(d.claimed?'今日已领取':btn(d.battles?'领取奖励':'前往航线',d.battles?'claim-daily':'campaign'))+'</div>');return;}
     if(action==='event'){
       const e=V.launchEvent(state);
-      modal('七日启航祭','<p class="dialog-copy">建档后的前七天，每日停靠浮空星港可领 1 张唤星券与 5 枚晶核；第七天的唤星券增至 3 张。</p><div class="dialog-row"><b>'+(e.active?'启航第 '+e.day+' 天':'活动已结束')+'</b><strong>已领取 '+state.event.days.length+' / 7 天</strong></div><div class="dialog-actions">'+(!e.active?'':e.claimed?'今日补给已领取':btn('领取今日补给','claim-event'))+'</div>');return;
+      modal('七日启航祭','<p class="dialog-copy">建档后的前七天，每日停靠浮空星港可领 1 张唤星券、1 张星兵券与 5 枚晶核。第七天两种券各发 3 张。</p><div class="dialog-row"><b>'+(e.active?'启航第 '+e.day+' 天':'活动已结束')+'</b><strong>已领取 '+state.event.days.length+' / 7 天</strong></div><div class="dialog-actions">'+(!e.active?'':e.claimed?'今日补给已领取':btn('领取今日补给','claim-event'))+'</div>');return;
     }
     if(action==='welfare'){modal('开服福利','<div class="dialog-row"><div><b>启航补给</b><small>每位指挥官可领取一次。</small></div><strong>'+amount('ticket','× 6','唤星券')+'</strong></div><div class="dialog-actions">'+(state.welfare?'补给已领取':btn('领取补给','claim-welfare'))+'</div>');return;}
-    if(action==='shop'){modal('星港商店','<div class="dialog-row"><div><b>'+amount('ticket','× 1','唤星券')+'</b><small>持有 '+format(state.diamonds)+' 星钻</small></div><strong>'+amount('gem','160','星钻')+'</strong></div><div class="dialog-actions">'+btn('兑换 1 张','exchange')+'</div>');return;}
+    if(action==='shop'){shop();return;}
     if(action==='atlas'){modal('星灵图鉴','<div class="catalog">'+D.heroes.map(h=>'<button data-entry="'+h.id+'">'+frame(h.id)+'<b>'+h.name+'</b>'+codexMeta(h,state.owned.includes(h.id)?'已结识':'未结识')+'</button>').join('')+'</div>');return;}
     if(action==='bag'){bag();return;}
   }
+  function shop(selected='h01'){
+    modal('星港商店','<div class="dialog-row"><div><b>'+amount('ticket','× 1','唤星券')+'</b><small>持有 '+format(state.diamonds)+' 星钻</small></div>'+btn('160 星钻兑换','exchange')+'</div>'+
+      '<div class="dialog-row"><div><b>'+amount('weapon_ember',format(state.weaponEmbers),'星铸余烬')+'</b><small>50 余烬兑换指定专武</small></div>'+
+      '<label class="shop-weapon-select"><span>指定专武</span><select id="shop-weapon">'+
+      D.heroes.map(hero=>'<option value="'+hero.id+'"'+(hero.id===selected?' selected':'')+'>'+hero.weapon+'</option>').join('')+
+      '</select></label></div><div class="dialog-actions"><button type="button" class="gem-btn gold" data-action="redeem-weapon-shop"'+
+      (state.weaponEmbers<50?' disabled':'')+'>兑换专武</button></div>');
+  }
   function bag(tab='items'){
-    const tabs='<nav class="bag-tabs" aria-label="背包分类">'+[['items','物资'],['gear','星装']].map(([id,name])=>
+    const tabs='<nav class="bag-tabs" aria-label="背包分类">'+[['items','物资'],['gear','星装'],['weapons','专武']].map(([id,name])=>
       '<button data-bag-tab="'+id+'" aria-pressed="'+(tab===id)+'">'+name+'</button>').join('')+'</nav>';
     const slot=(src,name,detail,grade='')=>'<div class="bag-slot">'+(grade
       ? '<span class="quality gear-slot">'+image(src,'gear-art')+image('assets/ui/frame_'+grade.toLowerCase()+'.png','rim')+'</span>'
@@ -255,8 +263,15 @@
     let body;
     if(tab==='gear'){
       body='<div class="bag-grid">'+state.bag.map(it=>slot(S.art.gear(it.slot,it.rarity),it.name,it.rarity+' · '+D.slots[it.slot]+' +'+it.level,it.rarity)).join('')+'</div>';
+    }else if(tab==='weapons'){
+      const weapons=state.weaponBag.map(weapon=>{
+        const hero=D.hero(weapon.weaponId);
+        return slot(S.art(hero.id,'weapon'),hero.weapon,'R'+weapon.refine+' · Lv.'+weapon.level,hero.rarity);
+      });
+      body=weapons.length?'<div class="bag-grid">'+weapons.join('')+'</div>':'<p class="dialog-copy">暂无专武。</p>';
     }else{
-      const resources=[['gem','星钻',state.diamonds],['coin','星币',state.coins],['ticket','唤星券',state.tickets],['core','共鸣晶核',state.cores]];
+      const resources=[['gem','星钻',state.diamonds],['coin','星币',state.coins],['ticket','唤星券',state.tickets],['core','共鸣晶核',state.cores],
+        ['weapon_ticket','星兵券',state.weaponTickets],['weapon_ember','星铸余烬',state.weaponEmbers]];
       const shards=D.heroes.filter(h=>state.shards[h.id]>0);
       body='<div class="bag-grid">'+resources.map(([key,name,n])=>slot(S.art.item(key),name,format(n))).join('')+
         (shards.length?shards.map(h=>slot(S.art.item('shard'),h.name+'碎片',format(state.shards[h.id]))).join(''):slot(S.art.item('shard'),'星魂碎片','0'))+'</div>'+
@@ -319,9 +334,14 @@
           if(wasDialog)settings();else toast(state.settings.powerSave?'省电静态已开启':'极致画质已开启');break;}
         case 'claim-idle':case 'claim-daily':case 'claim-welfare':case 'claim-event':{
           const loot=claims[a](state);
-          const items=[['coins','星币'],['cores','晶核'],['tickets','唤星券'],['diamonds','星钻']].filter(([k])=>loot[k]).map(([k,n])=>n+' +'+loot[k]);
+          const items=[['coins','星币'],['cores','晶核'],['tickets','唤星券'],['weaponTickets','星兵券'],['diamonds','星钻']].filter(([k])=>loot[k]).map(([k,n])=>n+' +'+loot[k]);
           save();go();S.sound('collect');toast(items.join('　'));break;}
-        case 'exchange':V.exchange(state,1);save();go();service('shop');toast('唤星券 +1');break;
+        case 'exchange':V.exchange(state,1);save();go();shop();toast('唤星券 +1');break;
+        case 'redeem-weapon-shop':{
+          const id=overlay.querySelector('#shop-weapon').value;
+          const grant=V.redeemWeapon(state,id);
+          save();shop(id);toast(D.hero(id).weapon+'　'+(grant.overflow?'转为 '+grant.embers+' 星铸余烬':'R'+grant.refine));break;
+        }
         case 'export':exportSave();break;
         case 'import':importDialog();break;
         case 'choose-file':document.querySelector('#save-file').click();break;

@@ -64,9 +64,10 @@ test('八人旧档保留望舒和希露的原角色编号、星级、星装、�
   assert.equal(loaded.formation[0],'h07'); assert.equal(loaded.formation[1],'h08');
   assert.deepEqual([loaded.equipment.h07,loaded.equipment.h08],[wang,xi]);
   assert.deepEqual([loaded.stars.h07,loaded.shards.h07,loaded.stars.h08,loaded.shards.h08],[3,15,2,21]);
-  assert.deepEqual([S.stats(loaded,'h07'),S.stats(loaded,'h08')],[
-    {hp:1698,atk:242,def:86,speed:101},{hp:1672,atk:146,def:95,speed:87}
-  ]);
+  assert.deepEqual(['h07','h08'].map(id=>{
+    const {hp,atk,def,speed}=S.stats(loaded,id);
+    return [hp,atk,def,speed];
+  }),[[1618,214,86,101],[1582,138,95,87]]);
   assert.deepEqual(loaded.pity.standard,{ur:53,ssr:7});
   for(const id of ['h09','h10','h11']) {
     assert.equal(loaded.stars[id],1); assert.equal(loaded.shards[id],0);
@@ -96,7 +97,7 @@ test('整套星装强化一次扣款，余额不足时四件均保持原等级',
 });
 test('启航七日按本地日历发奖，重开、重复领取和活动结束均保留限制',()=>{
   const s=S.fresh(now);
-  assert.deepEqual(S.claimEvent(s,now),{tickets:1,cores:5});
+  assert.deepEqual(S.claimEvent(s,now),{tickets:1,cores:5,weaponTickets:1});
   assert.throws(()=>S.claimEvent(s,now));
   const seventh=new Date(2026,11,3,0,1).getTime();
   assert.equal(S.launchEvent(s,seventh).day,7);
@@ -126,7 +127,7 @@ function ult(fixture) {
   return e;
 }
 
-test('independent starters, native weapon resonance, shared team level and equipment',()=>{
+test('independent starters, shared team level and equipment without implicit weapons',()=>{
   const s=S.fresh(now),other=S.fresh(now);
   assert.deepEqual(s.formation,D.starter);
   assert.equal(new Set(s.formation).size,6);
@@ -134,11 +135,13 @@ test('independent starters, native weapon resonance, shared team level and equip
   const weapons=['忘川墨镰','霜华星杖','潮生玉笛','白昼圣盾','双子铳星','赤月棘刃',
     '星渊浑天星杖','苍雷弧光太刀','离火焚天凤枪','月潮琉璃剑','暗冕鸦羽棘镰'];
   assert.deepEqual(D.heroes.map(h=>h.weapon),weapons);
-  assert(D.heroes.every(h=>h.weaponBonus===.06));
-  // Compare pre-Wave 8 final profiles, including starter gear on h08.
+  assert(D.heroes.every(h=>!Object.hasOwn(h,'weaponBonus')));
+  assert.deepEqual(s.weaponBag,[]);
+  assert(D.heroes.every(h=>S.weaponFor(s,h.id)===null));
+  // Base figures include existing starter gear and exclude baked-in weapon resonance.
   assert.deepEqual(D.illustrated.map(id=>{const {hp,atk}=S.stats(s,id);return [hp,atk];}),[
-    [1121,195],[1124,187],[1283,159],[1611,147],[1039,179],[1177,179],
-    [1160,149],[1520,132],[1040,180],[1110,141],[1050,179]
+    [1058,184],[1060,176],[1210,150],[1520,139],[980,169],[1110,169],
+    [1094,141],[1438,125],[981,170],[1047,133],[991,169]
   ]);
   const before=s.owned.map(id=>S.stats(s,id));
   const cost=S.upgradeCost(s);
@@ -302,10 +305,13 @@ test('all eleven ultimates resolve their target patterns, statuses, HP, shields 
   do { reflected=B.step(shield.b); } while(!reflected.actor.startsWith('e'));
   assert(reflected.hits.some(h=>h.target===reflected.actor));
   const shot=freshBattle('h05',()=>0);shot.enemies[0].hp=1;
-  assert.equal(ult(shot).hits.length,4);assert.equal(shot.hero.rage,35);
+  const volley=ult(shot);
+  assert.equal(volley.hits.filter(hit=>hit.kind==='damage' && !hit.auxiliary).length,4);
+  assert.equal(shot.hero.rage,35);
   const blood=freshBattle('h06');blood.enemies[4].hp=20;blood.hero.hp-=100;
   const drain=ult(blood);assert.equal(drain.hits[0].target,'e4');assert.equal(blood.hero.healing,8);
-  const star=freshBattle('h07'); assert.equal(ult(star).hits.length,6);
+  const star=freshBattle('h07');
+  assert.equal(ult(star).hits.filter(hit=>hit.kind==='damage' && !hit.auxiliary).length,6);
   assert(star.allies.every(u=>u.status.encourage===2));
   assert.deepEqual(star.enemies.filter(u=>u.status.freeze===1).map(u=>u.slot),[0,3]);
   const thunder=freshBattle('h08');assert.equal(ult(thunder).hits.length,3);

@@ -1,0 +1,6586 @@
+{
+  "name": "mobile",
+  "stage": {
+    "x": 79.828125,
+    "y": 0,
+    "width": 693.328125,
+    "height": 389.984375,
+    "dpr": 3,
+    "transform": "none",
+    "safeLeft": 44,
+    "safeRight": 35,
+    "vw": 844,
+    "vh": 390
+  },
+  "rate": 1,
+  "renderer": "pixi-webgl",
+  "resolution": 3,
+  "lobbyNewRequests": 0,
+  "requestedDomains": [
+    "domain_h03.png",
+    "domain_h04.png",
+    "domain_h05.png",
+    "domain_h06.png",
+    "domain_h07.png",
+    "domain_h10.png"
+  ],
+  "requestedClips": [
+    "vfx_h03.mp4",
+    "vfx_h04.mp4",
+    "vfx_h05.mp4",
+    "vfx_h06.mp4",
+    "vfx_h07.mp4",
+    "vfx_h10.mp4"
+  ],
+  "crackRequests": 0,
+  "weapons": null,
+  "rally": {
+    "h05": {
+      "cut": {
+        "bounds": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ],
+        "stage": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ],
+        "media": "ultimate",
+        "video": {
+          "name": "ult_h05.mp4",
+          "duration": 3.041995,
+          "muted": false,
+          "resolution": [
+            1280,
+            720
+          ],
+          "audioBytes": 12421
+        },
+        "canvasBackground": "url(\"http://127.0.0.1:61478/assets/scenes/bg_battle_boss.png\")",
+        "sides": [
+          {
+            "matte": true,
+            "mask": "linear-gradient(to right, rgb(0, 0, 0) 79.8281px, rgba(0, 0, 0, 0) 79.8281px, rgba(0, 0, 0, 0) calc(100% - 70.8438px), rgb(0, 0, 0) calc(100% - 70.8438px))"
+          }
+        ]
+      },
+      "domain": {
+        "duration": 2973.2000000000003,
+        "fade": 333.3000000000002,
+        "source": {
+          "id": "h05",
+          "phase": "active",
+          "size": [
+            1672,
+            941
+          ],
+          "source": "domain_h05.png",
+          "bounds": [
+            0,
+            0,
+            844,
+            390
+          ],
+          "opacity": 0,
+          "sizing": "cover",
+          "zoom": 1
+        },
+        "cutinCount": 13
+      },
+      "video": {
+        "rate": 1,
+        "wall": 2920,
+        "aligned": [
+          {
+            "index": 0,
+            "due": 290,
+            "presented": 292,
+            "offset": 2,
+            "amount": 36,
+            "target": "e1",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 0,
+            "due": 320,
+            "presented": 333,
+            "offset": 13,
+            "amount": 49,
+            "target": "e1",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 0,
+            "due": 350,
+            "presented": 375,
+            "offset": 25,
+            "amount": 84,
+            "target": "e1",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 1,
+            "due": 790,
+            "presented": 792,
+            "offset": 2,
+            "amount": 23,
+            "target": "e0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 1,
+            "due": 820,
+            "presented": 833,
+            "offset": 13,
+            "amount": 32,
+            "target": "e0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 1,
+            "due": 850,
+            "presented": 875,
+            "offset": 25,
+            "amount": 54,
+            "target": "e0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 2,
+            "due": 1290,
+            "presented": 1292,
+            "offset": 2,
+            "amount": 24,
+            "target": "e2",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 2,
+            "due": 1320,
+            "presented": 1333,
+            "offset": 13,
+            "amount": 32,
+            "target": "e2",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 2,
+            "due": 1350,
+            "presented": 1375,
+            "offset": 25,
+            "amount": 55,
+            "target": "e2",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 3,
+            "due": 2090,
+            "presented": 2125,
+            "offset": 35,
+            "amount": 20,
+            "target": "e2",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 3,
+            "due": 2120,
+            "presented": 2125,
+            "offset": 5,
+            "amount": 26,
+            "target": "e2",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 3,
+            "due": 2150,
+            "presented": 2167,
+            "offset": 17,
+            "amount": 66,
+            "target": "e2",
+            "finisher": true,
+            "stateOnly": false
+          }
+        ],
+        "ledger": {
+          "seen": 12,
+          "engine": 4,
+          "direct": 4,
+          "count": 12,
+          "counter": [
+            "1 HIT",
+            "2 HITS",
+            "3 HITS",
+            "4 HITS",
+            "5 HITS",
+            "6 HITS",
+            "7 HITS",
+            "8 HITS",
+            "9 HITS",
+            "10 HITS",
+            "11 HITS",
+            "12 HITS"
+          ],
+          "values": [
+            36,
+            85,
+            169,
+            192,
+            224,
+            278,
+            302,
+            334,
+            389,
+            409,
+            435,
+            501
+          ],
+          "targets": [
+            {
+              "key": "e1",
+              "amount": 169,
+              "final": {
+                "hp": 26483,
+                "shield": 0,
+                "rage": 27,
+                "status": {
+                  "freeze": 0,
+                  "curse": 0,
+                  "breakArmor": 0,
+                  "wound": 0,
+                  "burn": 0,
+                  "factionBreak": 0,
+                  "encourage": 0,
+                  "critBuff": 0,
+                  "moonGrace": 0,
+                  "stealth": 0,
+                  "undying": 0,
+                  "dew": 0,
+                  "clarity": 0,
+                  "inkMark": 0,
+                  "critStacks": 0,
+                  "weaponAttack": 0,
+                  "weaponSpeed": 0,
+                  "tempo": 0,
+                  "volleyAttack": 0
+                }
+              },
+              "parts": [
+                {
+                  "index": 0,
+                  "part": 0,
+                  "due": 290,
+                  "amount": 36,
+                  "hp": 26616,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 0,
+                  "part": 1,
+                  "due": 320,
+                  "amount": 49,
+                  "hp": 26567,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 0,
+                  "part": 2,
+                  "due": 350,
+                  "amount": 84,
+                  "hp": 26483,
+                  "crit": true,
+                  "commit": true,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                }
+              ]
+            },
+            {
+              "key": "e0",
+              "amount": 109,
+              "final": {
+                "hp": 4391,
+                "shield": 0,
+                "rage": 27,
+                "status": {
+                  "freeze": 0,
+                  "curse": 0,
+                  "breakArmor": 0,
+                  "wound": 0,
+                  "burn": 0,
+                  "factionBreak": 0,
+                  "encourage": 0,
+                  "critBuff": 0,
+                  "moonGrace": 0,
+                  "stealth": 0,
+                  "undying": 0,
+                  "dew": 0,
+                  "clarity": 0,
+                  "inkMark": 0,
+                  "critStacks": 0,
+                  "weaponAttack": 0,
+                  "weaponSpeed": 0,
+                  "tempo": 0,
+                  "volleyAttack": 0
+                }
+              },
+              "parts": [
+                {
+                  "index": 1,
+                  "part": 0,
+                  "due": 790,
+                  "amount": 23,
+                  "hp": 4477,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 1,
+                  "part": 1,
+                  "due": 820,
+                  "amount": 32,
+                  "hp": 4445,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 1,
+                  "part": 2,
+                  "due": 850,
+                  "amount": 54,
+                  "hp": 4391,
+                  "crit": false,
+                  "commit": true,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                }
+              ]
+            },
+            {
+              "key": "e2",
+              "amount": 223,
+              "final": {
+                "hp": 4277,
+                "shield": 0,
+                "rage": 36,
+                "status": {
+                  "freeze": 0,
+                  "curse": 0,
+                  "breakArmor": 0,
+                  "wound": 0,
+                  "burn": 0,
+                  "factionBreak": 0,
+                  "encourage": 0,
+                  "critBuff": 0,
+                  "moonGrace": 0,
+                  "stealth": 0,
+                  "undying": 0,
+                  "dew": 0,
+                  "clarity": 0,
+                  "inkMark": 0,
+                  "critStacks": 0,
+                  "weaponAttack": 0,
+                  "weaponSpeed": 0,
+                  "tempo": 0,
+                  "volleyAttack": 0
+                }
+              },
+              "parts": [
+                {
+                  "index": 2,
+                  "part": 0,
+                  "due": 1290,
+                  "amount": 24,
+                  "hp": 4476,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 2,
+                  "part": 1,
+                  "due": 1320,
+                  "amount": 32,
+                  "hp": 4444,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 2,
+                  "part": 2,
+                  "due": 1350,
+                  "amount": 55,
+                  "hp": 4389,
+                  "crit": false,
+                  "commit": true,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 3,
+                  "part": 3,
+                  "due": 2090,
+                  "amount": 20,
+                  "hp": 4369,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 3,
+                  "part": 4,
+                  "due": 2120,
+                  "amount": 26,
+                  "hp": 4343,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 3,
+                  "part": 5,
+                  "due": 2150,
+                  "amount": 66,
+                  "hp": 4277,
+                  "crit": false,
+                  "commit": true,
+                  "finisher": true,
+                  "emphasis": "final",
+                  "feedback": {
+                    "wave": true,
+                    "split": true,
+                    "stop": 72
+                  }
+                }
+              ]
+            }
+          ],
+          "healing": [],
+          "committed": [
+            {
+              "index": 0,
+              "kind": "damage",
+              "amount": 84,
+              "collapsed": false,
+              "target": "e1",
+              "source": "a0"
+            },
+            {
+              "index": 1,
+              "kind": "damage",
+              "amount": 54,
+              "collapsed": false,
+              "target": "e0",
+              "source": "a0"
+            },
+            {
+              "index": 2,
+              "kind": "damage",
+              "amount": 55,
+              "collapsed": false,
+              "target": "e2",
+              "source": "a0"
+            },
+            {
+              "index": 3,
+              "kind": "damage",
+              "amount": 66,
+              "collapsed": false,
+              "target": "e2",
+              "source": "a0"
+            }
+          ]
+        },
+        "firstAlpha": 0.5312381546563947,
+        "lastAlpha": 0.052511433226918536,
+        "framesUploaded": 69,
+        "lastMedia": 2.833333
+      }
+    },
+    "h06": {
+      "cut": {
+        "bounds": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ],
+        "stage": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ],
+        "media": "ultimate",
+        "video": {
+          "name": "ult_h06.mp4",
+          "duration": 3.041995,
+          "muted": false,
+          "resolution": [
+            1280,
+            720
+          ],
+          "audioBytes": 12497
+        },
+        "canvasBackground": "url(\"http://127.0.0.1:61478/assets/scenes/bg_battle_boss.png\")",
+        "sides": [
+          {
+            "matte": true,
+            "mask": "linear-gradient(to right, rgb(0, 0, 0) 79.8281px, rgba(0, 0, 0, 0) 79.8281px, rgba(0, 0, 0, 0) calc(100% - 70.8438px), rgb(0, 0, 0) calc(100% - 70.8438px))"
+          }
+        ]
+      },
+      "domain": {
+        "duration": 2946.6000000000004,
+        "fade": 333.5,
+        "source": {
+          "id": "h06",
+          "phase": "active",
+          "size": [
+            1672,
+            941
+          ],
+          "source": "domain_h06.png",
+          "bounds": [
+            0,
+            0,
+            844,
+            390
+          ],
+          "opacity": 0,
+          "sizing": "cover",
+          "zoom": 1
+        },
+        "cutinCount": 9
+      },
+      "video": {
+        "rate": 1,
+        "wall": 2907,
+        "aligned": [
+          {
+            "index": 0,
+            "due": 950,
+            "presented": 958,
+            "offset": 8,
+            "amount": 41,
+            "target": "e4",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 0,
+            "due": 1120,
+            "presented": 1125,
+            "offset": 5,
+            "amount": 45,
+            "target": "e4",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 0,
+            "due": 1280,
+            "presented": 1292,
+            "offset": 12,
+            "amount": 53,
+            "target": "e4",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 0,
+            "due": 1460,
+            "presented": 1500,
+            "offset": 40,
+            "amount": 65,
+            "target": "e4",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 0,
+            "due": 1640,
+            "presented": 1667,
+            "offset": 27,
+            "amount": 77,
+            "target": "e4",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 0,
+            "due": 1850,
+            "presented": 1875,
+            "offset": 25,
+            "amount": 125,
+            "target": "e4",
+            "finisher": true,
+            "stateOnly": false
+          }
+        ],
+        "ledger": {
+          "seen": 7,
+          "engine": 2,
+          "direct": 1,
+          "count": 6,
+          "counter": [
+            "1 HIT",
+            "2 HITS",
+            "3 HITS",
+            "4 HITS",
+            "5 HITS",
+            "6 HITS"
+          ],
+          "values": [
+            41,
+            86,
+            139,
+            204,
+            281,
+            406
+          ],
+          "targets": [
+            {
+              "key": "e4",
+              "amount": 406,
+              "final": {
+                "hp": 3951,
+                "shield": 0,
+                "rage": 36,
+                "status": {
+                  "freeze": 0,
+                  "curse": 0,
+                  "breakArmor": 0,
+                  "wound": 0,
+                  "burn": 0,
+                  "factionBreak": 0,
+                  "encourage": 0,
+                  "critBuff": 0,
+                  "moonGrace": 0,
+                  "stealth": 0,
+                  "undying": 0,
+                  "dew": 0,
+                  "clarity": 0,
+                  "inkMark": 0,
+                  "critStacks": 0,
+                  "weaponAttack": 0,
+                  "weaponSpeed": 0,
+                  "tempo": 0,
+                  "volleyAttack": 0
+                }
+              },
+              "parts": [
+                {
+                  "index": 0,
+                  "part": 0,
+                  "due": 950,
+                  "amount": 41,
+                  "hp": 4316,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 0,
+                  "part": 1,
+                  "due": 1120,
+                  "amount": 45,
+                  "hp": 4271,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 0,
+                  "part": 2,
+                  "due": 1280,
+                  "amount": 53,
+                  "hp": 4218,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 0,
+                  "part": 3,
+                  "due": 1460,
+                  "amount": 65,
+                  "hp": 4153,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 0,
+                  "part": 4,
+                  "due": 1640,
+                  "amount": 77,
+                  "hp": 4076,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 0,
+                  "part": 5,
+                  "due": 1850,
+                  "amount": 125,
+                  "hp": 3951,
+                  "crit": false,
+                  "commit": true,
+                  "finisher": true,
+                  "emphasis": "final",
+                  "feedback": {
+                    "wave": true,
+                    "split": true,
+                    "stop": 72
+                  }
+                }
+              ]
+            }
+          ],
+          "healing": [
+            {
+              "amount": 162,
+              "due": 1958,
+              "target": "a1",
+              "before": {
+                "hp": 3300,
+                "shield": 0,
+                "rage": 0,
+                "status": {
+                  "freeze": 0,
+                  "curse": 0,
+                  "breakArmor": 0,
+                  "wound": 0,
+                  "burn": 0,
+                  "factionBreak": 0,
+                  "encourage": 0,
+                  "critBuff": 0,
+                  "moonGrace": 0,
+                  "stealth": 0,
+                  "undying": 0,
+                  "dew": 0,
+                  "clarity": 0,
+                  "inkMark": 0,
+                  "critStacks": 0,
+                  "weaponAttack": 0,
+                  "weaponSpeed": 0,
+                  "tempo": 0,
+                  "volleyAttack": 0
+                }
+              },
+              "after": {
+                "hp": 3462,
+                "shield": 0,
+                "rage": 0,
+                "status": {
+                  "freeze": 0,
+                  "curse": 0,
+                  "breakArmor": 0,
+                  "wound": 0,
+                  "burn": 0,
+                  "factionBreak": 0,
+                  "encourage": 0,
+                  "critBuff": 0,
+                  "moonGrace": 0,
+                  "stealth": 0,
+                  "undying": 0,
+                  "dew": 0,
+                  "clarity": 0,
+                  "inkMark": 0,
+                  "critStacks": 0,
+                  "weaponAttack": 0,
+                  "weaponSpeed": 0,
+                  "tempo": 0,
+                  "volleyAttack": 0
+                }
+              }
+            }
+          ],
+          "committed": [
+            {
+              "index": 0,
+              "kind": "damage",
+              "amount": 125,
+              "collapsed": false,
+              "target": "e4",
+              "source": "a1"
+            },
+            {
+              "index": 1,
+              "kind": "heal",
+              "amount": 162,
+              "collapsed": false,
+              "target": "a1",
+              "source": "a1"
+            }
+          ]
+        },
+        "firstAlpha": 0.5312381546563947,
+        "lastAlpha": 0.052511433226918536,
+        "framesUploaded": 69,
+        "lastMedia": 2.833333
+      }
+    },
+    "h07": {
+      "cut": {
+        "bounds": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ],
+        "stage": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ],
+        "media": "ultimate",
+        "video": {
+          "name": "ult_h07.mp4",
+          "duration": 5.041667,
+          "muted": false,
+          "resolution": [
+            1280,
+            720
+          ],
+          "audioBytes": 16876
+        },
+        "canvasBackground": "url(\"http://127.0.0.1:61478/assets/scenes/bg_battle_boss.png\")",
+        "sides": [
+          {
+            "matte": true,
+            "mask": "linear-gradient(to right, rgb(0, 0, 0) 79.8281px, rgba(0, 0, 0, 0) 79.8281px, rgba(0, 0, 0, 0) calc(100% - 70.8438px), rgb(0, 0, 0) calc(100% - 70.8438px))"
+          }
+        ]
+      },
+      "domain": {
+        "duration": 2946.5999999999985,
+        "fade": 320,
+        "source": {
+          "id": "h07",
+          "phase": "active",
+          "size": [
+            1672,
+            941
+          ],
+          "source": "domain_h07.png",
+          "bounds": [
+            0,
+            0,
+            844,
+            390
+          ],
+          "opacity": 0,
+          "sizing": "cover",
+          "zoom": 1
+        },
+        "cutinCount": 31
+      },
+      "video": {
+        "rate": 1,
+        "wall": 2893,
+        "aligned": [
+          {
+            "index": 0,
+            "due": 950,
+            "presented": 958,
+            "offset": 8,
+            "amount": 28,
+            "target": "e0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 1,
+            "due": 975,
+            "presented": 1000,
+            "offset": 25,
+            "amount": 15,
+            "target": "e1",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 2,
+            "due": 1000,
+            "presented": 1000,
+            "offset": 0,
+            "amount": 18,
+            "target": "e2",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 3,
+            "due": 1025,
+            "presented": 1042,
+            "offset": 17,
+            "amount": 16,
+            "target": "e3",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 4,
+            "due": 1050,
+            "presented": 1083,
+            "offset": 33,
+            "amount": 17,
+            "target": "e4",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 5,
+            "due": 1075,
+            "presented": 1083,
+            "offset": 8,
+            "amount": 17,
+            "target": "e5",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 0,
+            "due": 1250,
+            "presented": 1250,
+            "offset": 0,
+            "amount": 32,
+            "target": "e0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 1,
+            "due": 1275,
+            "presented": 1292,
+            "offset": 17,
+            "amount": 17,
+            "target": "e1",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 2,
+            "due": 1300,
+            "presented": 1333,
+            "offset": 33,
+            "amount": 20,
+            "target": "e2",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 3,
+            "due": 1325,
+            "presented": 1333,
+            "offset": 8,
+            "amount": 18,
+            "target": "e3",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 4,
+            "due": 1350,
+            "presented": 1375,
+            "offset": 25,
+            "amount": 19,
+            "target": "e4",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 5,
+            "due": 1375,
+            "presented": 1375,
+            "offset": 0,
+            "amount": 18,
+            "target": "e5",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 0,
+            "due": 1550,
+            "presented": 1583,
+            "offset": 33,
+            "amount": 39,
+            "target": "e0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 1,
+            "due": 1575,
+            "presented": 1583,
+            "offset": 8,
+            "amount": 20,
+            "target": "e1",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 2,
+            "due": 1600,
+            "presented": 1625,
+            "offset": 25,
+            "amount": 25,
+            "target": "e2",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 3,
+            "due": 1625,
+            "presented": 1625,
+            "offset": 0,
+            "amount": 21,
+            "target": "e3",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 4,
+            "due": 1650,
+            "presented": 1667,
+            "offset": 17,
+            "amount": 23,
+            "target": "e4",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 5,
+            "due": 1675,
+            "presented": 1708,
+            "offset": 33,
+            "amount": 22,
+            "target": "e5",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 0,
+            "due": 2050,
+            "presented": 2083,
+            "offset": 33,
+            "amount": 77,
+            "target": "e0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 1,
+            "due": 2075,
+            "presented": 2083,
+            "offset": 8,
+            "amount": 40,
+            "target": "e1",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 2,
+            "due": 2100,
+            "presented": 2125,
+            "offset": 25,
+            "amount": 48,
+            "target": "e2",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 3,
+            "due": 2125,
+            "presented": 2125,
+            "offset": 0,
+            "amount": 42,
+            "target": "e3",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 4,
+            "due": 2150,
+            "presented": 2167,
+            "offset": 17,
+            "amount": 46,
+            "target": "e4",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 5,
+            "due": 2175,
+            "presented": 2208,
+            "offset": 33,
+            "amount": 44,
+            "target": "e5",
+            "finisher": true,
+            "stateOnly": false
+          }
+        ],
+        "ledger": {
+          "seen": 30,
+          "engine": 12,
+          "direct": 6,
+          "count": 24,
+          "counter": [
+            "1 HIT",
+            "2 HITS",
+            "3 HITS",
+            "4 HITS",
+            "5 HITS",
+            "6 HITS",
+            "7 HITS",
+            "8 HITS",
+            "9 HITS",
+            "10 HITS",
+            "11 HITS",
+            "12 HITS",
+            "13 HITS",
+            "14 HITS",
+            "15 HITS",
+            "16 HITS",
+            "17 HITS",
+            "18 HITS",
+            "19 HITS",
+            "20 HITS",
+            "21 HITS",
+            "22 HITS",
+            "23 HITS",
+            "24 HITS"
+          ],
+          "values": [
+            28,
+            43,
+            61,
+            77,
+            94,
+            111,
+            143,
+            160,
+            180,
+            198,
+            217,
+            235,
+            274,
+            294,
+            319,
+            340,
+            363,
+            385,
+            462,
+            502,
+            550,
+            592,
+            638,
+            682
+          ],
+          "targets": [
+            {
+              "key": "e0",
+              "amount": 176,
+              "final": {
+                "hp": 4075,
+                "shield": 0,
+                "rage": 54,
+                "status": {
+                  "freeze": 0,
+                  "curse": 0,
+                  "breakArmor": 0,
+                  "wound": 0,
+                  "burn": 0,
+                  "factionBreak": 0,
+                  "encourage": 0,
+                  "critBuff": 0,
+                  "moonGrace": 0,
+                  "stealth": 0,
+                  "undying": 0,
+                  "dew": 0,
+                  "clarity": 0,
+                  "inkMark": 0,
+                  "critStacks": 0,
+                  "weaponAttack": 0,
+                  "weaponSpeed": 0,
+                  "tempo": 0,
+                  "volleyAttack": 0
+                }
+              },
+              "parts": [
+                {
+                  "index": 0,
+                  "part": 0,
+                  "due": 950,
+                  "amount": 28,
+                  "hp": 4223,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 0,
+                  "part": 1,
+                  "due": 1250,
+                  "amount": 32,
+                  "hp": 4191,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 0,
+                  "part": 2,
+                  "due": 1550,
+                  "amount": 39,
+                  "hp": 4152,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 0,
+                  "part": 3,
+                  "due": 2050,
+                  "amount": 77,
+                  "hp": 4075,
+                  "crit": true,
+                  "commit": true,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                }
+              ]
+            },
+            {
+              "key": "e1",
+              "amount": 92,
+              "final": {
+                "hp": 26391,
+                "shield": 0,
+                "rage": 36,
+                "status": {
+                  "freeze": 0,
+                  "curse": 0,
+                  "breakArmor": 0,
+                  "wound": 0,
+                  "burn": 0,
+                  "factionBreak": 0,
+                  "encourage": 0,
+                  "critBuff": 0,
+                  "moonGrace": 0,
+                  "stealth": 0,
+                  "undying": 0,
+                  "dew": 0,
+                  "clarity": 0,
+                  "inkMark": 0,
+                  "critStacks": 0,
+                  "weaponAttack": 0,
+                  "weaponSpeed": 0,
+                  "tempo": 0,
+                  "volleyAttack": 0
+                }
+              },
+              "parts": [
+                {
+                  "index": 1,
+                  "part": 0,
+                  "due": 975,
+                  "amount": 15,
+                  "hp": 26468,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 1,
+                  "part": 1,
+                  "due": 1275,
+                  "amount": 17,
+                  "hp": 26451,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 1,
+                  "part": 2,
+                  "due": 1575,
+                  "amount": 20,
+                  "hp": 26431,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 1,
+                  "part": 3,
+                  "due": 2075,
+                  "amount": 40,
+                  "hp": 26391,
+                  "crit": false,
+                  "commit": true,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                }
+              ]
+            },
+            {
+              "key": "e2",
+              "amount": 111,
+              "final": {
+                "hp": 4166,
+                "shield": 0,
+                "rage": 45,
+                "status": {
+                  "freeze": 1,
+                  "curse": 0,
+                  "breakArmor": 0,
+                  "wound": 0,
+                  "burn": 0,
+                  "factionBreak": 0,
+                  "encourage": 0,
+                  "critBuff": 0,
+                  "moonGrace": 0,
+                  "stealth": 0,
+                  "undying": 0,
+                  "dew": 0,
+                  "clarity": 0,
+                  "inkMark": 0,
+                  "critStacks": 0,
+                  "weaponAttack": 0,
+                  "weaponSpeed": 0,
+                  "tempo": 0,
+                  "volleyAttack": 0
+                }
+              },
+              "parts": [
+                {
+                  "index": 2,
+                  "part": 0,
+                  "due": 1000,
+                  "amount": 18,
+                  "hp": 4259,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 2,
+                  "part": 1,
+                  "due": 1300,
+                  "amount": 20,
+                  "hp": 4239,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 2,
+                  "part": 2,
+                  "due": 1600,
+                  "amount": 25,
+                  "hp": 4214,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 2,
+                  "part": 3,
+                  "due": 2100,
+                  "amount": 48,
+                  "hp": 4166,
+                  "crit": false,
+                  "commit": true,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                }
+              ]
+            },
+            {
+              "key": "e3",
+              "amount": 97,
+              "final": {
+                "hp": 4403,
+                "shield": 0,
+                "rage": 27,
+                "status": {
+                  "freeze": 0,
+                  "curse": 0,
+                  "breakArmor": 0,
+                  "wound": 0,
+                  "burn": 0,
+                  "factionBreak": 0,
+                  "encourage": 0,
+                  "critBuff": 0,
+                  "moonGrace": 0,
+                  "stealth": 0,
+                  "undying": 0,
+                  "dew": 0,
+                  "clarity": 0,
+                  "inkMark": 0,
+                  "critStacks": 0,
+                  "weaponAttack": 0,
+                  "weaponSpeed": 0,
+                  "tempo": 0,
+                  "volleyAttack": 0
+                }
+              },
+              "parts": [
+                {
+                  "index": 3,
+                  "part": 0,
+                  "due": 1025,
+                  "amount": 16,
+                  "hp": 4484,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 3,
+                  "part": 1,
+                  "due": 1325,
+                  "amount": 18,
+                  "hp": 4466,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 3,
+                  "part": 2,
+                  "due": 1625,
+                  "amount": 21,
+                  "hp": 4445,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 3,
+                  "part": 3,
+                  "due": 2125,
+                  "amount": 42,
+                  "hp": 4403,
+                  "crit": false,
+                  "commit": true,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                }
+              ]
+            },
+            {
+              "key": "e4",
+              "amount": 105,
+              "final": {
+                "hp": 3846,
+                "shield": 0,
+                "rage": 45,
+                "status": {
+                  "freeze": 0,
+                  "curse": 0,
+                  "breakArmor": 0,
+                  "wound": 0,
+                  "burn": 0,
+                  "factionBreak": 0,
+                  "encourage": 0,
+                  "critBuff": 0,
+                  "moonGrace": 0,
+                  "stealth": 0,
+                  "undying": 0,
+                  "dew": 0,
+                  "clarity": 0,
+                  "inkMark": 0,
+                  "critStacks": 0,
+                  "weaponAttack": 0,
+                  "weaponSpeed": 0,
+                  "tempo": 0,
+                  "volleyAttack": 0
+                }
+              },
+              "parts": [
+                {
+                  "index": 4,
+                  "part": 0,
+                  "due": 1050,
+                  "amount": 17,
+                  "hp": 3934,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 4,
+                  "part": 1,
+                  "due": 1350,
+                  "amount": 19,
+                  "hp": 3915,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 4,
+                  "part": 2,
+                  "due": 1650,
+                  "amount": 23,
+                  "hp": 3892,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 4,
+                  "part": 3,
+                  "due": 2150,
+                  "amount": 46,
+                  "hp": 3846,
+                  "crit": false,
+                  "commit": true,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                }
+              ]
+            },
+            {
+              "key": "e5",
+              "amount": 101,
+              "final": {
+                "hp": 4399,
+                "shield": 0,
+                "rage": 27,
+                "status": {
+                  "freeze": 1,
+                  "curse": 0,
+                  "breakArmor": 0,
+                  "wound": 0,
+                  "burn": 0,
+                  "factionBreak": 0,
+                  "encourage": 0,
+                  "critBuff": 0,
+                  "moonGrace": 0,
+                  "stealth": 0,
+                  "undying": 0,
+                  "dew": 0,
+                  "clarity": 0,
+                  "inkMark": 0,
+                  "critStacks": 0,
+                  "weaponAttack": 0,
+                  "weaponSpeed": 0,
+                  "tempo": 0,
+                  "volleyAttack": 0
+                }
+              },
+              "parts": [
+                {
+                  "index": 5,
+                  "part": 0,
+                  "due": 1075,
+                  "amount": 17,
+                  "hp": 4483,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 5,
+                  "part": 1,
+                  "due": 1375,
+                  "amount": 18,
+                  "hp": 4465,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 5,
+                  "part": 2,
+                  "due": 1675,
+                  "amount": 22,
+                  "hp": 4443,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 5,
+                  "part": 3,
+                  "due": 2175,
+                  "amount": 44,
+                  "hp": 4399,
+                  "crit": false,
+                  "commit": true,
+                  "finisher": true,
+                  "emphasis": "final",
+                  "feedback": {
+                    "wave": true,
+                    "split": true,
+                    "stop": 72
+                  }
+                }
+              ]
+            }
+          ],
+          "healing": [],
+          "committed": [
+            {
+              "index": 0,
+              "kind": "damage",
+              "amount": 77,
+              "collapsed": false,
+              "target": "e0",
+              "source": "a2"
+            },
+            {
+              "index": 1,
+              "kind": "damage",
+              "amount": 40,
+              "collapsed": false,
+              "target": "e1",
+              "source": "a2"
+            },
+            {
+              "index": 2,
+              "kind": "damage",
+              "amount": 48,
+              "collapsed": false,
+              "target": "e2",
+              "status": {
+                "freeze": 1,
+                "curse": 0,
+                "breakArmor": 0,
+                "wound": 0,
+                "burn": 0,
+                "factionBreak": 0,
+                "encourage": 0,
+                "critBuff": 0,
+                "moonGrace": 0,
+                "stealth": 0,
+                "undying": 0,
+                "dew": 0,
+                "clarity": 0,
+                "inkMark": 0,
+                "critStacks": 0,
+                "weaponAttack": 0,
+                "weaponSpeed": 0,
+                "tempo": 0,
+                "volleyAttack": 0
+              },
+              "source": "a2"
+            },
+            {
+              "index": 3,
+              "kind": "damage",
+              "amount": 42,
+              "collapsed": false,
+              "target": "e3",
+              "source": "a2"
+            },
+            {
+              "index": 4,
+              "kind": "damage",
+              "amount": 46,
+              "collapsed": false,
+              "target": "e4",
+              "source": "a2"
+            },
+            {
+              "index": 5,
+              "kind": "damage",
+              "amount": 44,
+              "collapsed": false,
+              "target": "e5",
+              "status": {
+                "freeze": 1,
+                "curse": 0,
+                "breakArmor": 0,
+                "wound": 0,
+                "burn": 0,
+                "factionBreak": 0,
+                "encourage": 0,
+                "critBuff": 0,
+                "moonGrace": 0,
+                "stealth": 0,
+                "undying": 0,
+                "dew": 0,
+                "clarity": 0,
+                "inkMark": 0,
+                "critStacks": 0,
+                "weaponAttack": 0,
+                "weaponSpeed": 0,
+                "tempo": 0,
+                "volleyAttack": 0
+              },
+              "source": "a2"
+            },
+            {
+              "index": 6,
+              "kind": "state",
+              "amount": 0,
+              "collapsed": false,
+              "target": "a0",
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 4,
+                "wound": 0,
+                "burn": 0,
+                "factionBreak": 0,
+                "encourage": 2,
+                "critBuff": 0,
+                "moonGrace": 0,
+                "stealth": 0,
+                "undying": 0,
+                "dew": 0,
+                "clarity": 0,
+                "inkMark": 0,
+                "critStacks": 0,
+                "weaponAttack": 0,
+                "weaponSpeed": 0,
+                "tempo": 0,
+                "volleyAttack": 0
+              },
+              "source": "a2"
+            },
+            {
+              "index": 7,
+              "kind": "state",
+              "amount": 0,
+              "collapsed": false,
+              "target": "a1",
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "wound": 0,
+                "burn": 0,
+                "factionBreak": 0,
+                "encourage": 2,
+                "critBuff": 0,
+                "moonGrace": 0,
+                "stealth": 0,
+                "undying": 0,
+                "dew": 0,
+                "clarity": 0,
+                "inkMark": 0,
+                "critStacks": 0,
+                "weaponAttack": 0,
+                "weaponSpeed": 0,
+                "tempo": 0,
+                "volleyAttack": 0
+              },
+              "source": "a2"
+            },
+            {
+              "index": 8,
+              "kind": "state",
+              "amount": 0,
+              "collapsed": false,
+              "target": "a2",
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "wound": 0,
+                "burn": 0,
+                "factionBreak": 0,
+                "encourage": 2,
+                "critBuff": 0,
+                "moonGrace": 0,
+                "stealth": 0,
+                "undying": 0,
+                "dew": 0,
+                "clarity": 0,
+                "inkMark": 0,
+                "critStacks": 0,
+                "weaponAttack": 0,
+                "weaponSpeed": 0,
+                "tempo": 0,
+                "volleyAttack": 0
+              },
+              "source": "a2"
+            },
+            {
+              "index": 9,
+              "kind": "state",
+              "amount": 0,
+              "collapsed": false,
+              "target": "a3",
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "wound": 0,
+                "burn": 0,
+                "factionBreak": 0,
+                "encourage": 2,
+                "critBuff": 0,
+                "moonGrace": 0,
+                "stealth": 0,
+                "undying": 0,
+                "dew": 0,
+                "clarity": 0,
+                "inkMark": 0,
+                "critStacks": 0,
+                "weaponAttack": 0,
+                "weaponSpeed": 0,
+                "tempo": 0,
+                "volleyAttack": 0
+              },
+              "source": "a2"
+            },
+            {
+              "index": 10,
+              "kind": "state",
+              "amount": 0,
+              "collapsed": false,
+              "target": "a4",
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "wound": 0,
+                "burn": 0,
+                "factionBreak": 0,
+                "encourage": 2,
+                "critBuff": 0,
+                "moonGrace": 0,
+                "stealth": 0,
+                "undying": 0,
+                "dew": 0,
+                "clarity": 0,
+                "inkMark": 0,
+                "critStacks": 0,
+                "weaponAttack": 0,
+                "weaponSpeed": 0,
+                "tempo": 0,
+                "volleyAttack": 0
+              },
+              "source": "a2"
+            },
+            {
+              "index": 11,
+              "kind": "state",
+              "amount": 0,
+              "collapsed": false,
+              "target": "a5",
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "wound": 0,
+                "burn": 0,
+                "factionBreak": 0,
+                "encourage": 2,
+                "critBuff": 0,
+                "moonGrace": 0,
+                "stealth": 0,
+                "undying": 0,
+                "dew": 0,
+                "clarity": 0,
+                "inkMark": 0,
+                "critStacks": 0,
+                "weaponAttack": 0,
+                "weaponSpeed": 0,
+                "tempo": 0,
+                "volleyAttack": 0
+              },
+              "source": "a2"
+            }
+          ]
+        },
+        "firstAlpha": 0.5312381546563947,
+        "lastAlpha": 0.052511433226918536,
+        "framesUploaded": 69,
+        "lastMedia": 2.833333
+      }
+    },
+    "h03": {
+      "cut": {
+        "bounds": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ],
+        "stage": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ],
+        "media": "ultimate",
+        "video": {
+          "name": "ult_h03.mp4",
+          "duration": 3.041995,
+          "muted": false,
+          "resolution": [
+            1280,
+            720
+          ],
+          "audioBytes": 12258
+        },
+        "canvasBackground": "url(\"http://127.0.0.1:61478/assets/scenes/bg_battle_boss.png\")",
+        "sides": [
+          {
+            "matte": true,
+            "mask": "linear-gradient(to right, rgb(0, 0, 0) 79.8281px, rgba(0, 0, 0, 0) 79.8281px, rgba(0, 0, 0, 0) calc(100% - 70.8438px), rgb(0, 0, 0) calc(100% - 70.8438px))"
+          }
+        ]
+      },
+      "domain": {
+        "duration": 2946.6000000000004,
+        "fade": 320,
+        "source": {
+          "id": "h03",
+          "phase": "active",
+          "size": [
+            1672,
+            941
+          ],
+          "source": "domain_h03.png",
+          "bounds": [
+            0,
+            0,
+            844,
+            390
+          ],
+          "opacity": 0,
+          "sizing": "cover",
+          "zoom": 1
+        },
+        "cutinCount": 15
+      },
+      "support": {
+        "peakOpacity": 0.34,
+        "total": 1500,
+        "applications": 6,
+        "delayedRage": 0,
+        "targets": [
+          {
+            "target": "a0",
+            "amount": 250,
+            "before": {
+              "hp": 3300,
+              "shield": 0,
+              "rage": 34,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 4,
+                "wound": 0,
+                "burn": 0,
+                "factionBreak": 0,
+                "encourage": 2,
+                "critBuff": 0,
+                "moonGrace": 0,
+                "stealth": 0,
+                "undying": 0,
+                "dew": 0,
+                "clarity": 0,
+                "inkMark": 0,
+                "critStacks": 0,
+                "weaponAttack": 0,
+                "weaponSpeed": 0,
+                "tempo": 0,
+                "volleyAttack": 0
+              }
+            },
+            "after": {
+              "hp": 3550,
+              "shield": 0,
+              "rage": 34,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "wound": 0,
+                "burn": 0,
+                "factionBreak": 0,
+                "encourage": 2,
+                "critBuff": 0,
+                "moonGrace": 0,
+                "stealth": 0,
+                "undying": 0,
+                "dew": 0,
+                "clarity": 0,
+                "inkMark": 0,
+                "critStacks": 0,
+                "weaponAttack": 0,
+                "weaponSpeed": 0,
+                "tempo": 0,
+                "volleyAttack": 0
+              }
+            }
+          },
+          {
+            "target": "a1",
+            "amount": 250,
+            "before": {
+              "hp": 3240,
+              "shield": 0,
+              "rage": 9,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "wound": 0,
+                "burn": 0,
+                "factionBreak": 0,
+                "encourage": 2,
+                "critBuff": 0,
+                "moonGrace": 0,
+                "stealth": 0,
+                "undying": 0,
+                "dew": 0,
+                "clarity": 0,
+                "inkMark": 0,
+                "critStacks": 0,
+                "weaponAttack": 0,
+                "weaponSpeed": 0,
+                "tempo": 0,
+                "volleyAttack": 0
+              }
+            },
+            "after": {
+              "hp": 3490,
+              "shield": 0,
+              "rage": 9,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "wound": 0,
+                "burn": 0,
+                "factionBreak": 0,
+                "encourage": 2,
+                "critBuff": 0,
+                "moonGrace": 0,
+                "stealth": 0,
+                "undying": 0,
+                "dew": 0,
+                "clarity": 0,
+                "inkMark": 0,
+                "critStacks": 0,
+                "weaponAttack": 0,
+                "weaponSpeed": 0,
+                "tempo": 0,
+                "volleyAttack": 0
+              }
+            }
+          },
+          {
+            "target": "a2",
+            "amount": 250,
+            "before": {
+              "hp": 3300,
+              "shield": 0,
+              "rage": 0,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "wound": 0,
+                "burn": 0,
+                "factionBreak": 0,
+                "encourage": 2,
+                "critBuff": 0,
+                "moonGrace": 0,
+                "stealth": 0,
+                "undying": 0,
+                "dew": 0,
+                "clarity": 0,
+                "inkMark": 0,
+                "critStacks": 0,
+                "weaponAttack": 0,
+                "weaponSpeed": 0,
+                "tempo": 0,
+                "volleyAttack": 0
+              }
+            },
+            "after": {
+              "hp": 3550,
+              "shield": 0,
+              "rage": 0,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "wound": 0,
+                "burn": 0,
+                "factionBreak": 0,
+                "encourage": 2,
+                "critBuff": 0,
+                "moonGrace": 0,
+                "stealth": 0,
+                "undying": 0,
+                "dew": 0,
+                "clarity": 0,
+                "inkMark": 0,
+                "critStacks": 0,
+                "weaponAttack": 0,
+                "weaponSpeed": 0,
+                "tempo": 0,
+                "volleyAttack": 0
+              }
+            }
+          },
+          {
+            "target": "a3",
+            "amount": 250,
+            "before": {
+              "hp": 3300,
+              "shield": 0,
+              "rage": 0,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "wound": 0,
+                "burn": 0,
+                "factionBreak": 0,
+                "encourage": 2,
+                "critBuff": 0,
+                "moonGrace": 0,
+                "stealth": 0,
+                "undying": 0,
+                "dew": 0,
+                "clarity": 0,
+                "inkMark": 0,
+                "critStacks": 0,
+                "weaponAttack": 0,
+                "weaponSpeed": 0,
+                "tempo": 0,
+                "volleyAttack": 0
+              }
+            },
+            "after": {
+              "hp": 3550,
+              "shield": 0,
+              "rage": 0,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "wound": 0,
+                "burn": 0,
+                "factionBreak": 0,
+                "encourage": 2,
+                "critBuff": 0,
+                "moonGrace": 0,
+                "stealth": 0,
+                "undying": 0,
+                "dew": 0,
+                "clarity": 0,
+                "inkMark": 0,
+                "critStacks": 0,
+                "weaponAttack": 0,
+                "weaponSpeed": 0,
+                "tempo": 0,
+                "volleyAttack": 0
+              }
+            }
+          },
+          {
+            "target": "a4",
+            "amount": 250,
+            "before": {
+              "hp": 3300,
+              "shield": 0,
+              "rage": 100,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "wound": 0,
+                "burn": 0,
+                "factionBreak": 0,
+                "encourage": 2,
+                "critBuff": 0,
+                "moonGrace": 0,
+                "stealth": 0,
+                "undying": 0,
+                "dew": 0,
+                "clarity": 0,
+                "inkMark": 0,
+                "critStacks": 0,
+                "weaponAttack": 0,
+                "weaponSpeed": 0,
+                "tempo": 0,
+                "volleyAttack": 0
+              }
+            },
+            "after": {
+              "hp": 3550,
+              "shield": 0,
+              "rage": 100,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "wound": 0,
+                "burn": 0,
+                "factionBreak": 0,
+                "encourage": 2,
+                "critBuff": 0,
+                "moonGrace": 0,
+                "stealth": 0,
+                "undying": 0,
+                "dew": 0,
+                "clarity": 0,
+                "inkMark": 0,
+                "critStacks": 0,
+                "weaponAttack": 0,
+                "weaponSpeed": 0,
+                "tempo": 0,
+                "volleyAttack": 0
+              }
+            }
+          },
+          {
+            "target": "a5",
+            "amount": 250,
+            "before": {
+              "hp": 3300,
+              "shield": 0,
+              "rage": 100,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "wound": 0,
+                "burn": 0,
+                "factionBreak": 0,
+                "encourage": 2,
+                "critBuff": 0,
+                "moonGrace": 0,
+                "stealth": 0,
+                "undying": 0,
+                "dew": 0,
+                "clarity": 0,
+                "inkMark": 0,
+                "critStacks": 0,
+                "weaponAttack": 0,
+                "weaponSpeed": 0,
+                "tempo": 0,
+                "volleyAttack": 0
+              }
+            },
+            "after": {
+              "hp": 3550,
+              "shield": 0,
+              "rage": 100,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "wound": 0,
+                "burn": 0,
+                "factionBreak": 0,
+                "encourage": 2,
+                "critBuff": 0,
+                "moonGrace": 0,
+                "stealth": 0,
+                "undying": 0,
+                "dew": 0,
+                "clarity": 0,
+                "inkMark": 0,
+                "critStacks": 0,
+                "weaponAttack": 0,
+                "weaponSpeed": 0,
+                "tempo": 0,
+                "volleyAttack": 0
+              }
+            }
+          }
+        ],
+        "rage": [],
+        "aligned": [
+          {
+            "index": 0,
+            "due": 1000,
+            "presented": 1000,
+            "offset": 0,
+            "amount": 250,
+            "target": "a0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 1,
+            "due": 1000,
+            "presented": 1000,
+            "offset": 0,
+            "amount": 250,
+            "target": "a1",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 2,
+            "due": 1000,
+            "presented": 1000,
+            "offset": 0,
+            "amount": 250,
+            "target": "a2",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 3,
+            "due": 1000,
+            "presented": 1000,
+            "offset": 0,
+            "amount": 250,
+            "target": "a3",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 4,
+            "due": 1000,
+            "presented": 1000,
+            "offset": 0,
+            "amount": 250,
+            "target": "a4",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 5,
+            "due": 1000,
+            "presented": 1000,
+            "offset": 0,
+            "amount": 250,
+            "target": "a5",
+            "finisher": false,
+            "stateOnly": false
+          }
+        ]
+      }
+    },
+    "h04": {
+      "cut": {
+        "bounds": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ],
+        "stage": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ],
+        "media": "ultimate",
+        "video": {
+          "name": "ult_h04.mp4",
+          "duration": 3.041995,
+          "muted": false,
+          "resolution": [
+            1280,
+            720
+          ],
+          "audioBytes": 12540
+        },
+        "canvasBackground": "url(\"http://127.0.0.1:61478/assets/scenes/bg_battle_boss.png\")",
+        "sides": [
+          {
+            "matte": true,
+            "mask": "linear-gradient(to right, rgb(0, 0, 0) 79.8281px, rgba(0, 0, 0, 0) 79.8281px, rgba(0, 0, 0, 0) calc(100% - 70.8438px), rgb(0, 0, 0) calc(100% - 70.8438px))"
+          }
+        ]
+      },
+      "domain": {
+        "duration": 2946.699999999997,
+        "fade": 306.6000000000022,
+        "source": {
+          "id": "h04",
+          "phase": "active",
+          "size": [
+            1672,
+            941
+          ],
+          "source": "domain_h04.png",
+          "bounds": [
+            0,
+            0,
+            844,
+            390
+          ],
+          "opacity": 0,
+          "sizing": "cover",
+          "zoom": 1
+        },
+        "cutinCount": 12
+      },
+      "support": {
+        "peakOpacity": 0.29,
+        "total": 786,
+        "applications": 3,
+        "delayedRage": 0,
+        "targets": [
+          {
+            "target": "a0",
+            "amount": 262,
+            "before": {
+              "hp": 3550,
+              "shield": 0,
+              "rage": 34,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "wound": 0,
+                "burn": 0,
+                "factionBreak": 0,
+                "encourage": 2,
+                "critBuff": 0,
+                "moonGrace": 0,
+                "stealth": 0,
+                "undying": 0,
+                "dew": 0,
+                "clarity": 0,
+                "inkMark": 0,
+                "critStacks": 0,
+                "weaponAttack": 0,
+                "weaponSpeed": 0,
+                "tempo": 0,
+                "volleyAttack": 0
+              }
+            },
+            "after": {
+              "hp": 3550,
+              "shield": 262,
+              "rage": 34,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "wound": 0,
+                "burn": 0,
+                "factionBreak": 0,
+                "encourage": 2,
+                "critBuff": 0,
+                "moonGrace": 0,
+                "stealth": 0,
+                "undying": 0,
+                "dew": 0,
+                "clarity": 0,
+                "inkMark": 0,
+                "critStacks": 0,
+                "weaponAttack": 0,
+                "weaponSpeed": 0,
+                "tempo": 0,
+                "volleyAttack": 0
+              }
+            }
+          },
+          {
+            "target": "a1",
+            "amount": 262,
+            "before": {
+              "hp": 3490,
+              "shield": 0,
+              "rage": 17,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "wound": 0,
+                "burn": 0,
+                "factionBreak": 0,
+                "encourage": 2,
+                "critBuff": 0,
+                "moonGrace": 0,
+                "stealth": 0,
+                "undying": 0,
+                "dew": 0,
+                "clarity": 0,
+                "inkMark": 0,
+                "critStacks": 0,
+                "weaponAttack": 0,
+                "weaponSpeed": 0,
+                "tempo": 0,
+                "volleyAttack": 0
+              }
+            },
+            "after": {
+              "hp": 3490,
+              "shield": 262,
+              "rage": 17,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "wound": 0,
+                "burn": 0,
+                "factionBreak": 0,
+                "encourage": 2,
+                "critBuff": 0,
+                "moonGrace": 0,
+                "stealth": 0,
+                "undying": 0,
+                "dew": 0,
+                "clarity": 0,
+                "inkMark": 0,
+                "critStacks": 0,
+                "weaponAttack": 0,
+                "weaponSpeed": 0,
+                "tempo": 0,
+                "volleyAttack": 0
+              }
+            }
+          },
+          {
+            "target": "a2",
+            "amount": 262,
+            "before": {
+              "hp": 3550,
+              "shield": 0,
+              "rage": 0,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "wound": 0,
+                "burn": 0,
+                "factionBreak": 0,
+                "encourage": 2,
+                "critBuff": 0,
+                "moonGrace": 0,
+                "stealth": 0,
+                "undying": 0,
+                "dew": 0,
+                "clarity": 0,
+                "inkMark": 0,
+                "critStacks": 0,
+                "weaponAttack": 0,
+                "weaponSpeed": 0,
+                "tempo": 0,
+                "volleyAttack": 0
+              }
+            },
+            "after": {
+              "hp": 3550,
+              "shield": 262,
+              "rage": 0,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "wound": 0,
+                "burn": 0,
+                "factionBreak": 0,
+                "encourage": 2,
+                "critBuff": 0,
+                "moonGrace": 0,
+                "stealth": 0,
+                "undying": 0,
+                "dew": 0,
+                "clarity": 0,
+                "inkMark": 0,
+                "critStacks": 0,
+                "weaponAttack": 0,
+                "weaponSpeed": 0,
+                "tempo": 0,
+                "volleyAttack": 0
+              }
+            }
+          }
+        ],
+        "rage": [],
+        "aligned": [
+          {
+            "index": 0,
+            "due": 1750,
+            "presented": 1750,
+            "offset": 0,
+            "amount": 262,
+            "target": "a0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 1,
+            "due": 1750,
+            "presented": 1750,
+            "offset": 0,
+            "amount": 262,
+            "target": "a1",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 2,
+            "due": 1750,
+            "presented": 1750,
+            "offset": 0,
+            "amount": 262,
+            "target": "a2",
+            "finisher": false,
+            "stateOnly": false
+          }
+        ]
+      }
+    },
+    "h10": {
+      "cut": {
+        "bounds": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ],
+        "stage": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ],
+        "media": "ultimate",
+        "video": {
+          "name": "ult_h10.mp4",
+          "duration": 4.041667,
+          "muted": false,
+          "resolution": [
+            1280,
+            720
+          ],
+          "audioBytes": 12545
+        },
+        "canvasBackground": "url(\"http://127.0.0.1:61478/assets/scenes/bg_battle_boss.png\")",
+        "sides": [
+          {
+            "matte": true,
+            "mask": "linear-gradient(to right, rgb(0, 0, 0) 79.8281px, rgba(0, 0, 0, 0) 79.8281px, rgba(0, 0, 0, 0) calc(100% - 70.8438px), rgb(0, 0, 0) calc(100% - 70.8438px))"
+          }
+        ]
+      },
+      "domain": {
+        "duration": 2946.7000000000007,
+        "fade": 320,
+        "source": {
+          "id": "h10",
+          "phase": "active",
+          "size": [
+            1672,
+            941
+          ],
+          "source": "domain_h10.png",
+          "bounds": [
+            0,
+            0,
+            844,
+            390
+          ],
+          "opacity": 0,
+          "sizing": "cover",
+          "zoom": 1
+        },
+        "cutinCount": 12
+      },
+      "support": {
+        "peakOpacity": 0.34,
+        "total": 1020,
+        "applications": 6,
+        "delayedRage": 5,
+        "targets": [
+          {
+            "target": "a0",
+            "amount": 170,
+            "before": {
+              "hp": 3550,
+              "shield": 262,
+              "rage": 34,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "wound": 0,
+                "burn": 0,
+                "factionBreak": 0,
+                "encourage": 2,
+                "critBuff": 0,
+                "moonGrace": 0,
+                "stealth": 0,
+                "undying": 0,
+                "dew": 0,
+                "clarity": 0,
+                "inkMark": 0,
+                "critStacks": 0,
+                "weaponAttack": 0,
+                "weaponSpeed": 0,
+                "tempo": 0,
+                "volleyAttack": 0
+              }
+            },
+            "after": {
+              "hp": 3720,
+              "shield": 262,
+              "rage": 34,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "wound": 0,
+                "burn": 0,
+                "factionBreak": 0,
+                "encourage": 2,
+                "critBuff": 0,
+                "moonGrace": 0,
+                "stealth": 0,
+                "undying": 0,
+                "dew": 0,
+                "clarity": 0,
+                "inkMark": 0,
+                "critStacks": 0,
+                "weaponAttack": 0,
+                "weaponSpeed": 0,
+                "tempo": 0,
+                "volleyAttack": 0
+              }
+            }
+          },
+          {
+            "target": "a1",
+            "amount": 170,
+            "before": {
+              "hp": 3490,
+              "shield": 262,
+              "rage": 25,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "wound": 0,
+                "burn": 0,
+                "factionBreak": 0,
+                "encourage": 2,
+                "critBuff": 0,
+                "moonGrace": 0,
+                "stealth": 0,
+                "undying": 0,
+                "dew": 0,
+                "clarity": 0,
+                "inkMark": 0,
+                "critStacks": 0,
+                "weaponAttack": 0,
+                "weaponSpeed": 0,
+                "tempo": 0,
+                "volleyAttack": 0
+              }
+            },
+            "after": {
+              "hp": 3660,
+              "shield": 262,
+              "rage": 25,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "wound": 0,
+                "burn": 0,
+                "factionBreak": 0,
+                "encourage": 2,
+                "critBuff": 0,
+                "moonGrace": 0,
+                "stealth": 0,
+                "undying": 0,
+                "dew": 0,
+                "clarity": 0,
+                "inkMark": 0,
+                "critStacks": 0,
+                "weaponAttack": 0,
+                "weaponSpeed": 0,
+                "tempo": 0,
+                "volleyAttack": 0
+              }
+            }
+          },
+          {
+            "target": "a2",
+            "amount": 170,
+            "before": {
+              "hp": 3550,
+              "shield": 262,
+              "rage": 34,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "wound": 0,
+                "burn": 0,
+                "factionBreak": 0,
+                "encourage": 1,
+                "critBuff": 0,
+                "moonGrace": 0,
+                "stealth": 0,
+                "undying": 0,
+                "dew": 0,
+                "clarity": 0,
+                "inkMark": 0,
+                "critStacks": 0,
+                "weaponAttack": 0,
+                "weaponSpeed": 0,
+                "tempo": 0,
+                "volleyAttack": 0
+              }
+            },
+            "after": {
+              "hp": 3720,
+              "shield": 262,
+              "rage": 34,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "wound": 0,
+                "burn": 0,
+                "factionBreak": 0,
+                "encourage": 1,
+                "critBuff": 0,
+                "moonGrace": 0,
+                "stealth": 0,
+                "undying": 0,
+                "dew": 0,
+                "clarity": 0,
+                "inkMark": 0,
+                "critStacks": 0,
+                "weaponAttack": 0,
+                "weaponSpeed": 0,
+                "tempo": 0,
+                "volleyAttack": 0
+              }
+            }
+          },
+          {
+            "target": "a3",
+            "amount": 170,
+            "before": {
+              "hp": 3550,
+              "shield": 0,
+              "rage": 0,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "wound": 0,
+                "burn": 0,
+                "factionBreak": 0,
+                "encourage": 2,
+                "critBuff": 0,
+                "moonGrace": 0,
+                "stealth": 0,
+                "undying": 0,
+                "dew": 0,
+                "clarity": 0,
+                "inkMark": 0,
+                "critStacks": 0,
+                "weaponAttack": 0,
+                "weaponSpeed": 0,
+                "tempo": 0,
+                "volleyAttack": 0
+              }
+            },
+            "after": {
+              "hp": 3720,
+              "shield": 0,
+              "rage": 0,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "wound": 0,
+                "burn": 0,
+                "factionBreak": 0,
+                "encourage": 2,
+                "critBuff": 0,
+                "moonGrace": 0,
+                "stealth": 0,
+                "undying": 0,
+                "dew": 0,
+                "clarity": 0,
+                "inkMark": 0,
+                "critStacks": 0,
+                "weaponAttack": 0,
+                "weaponSpeed": 0,
+                "tempo": 0,
+                "volleyAttack": 0
+              }
+            }
+          },
+          {
+            "target": "a4",
+            "amount": 170,
+            "before": {
+              "hp": 3550,
+              "shield": 0,
+              "rage": 0,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "wound": 0,
+                "burn": 0,
+                "factionBreak": 0,
+                "encourage": 2,
+                "critBuff": 0,
+                "moonGrace": 0,
+                "stealth": 0,
+                "undying": 0,
+                "dew": 0,
+                "clarity": 0,
+                "inkMark": 0,
+                "critStacks": 0,
+                "weaponAttack": 0,
+                "weaponSpeed": 0,
+                "tempo": 0,
+                "volleyAttack": 0
+              }
+            },
+            "after": {
+              "hp": 3720,
+              "shield": 0,
+              "rage": 0,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "wound": 0,
+                "burn": 0,
+                "factionBreak": 0,
+                "encourage": 2,
+                "critBuff": 0,
+                "moonGrace": 0,
+                "stealth": 0,
+                "undying": 0,
+                "dew": 0,
+                "clarity": 0,
+                "inkMark": 0,
+                "critStacks": 0,
+                "weaponAttack": 0,
+                "weaponSpeed": 0,
+                "tempo": 0,
+                "volleyAttack": 0
+              }
+            }
+          },
+          {
+            "target": "a5",
+            "amount": 170,
+            "before": {
+              "hp": 3550,
+              "shield": 0,
+              "rage": 0,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "wound": 0,
+                "burn": 0,
+                "factionBreak": 0,
+                "encourage": 1,
+                "critBuff": 0,
+                "moonGrace": 0,
+                "stealth": 0,
+                "undying": 0,
+                "dew": 0,
+                "clarity": 0,
+                "inkMark": 0,
+                "critStacks": 0,
+                "weaponAttack": 0,
+                "weaponSpeed": 0,
+                "tempo": 0,
+                "volleyAttack": 0
+              }
+            },
+            "after": {
+              "hp": 3720,
+              "shield": 0,
+              "rage": 0,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "wound": 0,
+                "burn": 0,
+                "factionBreak": 0,
+                "encourage": 1,
+                "critBuff": 0,
+                "moonGrace": 0,
+                "stealth": 0,
+                "undying": 0,
+                "dew": 0,
+                "clarity": 0,
+                "inkMark": 0,
+                "critStacks": 0,
+                "weaponAttack": 0,
+                "weaponSpeed": 0,
+                "tempo": 0,
+                "volleyAttack": 0
+              }
+            }
+          }
+        ],
+        "rage": [
+          {
+            "target": "a0",
+            "before": 34,
+            "after": 52
+          },
+          {
+            "target": "a1",
+            "before": 25,
+            "after": 43
+          },
+          {
+            "target": "a2",
+            "before": 34,
+            "after": 52
+          },
+          {
+            "target": "a3",
+            "before": 0,
+            "after": 18
+          },
+          {
+            "target": "a4",
+            "before": 0,
+            "after": 18
+          }
+        ],
+        "aligned": [
+          {
+            "index": 0,
+            "due": 1000,
+            "presented": 1000,
+            "offset": 0,
+            "amount": 170,
+            "target": "a0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 1,
+            "due": 1000,
+            "presented": 1000,
+            "offset": 0,
+            "amount": 170,
+            "target": "a1",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 2,
+            "due": 1000,
+            "presented": 1000,
+            "offset": 0,
+            "amount": 170,
+            "target": "a2",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 3,
+            "due": 1000,
+            "presented": 1000,
+            "offset": 0,
+            "amount": 170,
+            "target": "a3",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 4,
+            "due": 1000,
+            "presented": 1000,
+            "offset": 0,
+            "amount": 170,
+            "target": "a4",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 5,
+            "due": 1000,
+            "presented": 1000,
+            "offset": 0,
+            "amount": 170,
+            "target": "a5",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 0,
+            "due": 2000,
+            "presented": 2000,
+            "offset": 0,
+            "amount": 0,
+            "target": "a0",
+            "finisher": false,
+            "stateOnly": true
+          },
+          {
+            "index": 1,
+            "due": 2000,
+            "presented": 2000,
+            "offset": 0,
+            "amount": 0,
+            "target": "a1",
+            "finisher": false,
+            "stateOnly": true
+          },
+          {
+            "index": 2,
+            "due": 2000,
+            "presented": 2000,
+            "offset": 0,
+            "amount": 0,
+            "target": "a2",
+            "finisher": false,
+            "stateOnly": true
+          },
+          {
+            "index": 3,
+            "due": 2000,
+            "presented": 2000,
+            "offset": 0,
+            "amount": 0,
+            "target": "a3",
+            "finisher": false,
+            "stateOnly": true
+          },
+          {
+            "index": 4,
+            "due": 2000,
+            "presented": 2000,
+            "offset": 0,
+            "amount": 0,
+            "target": "a4",
+            "finisher": false,
+            "stateOnly": true
+          }
+        ]
+      }
+    }
+  },
+  "shots": {
+    "cg-h05-gear-wake": {
+      "time": 28303.7,
+      "supported": true,
+      "fx": null,
+      "media": {
+        "heroId": "h05",
+        "mirror": false,
+        "currentTime": 0.872691,
+        "presentedMediaTime": 0.875,
+        "firstPresentedTime": 0,
+        "framesUploaded": 22,
+        "alpha": 1,
+        "playing": true,
+        "playbackRate": 1
+      },
+      "domain": {
+        "id": "h05",
+        "phase": "active",
+        "size": [
+          1672,
+          941
+        ],
+        "source": "domain_h05.png",
+        "bounds": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "opacity": 1,
+        "sizing": "cover",
+        "zoom": 1.02205
+      },
+      "shatter": false,
+      "cut": null,
+      "active": [],
+      "hud": {
+        "flags": 12,
+        "float": 3,
+        "total": "278",
+        "combo": "6 HITS",
+        "cards": 6
+      },
+      "filters": [],
+      "procedural": [],
+      "layering": {
+        "stage": true,
+        "beforeFlags": true
+      },
+      "gauges": [
+        {
+          "target": "a3",
+          "x": 221.96625768169764,
+          "y": 115.23246891143437,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e3",
+          "x": 656.9450700879477,
+          "y": 115.2756608048562,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e0",
+          "x": 485.8628765196459,
+          "y": 117.75484051812165,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a0",
+          "x": 347.47089710357255,
+          "y": 129.39668851962426,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a4",
+          "x": 173.63527852544763,
+          "y": 170.51188471190216,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e4",
+          "x": 680.3310277441976,
+          "y": 170.3701479704305,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a1",
+          "x": 299.1399179473226,
+          "y": 184.98890611815216,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e1",
+          "x": 573.5351544473226,
+          "y": 140.9858300763657,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a5",
+          "x": 125.30429936919762,
+          "y": 225.75362862272246,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e5",
+          "x": 719.3076238379477,
+          "y": 225.7644950579173,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a2",
+          "x": 250.80893879107262,
+          "y": 240.18619813071962,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e2",
+          "x": 621.8661336035726,
+          "y": 240.1394848713639,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        }
+      ],
+      "pixels": {
+        "width": 2532,
+        "height": 1170,
+        "step": 5,
+        "colors": {
+          "purple": 0,
+          "red": 6121,
+          "cyan": 21451,
+          "gold": 16223
+        },
+        "sampled": {
+          "black": 38075,
+          "changed": 65693,
+          "edge": 468
+        },
+        "maxDelta": {
+          "black": 0,
+          "edge": 146
+        },
+        "outsideStage": {
+          "left": 1251,
+          "right": 833
+        },
+        "crop": [
+          1,
+          0.8214849829673767
+        ],
+        "source": [
+          1280,
+          720
+        ],
+        "feather": 0,
+        "canvas": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "stage": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ]
+      },
+      "numberField": {
+        "x": 79.828125,
+        "y": 0,
+        "width": 693.328125,
+        "height": 389.984375
+      },
+      "labels": [
+        {
+          "text": "−23",
+          "opacity": 1,
+          "target": "e0",
+          "part": 0,
+          "kind": "damage",
+          "bounds": {
+            "x": 472.74053955078125,
+            "y": 87.14840698242188,
+            "width": 25.8314208984375,
+            "height": 13.960968017578125
+          }
+        },
+        {
+          "text": "−32",
+          "opacity": 1,
+          "target": "e0",
+          "part": 1,
+          "kind": "damage",
+          "bounds": {
+            "x": 432.57635498046875,
+            "y": 84.78894805908203,
+            "width": 26.4097900390625,
+            "height": 14.273551940917969
+          }
+        },
+        {
+          "text": "−54",
+          "opacity": 1,
+          "target": "e0",
+          "part": 2,
+          "kind": "damage",
+          "bounds": {
+            "x": 520.7218627929688,
+            "y": 97.68437194824219,
+            "width": 8.86871337890625,
+            "height": 4.8000030517578125
+          }
+        }
+      ]
+    },
+    "cg-h05-gear-12-hits": {
+      "time": 30636.9,
+      "supported": true,
+      "fx": null,
+      "media": {
+        "heroId": "h05",
+        "mirror": false,
+        "currentTime": 2.202848,
+        "presentedMediaTime": 2.208333,
+        "firstPresentedTime": 0,
+        "framesUploaded": 54,
+        "alpha": 1,
+        "playing": true,
+        "playbackRate": 1
+      },
+      "domain": {
+        "id": "h05",
+        "phase": "active",
+        "size": [
+          1672,
+          941
+        ],
+        "source": "domain_h05.png",
+        "bounds": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "opacity": 1,
+        "sizing": "cover",
+        "zoom": 1.04436
+      },
+      "shatter": false,
+      "cut": null,
+      "active": [],
+      "hud": {
+        "flags": 12,
+        "float": 3,
+        "total": "501",
+        "combo": "12 HITS",
+        "cards": 6
+      },
+      "filters": [
+        "shockwave",
+        "chromatic"
+      ],
+      "procedural": [],
+      "layering": {
+        "stage": true,
+        "beforeFlags": true
+      },
+      "gauges": [
+        {
+          "target": "a3",
+          "x": 221.4935614261843,
+          "y": 114.62419815005511,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e3",
+          "x": 654.9620170897058,
+          "y": 114.66724007026997,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e0",
+          "x": 478.62269910472463,
+          "y": 117.64142586354403,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a0",
+          "x": 346.5624169133293,
+          "y": 128.73923599586817,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a4",
+          "x": 173.330399685793,
+          "y": 169.71166980058493,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e4",
+          "x": 678.2667727705402,
+          "y": 169.57042520502264,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a1",
+          "x": 298.39925517293807,
+          "y": 184.138423317292,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e1",
+          "x": 571.8417218280626,
+          "y": 140.28813711424013,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a5",
+          "x": 125.16723794540172,
+          "y": 224.76160036782136,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e5",
+          "x": 717.1080322385976,
+          "y": 224.77242907199758,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a2",
+          "x": 250.2360934325468,
+          "y": 239.14405633453887,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e2",
+          "x": 632.736762945762,
+          "y": 244.87845995140782,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        }
+      ],
+      "pixels": {
+        "width": 2532,
+        "height": 1170,
+        "step": 5,
+        "colors": {
+          "purple": 13,
+          "red": 7332,
+          "cyan": 16795,
+          "gold": 14169
+        },
+        "sampled": {
+          "black": 55706,
+          "changed": 52395,
+          "edge": 468
+        },
+        "maxDelta": {
+          "black": 0,
+          "edge": 0
+        },
+        "outsideStage": {
+          "left": 0,
+          "right": 0
+        },
+        "crop": [
+          1,
+          0.8214849829673767
+        ],
+        "source": [
+          1280,
+          720
+        ],
+        "feather": 0,
+        "canvas": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "stage": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ]
+      },
+      "numberField": {
+        "x": 79.828125,
+        "y": 0,
+        "width": 693.328125,
+        "height": 389.984375
+      },
+      "labels": [
+        {
+          "text": "−20",
+          "opacity": 1,
+          "target": "e2",
+          "part": 3,
+          "kind": "damage",
+          "bounds": {
+            "x": 595.970947265625,
+            "y": 210.310791015625,
+            "width": 26.15179443359375,
+            "height": 13.579833984375
+          }
+        },
+        {
+          "text": "−26",
+          "opacity": 1,
+          "target": "e2",
+          "part": 4,
+          "kind": "damage",
+          "bounds": {
+            "x": 643.1683959960938,
+            "y": 210.310791015625,
+            "width": 25.44451904296875,
+            "height": 13.579833984375
+          }
+        },
+        {
+          "text": "终结−66",
+          "opacity": 1,
+          "target": "e2",
+          "part": 5,
+          "kind": "damage",
+          "bounds": {
+            "x": 594.7683715820312,
+            "y": 181.68873596191406,
+            "width": 75.4007568359375,
+            "height": 25.889389038085938
+          }
+        }
+      ]
+    },
+    "cg-h06-blood-wake": {
+      "time": 34090.3,
+      "supported": true,
+      "fx": null,
+      "media": {
+        "heroId": "h06",
+        "mirror": false,
+        "currentTime": 0.576263,
+        "presentedMediaTime": 0.583333,
+        "firstPresentedTime": 0,
+        "framesUploaded": 15,
+        "alpha": 1,
+        "playing": true,
+        "playbackRate": 1
+      },
+      "domain": {
+        "id": "h06",
+        "phase": "active",
+        "size": [
+          1672,
+          941
+        ],
+        "source": "domain_h06.png",
+        "bounds": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "opacity": 1,
+        "sizing": "cover",
+        "zoom": 1.01496
+      },
+      "shatter": false,
+      "cut": null,
+      "active": [],
+      "hud": {
+        "flags": 12,
+        "float": 0,
+        "total": null,
+        "combo": null,
+        "cards": 6
+      },
+      "filters": [],
+      "procedural": [],
+      "layering": {
+        "stage": true,
+        "beforeFlags": true
+      },
+      "gauges": [
+        {
+          "target": "a3",
+          "x": 220.83616928275515,
+          "y": 112.98123317174861,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e3",
+          "x": 652.2041288140052,
+          "y": 113.02406651995378,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e0",
+          "x": 476.71931373588,
+          "y": 115.9838400401459,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a0",
+          "x": 345.2989676421301,
+          "y": 127.37346294588374,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a4",
+          "x": 172.90639600150513,
+          "y": 167.80176262700053,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e4",
+          "x": 675.395954595255,
+          "y": 167.66120247276908,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a1",
+          "x": 297.3691943608801,
+          "y": 182.15860715825053,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e1",
+          "x": 569.4866168608801,
+          "y": 138.52081013489575,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a5",
+          "x": 124.97662272025514,
+          "y": 222.58493291508054,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e5",
+          "x": 714.0489975640052,
+          "y": 222.59570914565472,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a2",
+          "x": 249.43942107963014,
+          "y": 236.89769455286608,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e2",
+          "x": 617.41639014213,
+          "y": 236.85136907034456,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        }
+      ],
+      "pixels": {
+        "width": 2532,
+        "height": 1170,
+        "step": 5,
+        "colors": {
+          "purple": 922,
+          "red": 33317,
+          "cyan": 1,
+          "gold": 4579
+        },
+        "sampled": {
+          "black": 62890,
+          "changed": 40947,
+          "edge": 468
+        },
+        "maxDelta": {
+          "black": 0,
+          "edge": 0
+        },
+        "outsideStage": {
+          "left": 0,
+          "right": 0
+        },
+        "crop": [
+          1,
+          0.8214849829673767
+        ],
+        "source": [
+          1280,
+          720
+        ],
+        "feather": 0,
+        "canvas": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "stage": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ]
+      },
+      "numberField": {
+        "x": 79.828125,
+        "y": 0,
+        "width": 693.328125,
+        "height": 389.984375
+      },
+      "labels": []
+    },
+    "cg-h06-blood-6-hits": {
+      "time": 37036.7,
+      "supported": true,
+      "fx": null,
+      "media": {
+        "heroId": "h06",
+        "mirror": false,
+        "currentTime": 1.986369,
+        "presentedMediaTime": 2,
+        "firstPresentedTime": 0,
+        "framesUploaded": 49,
+        "alpha": 1,
+        "playing": true,
+        "playbackRate": 1
+      },
+      "domain": {
+        "id": "h06",
+        "phase": "active",
+        "size": [
+          1672,
+          941
+        ],
+        "source": "domain_h06.png",
+        "bounds": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "opacity": 1,
+        "sizing": "cover",
+        "zoom": 1.04128
+      },
+      "shatter": false,
+      "cut": null,
+      "active": [],
+      "hud": {
+        "flags": 12,
+        "float": 3,
+        "total": "406",
+        "combo": "6 HITS",
+        "cards": 6
+      },
+      "filters": [
+        "shockwave"
+      ],
+      "procedural": [],
+      "layering": {
+        "stage": true,
+        "beforeFlags": true
+      },
+      "gauges": [
+        {
+          "target": "a3",
+          "x": 220.83616928275515,
+          "y": 112.95286717880904,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e3",
+          "x": 652.2041288140052,
+          "y": 112.99570052701421,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e0",
+          "x": 476.71931373588,
+          "y": 115.95547404720634,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a0",
+          "x": 345.2989676421301,
+          "y": 127.34509695294416,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a4",
+          "x": 172.90639600150513,
+          "y": 167.77339663406096,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e4",
+          "x": 681.2740517915685,
+          "y": 162.59344387286552,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a1",
+          "x": 297.3691943608801,
+          "y": 182.13024116531093,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e1",
+          "x": 569.4866168608801,
+          "y": 138.49244414195618,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a5",
+          "x": 124.97662272025514,
+          "y": 222.55656692214097,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e5",
+          "x": 714.0489975640052,
+          "y": 222.56734315271515,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a2",
+          "x": 249.43942107963014,
+          "y": 236.86932855992652,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e2",
+          "x": 617.41639014213,
+          "y": 236.823003077405,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        }
+      ],
+      "pixels": {
+        "width": 2532,
+        "height": 1170,
+        "step": 5,
+        "colors": {
+          "purple": 61044,
+          "red": 117915,
+          "cyan": 0,
+          "gold": 55
+        },
+        "sampled": {
+          "black": 0,
+          "changed": 118540,
+          "edge": 468
+        },
+        "maxDelta": {
+          "black": 0,
+          "edge": 240
+        },
+        "outsideStage": {
+          "left": 10764,
+          "right": 9594
+        },
+        "crop": [
+          1,
+          0.8214849829673767
+        ],
+        "source": [
+          1280,
+          720
+        ],
+        "feather": 0,
+        "canvas": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "stage": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ]
+      },
+      "numberField": {
+        "x": 79.828125,
+        "y": 0,
+        "width": 693.328125,
+        "height": 389.984375
+      },
+      "labels": [
+        {
+          "text": "−77",
+          "opacity": 0.14156,
+          "target": "e4",
+          "part": 4,
+          "kind": "damage",
+          "bounds": {
+            "x": 695.703125,
+            "y": 103.453125,
+            "width": 20.78125,
+            "height": 12
+          }
+        },
+        {
+          "text": "终结−125",
+          "opacity": 1,
+          "target": "e4",
+          "part": 5,
+          "kind": "damage",
+          "bounds": {
+            "x": 644.6724243164062,
+            "y": 121.11470031738281,
+            "width": 72.6239013671875,
+            "height": 22.025924682617188
+          }
+        },
+        {
+          "text": "吸血+162",
+          "opacity": 1,
+          "target": "a1",
+          "part": null,
+          "kind": "heal",
+          "bounds": {
+            "x": 248.59982299804688,
+            "y": 145.26747131347656,
+            "width": 97.33157348632812,
+            "height": 23.607528686523438
+          }
+        }
+      ]
+    },
+    "cg-h07-star-wake": {
+      "time": 41490,
+      "supported": true,
+      "fx": null,
+      "media": {
+        "heroId": "h07",
+        "mirror": false,
+        "currentTime": 0.820881,
+        "presentedMediaTime": 0.833333,
+        "firstPresentedTime": 0,
+        "framesUploaded": 21,
+        "alpha": 1,
+        "playing": true,
+        "playbackRate": 1
+      },
+      "domain": {
+        "id": "h07",
+        "phase": "active",
+        "size": [
+          1672,
+          941
+        ],
+        "source": "domain_h07.png",
+        "bounds": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "opacity": 1,
+        "sizing": "cover",
+        "zoom": 1.02091
+      },
+      "shatter": false,
+      "cut": null,
+      "active": [],
+      "hud": {
+        "flags": 12,
+        "float": 0,
+        "total": null,
+        "combo": null,
+        "cards": 6
+      },
+      "filters": [],
+      "procedural": [],
+      "layering": {
+        "stage": true,
+        "beforeFlags": true
+      },
+      "gauges": [
+        {
+          "target": "a3",
+          "x": 220.83616928275515,
+          "y": 107.89734383304912,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e3",
+          "x": 652.2041288140052,
+          "y": 107.9401771812543,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e0",
+          "x": 476.71931373588,
+          "y": 110.89995070144641,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a0",
+          "x": 345.2989676421301,
+          "y": 122.28957360718425,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a4",
+          "x": 172.90639600150513,
+          "y": 162.71787328830106,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e4",
+          "x": 675.395954595255,
+          "y": 162.5773131340696,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a1",
+          "x": 297.3691943608801,
+          "y": 177.07471781955104,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e1",
+          "x": 569.4866168608801,
+          "y": 133.43692079619626,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a5",
+          "x": 124.97662272025514,
+          "y": 217.50104357638105,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e5",
+          "x": 714.0489975640052,
+          "y": 217.51181980695523,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a2",
+          "x": 249.43942107963014,
+          "y": 231.81380521416662,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e2",
+          "x": 617.41639014213,
+          "y": 231.7674797316451,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        }
+      ],
+      "pixels": {
+        "width": 2532,
+        "height": 1170,
+        "step": 5,
+        "colors": {
+          "purple": 8919,
+          "red": 1421,
+          "cyan": 2759,
+          "gold": 337
+        },
+        "sampled": {
+          "black": 66506,
+          "changed": 41837,
+          "edge": 468
+        },
+        "maxDelta": {
+          "black": 0,
+          "edge": 0
+        },
+        "outsideStage": {
+          "left": 0,
+          "right": 0
+        },
+        "crop": [
+          1,
+          0.8214849829673767
+        ],
+        "source": [
+          1280,
+          720
+        ],
+        "feather": 0,
+        "canvas": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "stage": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ]
+      },
+      "numberField": {
+        "x": 79.828125,
+        "y": 0,
+        "width": 693.328125,
+        "height": 389.984375
+      },
+      "labels": []
+    },
+    "cg-h07-star-24-hits": {
+      "time": 44303.3,
+      "supported": true,
+      "fx": null,
+      "media": {
+        "heroId": "h07",
+        "mirror": false,
+        "currentTime": 2.213541,
+        "presentedMediaTime": 2.208333,
+        "firstPresentedTime": 0,
+        "framesUploaded": 54,
+        "alpha": 1,
+        "playing": true,
+        "playbackRate": 1
+      },
+      "domain": {
+        "id": "h07",
+        "phase": "active",
+        "size": [
+          1672,
+          941
+        ],
+        "source": "domain_h07.png",
+        "bounds": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "opacity": 1,
+        "sizing": "cover",
+        "zoom": 1.04437
+      },
+      "shatter": false,
+      "cut": null,
+      "active": [],
+      "hud": {
+        "flags": 12,
+        "float": 6,
+        "total": "682",
+        "combo": "24 HITS",
+        "cards": 6
+      },
+      "filters": [
+        "shockwave",
+        "chromatic"
+      ],
+      "procedural": [],
+      "layering": {
+        "stage": true,
+        "beforeFlags": true
+      },
+      "gauges": [
+        {
+          "target": "a3",
+          "x": 218.68947434280426,
+          "y": 110.66371445905041,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e3",
+          "x": 643.1942122468812,
+          "y": 110.64434443640359,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e0",
+          "x": 470.5038641280376,
+          "y": 113.61857738269609,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a0",
+          "x": 341.1732107640205,
+          "y": 124.8270958180231,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a4",
+          "x": 171.52182429239798,
+          "y": 164.61255193320662,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e4",
+          "x": 665.2643782058755,
+          "y": 162.04594970928636,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a1",
+          "x": 294.0055607136143,
+          "y": 178.74111070406565,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e1",
+          "x": 561.7960900320497,
+          "y": 135.79719092188182,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a5",
+          "x": 124.35417424199173,
+          "y": 218.52462428199917,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e5",
+          "x": 717.7471094195201,
+          "y": 218.11227953252373,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a2",
+          "x": 246.83791066320796,
+          "y": 232.60980111403822,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e2",
+          "x": 608.9593931192966,
+          "y": 232.50128176108967,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        }
+      ],
+      "pixels": {
+        "width": 2532,
+        "height": 1170,
+        "step": 5,
+        "colors": {
+          "purple": 13627,
+          "red": 789,
+          "cyan": 11475,
+          "gold": 363
+        },
+        "sampled": {
+          "black": 5875,
+          "changed": 90733,
+          "edge": 468
+        },
+        "maxDelta": {
+          "black": 0,
+          "edge": 255
+        },
+        "outsideStage": {
+          "left": 6432,
+          "right": 5423
+        },
+        "crop": [
+          1,
+          0.8214849829673767
+        ],
+        "source": [
+          1280,
+          720
+        ],
+        "feather": 0,
+        "canvas": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "stage": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ]
+      },
+      "numberField": {
+        "x": 79.828125,
+        "y": 0,
+        "width": 693.328125,
+        "height": 389.984375
+      },
+      "labels": [
+        {
+          "text": "暴击−77",
+          "opacity": 1,
+          "target": "e0",
+          "part": 3,
+          "kind": "damage",
+          "bounds": {
+            "x": 415.8335876464844,
+            "y": 69.92000579833984,
+            "width": 62.08282470703125,
+            "height": 22.579994201660156
+          }
+        },
+        {
+          "text": "终结−40",
+          "opacity": 1,
+          "target": "e1",
+          "part": 3,
+          "kind": "damage",
+          "bounds": {
+            "x": 504.6197204589844,
+            "y": 92.09188079833984,
+            "width": 67.01052856445312,
+            "height": 22.579994201660156
+          }
+        },
+        {
+          "text": "终结−48",
+          "opacity": 1,
+          "target": "e2",
+          "part": 3,
+          "kind": "damage",
+          "bounds": {
+            "x": 549.2210693359375,
+            "y": 189.6707305908203,
+            "width": 72.464111328125,
+            "height": 24.626144409179688
+          }
+        },
+        {
+          "text": "终结−42",
+          "opacity": 1,
+          "target": "e3",
+          "part": 3,
+          "kind": "damage",
+          "bounds": {
+            "x": 584.0496826171875,
+            "y": 67.87384796142578,
+            "width": 71.244384765625,
+            "height": 24.62615203857422
+          }
+        },
+        {
+          "text": "终结−46",
+          "opacity": 1,
+          "target": "e4",
+          "part": 3,
+          "kind": "damage",
+          "bounds": {
+            "x": 604.1783447265625,
+            "y": 120.921875,
+            "width": 75.487060546875,
+            "height": 25.90625
+          }
+        },
+        {
+          "text": "终结−44",
+          "opacity": 1,
+          "target": "e5",
+          "part": 3,
+          "kind": "damage",
+          "bounds": {
+            "x": 660.6375122070312,
+            "y": 196.3718719482422,
+            "width": 25.3812255859375,
+            "height": 8.706253051757812
+          }
+        }
+      ]
+    },
+    "cg-h03-water-wake": {
+      "time": 48369.8,
+      "supported": true,
+      "fx": null,
+      "media": {
+        "heroId": "h03",
+        "mirror": false,
+        "currentTime": 0.600965,
+        "presentedMediaTime": 0.625,
+        "firstPresentedTime": 0,
+        "framesUploaded": 16,
+        "alpha": 0.26520000000000005,
+        "playing": true,
+        "playbackRate": 1
+      },
+      "domain": {
+        "id": "h03",
+        "phase": "active",
+        "size": [
+          1672,
+          941
+        ],
+        "source": "domain_h03.png",
+        "bounds": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "opacity": 1,
+        "sizing": "cover",
+        "zoom": 1.01618
+      },
+      "shatter": false,
+      "cut": null,
+      "active": [],
+      "hud": {
+        "flags": 12,
+        "float": 0,
+        "total": null,
+        "combo": null,
+        "cards": 6
+      },
+      "filters": [],
+      "procedural": [],
+      "layering": {
+        "stage": true,
+        "beforeFlags": true
+      },
+      "gauges": [
+        {
+          "target": "a3",
+          "x": 231.2954851698435,
+          "y": 117.08837631805805,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e3",
+          "x": 662.6634447010936,
+          "y": 117.36422054457499,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e0",
+          "x": 487.1786296229684,
+          "y": 120.3239940647671,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a0",
+          "x": 355.7582835292185,
+          "y": 131.71361697050494,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a4",
+          "x": 183.36571188859347,
+          "y": 172.14191665162176,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e4",
+          "x": 685.8552704823434,
+          "y": 172.0013564973903,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a1",
+          "x": 307.8285102479685,
+          "y": 186.49876118287173,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e1",
+          "x": 579.9459327479685,
+          "y": 142.86096415951695,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a5",
+          "x": 135.43593860734347,
+          "y": 226.92508693970174,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e5",
+          "x": 724.5083134510935,
+          "y": 226.93586317027592,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a2",
+          "x": 259.8987369667185,
+          "y": 241.2378485774873,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e2",
+          "x": 627.8757060292183,
+          "y": 241.1915230949658,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        }
+      ],
+      "pixels": {
+        "width": 2532,
+        "height": 1170,
+        "step": 5,
+        "colors": {
+          "purple": 0,
+          "red": 0,
+          "cyan": 44,
+          "gold": 0
+        },
+        "sampled": {
+          "black": 68231,
+          "changed": 30843,
+          "edge": 468
+        },
+        "maxDelta": {
+          "black": 0,
+          "edge": 0
+        },
+        "outsideStage": {
+          "left": 0,
+          "right": 0
+        },
+        "crop": [
+          1,
+          0.8214849829673767
+        ],
+        "source": [
+          1280,
+          720
+        ],
+        "feather": 0,
+        "canvas": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "stage": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ],
+        "faces": [
+          {
+            "target": "a3",
+            "samples": 167,
+            "changed": 14,
+            "maxChange": 5,
+            "beforeContrast": 216,
+            "afterContrast": 213
+          },
+          {
+            "target": "a0",
+            "samples": 169,
+            "changed": 137,
+            "maxChange": 45,
+            "beforeContrast": 205,
+            "afterContrast": 163
+          },
+          {
+            "target": "a4",
+            "samples": 196,
+            "changed": 0,
+            "maxChange": 0,
+            "beforeContrast": 197,
+            "afterContrast": 197
+          },
+          {
+            "target": "a1",
+            "samples": 183,
+            "changed": 111,
+            "maxChange": 33,
+            "beforeContrast": 226,
+            "afterContrast": 216
+          },
+          {
+            "target": "a5",
+            "samples": 225,
+            "changed": 0,
+            "maxChange": 0,
+            "beforeContrast": 229,
+            "afterContrast": 229
+          },
+          {
+            "target": "a2",
+            "samples": 218,
+            "changed": 98,
+            "maxChange": 19,
+            "beforeContrast": 155,
+            "afterContrast": 138
+          }
+        ]
+      },
+      "numberField": {
+        "x": 79.828125,
+        "y": 0,
+        "width": 693.328125,
+        "height": 389.984375
+      },
+      "labels": []
+    },
+    "cg-h03-heal-6-targets": {
+      "time": 50289.7,
+      "supported": true,
+      "fx": null,
+      "media": {
+        "heroId": "h03",
+        "mirror": false,
+        "currentTime": 1.156135,
+        "presentedMediaTime": 1.166667,
+        "firstPresentedTime": 0,
+        "framesUploaded": 29,
+        "alpha": 0.2790913410715371,
+        "playing": true,
+        "playbackRate": 1
+      },
+      "domain": {
+        "id": "h03",
+        "phase": "active",
+        "size": [
+          1672,
+          941
+        ],
+        "source": "domain_h03.png",
+        "bounds": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "opacity": 1,
+        "sizing": "cover",
+        "zoom": 1.0275
+      },
+      "shatter": false,
+      "cut": null,
+      "active": [],
+      "hud": {
+        "flags": 12,
+        "float": 6,
+        "total": "1,500",
+        "combo": "6 次施加",
+        "cards": 6
+      },
+      "filters": [],
+      "procedural": [],
+      "layering": {
+        "stage": true,
+        "beforeFlags": true
+      },
+      "gauges": [
+        {
+          "target": "a3",
+          "x": 231.2954851698435,
+          "y": 117.08837631805805,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e3",
+          "x": 662.6634447010936,
+          "y": 117.36422054457499,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e0",
+          "x": 487.1786296229684,
+          "y": 120.3239940647671,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a0",
+          "x": 355.7582835292185,
+          "y": 131.71361697050494,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a4",
+          "x": 183.36571188859347,
+          "y": 172.14191665162176,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e4",
+          "x": 685.8552704823434,
+          "y": 172.0013564973903,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a1",
+          "x": 307.8285102479685,
+          "y": 186.49876118287173,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e1",
+          "x": 579.9459327479685,
+          "y": 142.86096415951695,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a5",
+          "x": 135.43593860734347,
+          "y": 226.92508693970174,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e5",
+          "x": 724.5083134510935,
+          "y": 226.93586317027592,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a2",
+          "x": 259.8987369667185,
+          "y": 241.2378485774873,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e2",
+          "x": 627.8757060292183,
+          "y": 241.1915230949658,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        }
+      ],
+      "pixels": {
+        "width": 2532,
+        "height": 1170,
+        "step": 5,
+        "colors": {
+          "purple": 1,
+          "red": 0,
+          "cyan": 894,
+          "gold": 28
+        },
+        "sampled": {
+          "black": 33170,
+          "changed": 59773,
+          "edge": 468
+        },
+        "maxDelta": {
+          "black": 0,
+          "edge": 0
+        },
+        "outsideStage": {
+          "left": 454,
+          "right": 71
+        },
+        "crop": [
+          1,
+          0.8214849829673767
+        ],
+        "source": [
+          1280,
+          720
+        ],
+        "feather": 0,
+        "canvas": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "stage": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ],
+        "faces": [
+          {
+            "target": "a3",
+            "samples": 167,
+            "changed": 96,
+            "maxChange": 45,
+            "beforeContrast": 216,
+            "afterContrast": 193
+          },
+          {
+            "target": "a0",
+            "samples": 169,
+            "changed": 122,
+            "maxChange": 49,
+            "beforeContrast": 212,
+            "afterContrast": 170
+          },
+          {
+            "target": "a4",
+            "samples": 196,
+            "changed": 162,
+            "maxChange": 57,
+            "beforeContrast": 199,
+            "afterContrast": 155
+          },
+          {
+            "target": "a1",
+            "samples": 182,
+            "changed": 130,
+            "maxChange": 56,
+            "beforeContrast": 229,
+            "afterContrast": 179
+          },
+          {
+            "target": "a5",
+            "samples": 225,
+            "changed": 75,
+            "maxChange": 26,
+            "beforeContrast": 225,
+            "afterContrast": 213
+          },
+          {
+            "target": "a2",
+            "samples": 217,
+            "changed": 205,
+            "maxChange": 45,
+            "beforeContrast": 162,
+            "afterContrast": 122
+          }
+        ]
+      },
+      "numberField": {
+        "x": 79.828125,
+        "y": 0,
+        "width": 693.328125,
+        "height": 389.984375
+      },
+      "labels": [
+        {
+          "text": "+250",
+          "opacity": 1,
+          "target": "a0",
+          "part": null,
+          "kind": "heal",
+          "bounds": {
+            "x": 331.68255615234375,
+            "y": 97.54131317138672,
+            "width": 47.8848876953125,
+            "height": 19.23993682861328
+          }
+        },
+        {
+          "text": "+250",
+          "opacity": 1,
+          "target": "a1",
+          "part": null,
+          "kind": "heal",
+          "bounds": {
+            "x": 283.77630615234375,
+            "y": 152.3069305419922,
+            "width": 47.8848876953125,
+            "height": 19.239944458007812
+          }
+        },
+        {
+          "text": "+250",
+          "opacity": 1,
+          "target": "a2",
+          "part": null,
+          "kind": "heal",
+          "bounds": {
+            "x": 235.87005615234375,
+            "y": 207.0256805419922,
+            "width": 47.8848876953125,
+            "height": 19.239944458007812
+          }
+        },
+        {
+          "text": "+250",
+          "opacity": 1,
+          "target": "a3",
+          "part": null,
+          "kind": "heal",
+          "bounds": {
+            "x": 207.27630615234375,
+            "y": 82.93193817138672,
+            "width": 47.8848876953125,
+            "height": 19.23993682861328
+          }
+        },
+        {
+          "text": "+250",
+          "opacity": 1,
+          "target": "a4",
+          "part": null,
+          "kind": "heal",
+          "bounds": {
+            "x": 159.37005615234375,
+            "y": 137.9631805419922,
+            "width": 47.8848876953125,
+            "height": 19.239944458007812
+          }
+        },
+        {
+          "text": "+250",
+          "opacity": 1,
+          "target": "a5",
+          "part": null,
+          "kind": "heal",
+          "bounds": {
+            "x": 111.46381378173828,
+            "y": 192.7131805419922,
+            "width": 47.88488006591797,
+            "height": 19.239944458007812
+          }
+        }
+      ]
+    },
+    "cg-h04-shield-wake": {
+      "time": 55862.9,
+      "supported": true,
+      "fx": null,
+      "media": {
+        "heroId": "h04",
+        "mirror": false,
+        "currentTime": 1.069273,
+        "presentedMediaTime": 1.083333,
+        "firstPresentedTime": 0,
+        "framesUploaded": 27,
+        "alpha": 0.28904347445667267,
+        "playing": true,
+        "playbackRate": 1
+      },
+      "domain": {
+        "id": "h04",
+        "phase": "active",
+        "size": [
+          1672,
+          941
+        ],
+        "source": "domain_h04.png",
+        "bounds": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "opacity": 1,
+        "sizing": "cover",
+        "zoom": 1.02591
+      },
+      "shatter": false,
+      "cut": null,
+      "active": [],
+      "hud": {
+        "flags": 12,
+        "float": 0,
+        "total": null,
+        "combo": null,
+        "cards": 6
+      },
+      "filters": [],
+      "procedural": [],
+      "layering": {
+        "stage": true,
+        "beforeFlags": true
+      },
+      "gauges": [
+        {
+          "target": "a3",
+          "x": 231.2954851698435,
+          "y": 111.9726058279986,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e3",
+          "x": 662.6634447010936,
+          "y": 112.01543917620378,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e0",
+          "x": 487.1786296229684,
+          "y": 114.9752126963959,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a0",
+          "x": 355.7582835292185,
+          "y": 126.36483560213374,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a4",
+          "x": 183.36571188859347,
+          "y": 166.35847869942697,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e4",
+          "x": 685.8552704823434,
+          "y": 166.65257512901908,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a1",
+          "x": 307.8285102479685,
+          "y": 181.1499798145005,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e1",
+          "x": 579.9459327479685,
+          "y": 137.51218279114573,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a5",
+          "x": 135.43593860734347,
+          "y": 221.57630557133055,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e5",
+          "x": 724.5083134510935,
+          "y": 221.5870818019047,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a2",
+          "x": 259.8987369667185,
+          "y": 235.8890672091161,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e2",
+          "x": 627.8757060292183,
+          "y": 235.84274172659457,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        }
+      ],
+      "pixels": {
+        "width": 2532,
+        "height": 1170,
+        "step": 5,
+        "colors": {
+          "purple": 0,
+          "red": 0,
+          "cyan": 0,
+          "gold": 544
+        },
+        "sampled": {
+          "black": 56036,
+          "changed": 31168,
+          "edge": 468
+        },
+        "maxDelta": {
+          "black": 0,
+          "edge": 0
+        },
+        "outsideStage": {
+          "left": 0,
+          "right": 0
+        },
+        "crop": [
+          1,
+          0.8214849829673767
+        ],
+        "source": [
+          1280,
+          720
+        ],
+        "feather": 0,
+        "canvas": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "stage": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ],
+        "faces": [
+          {
+            "target": "a3",
+            "samples": 169,
+            "changed": 169,
+            "maxChange": 49,
+            "beforeContrast": 75,
+            "afterContrast": 91
+          },
+          {
+            "target": "a0",
+            "samples": 169,
+            "changed": 144,
+            "maxChange": 56,
+            "beforeContrast": 215,
+            "afterContrast": 156
+          },
+          {
+            "target": "a4",
+            "samples": 196,
+            "changed": 135,
+            "maxChange": 64,
+            "beforeContrast": 169,
+            "afterContrast": 154
+          },
+          {
+            "target": "a1",
+            "samples": 184,
+            "changed": 119,
+            "maxChange": 48,
+            "beforeContrast": 231,
+            "afterContrast": 208
+          },
+          {
+            "target": "a5",
+            "samples": 225,
+            "changed": 0,
+            "maxChange": 0,
+            "beforeContrast": 79,
+            "afterContrast": 79
+          },
+          {
+            "target": "a2",
+            "samples": 217,
+            "changed": 108,
+            "maxChange": 37,
+            "beforeContrast": 158,
+            "afterContrast": 131
+          }
+        ]
+      },
+      "numberField": {
+        "x": 79.828125,
+        "y": 0,
+        "width": 693.328125,
+        "height": 389.984375
+      },
+      "labels": []
+    },
+    "cg-h04-shield-3-targets": {
+      "time": 57996.2,
+      "supported": true,
+      "fx": null,
+      "media": {
+        "heroId": "h04",
+        "mirror": false,
+        "currentTime": 1.789855,
+        "presentedMediaTime": 1.791667,
+        "firstPresentedTime": 0,
+        "framesUploaded": 44,
+        "alpha": 0.2844770477054382,
+        "playing": true,
+        "playbackRate": 1
+      },
+      "domain": {
+        "id": "h04",
+        "phase": "active",
+        "size": [
+          1672,
+          941
+        ],
+        "source": "domain_h04.png",
+        "bounds": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "opacity": 1,
+        "sizing": "cover",
+        "zoom": 1.03855
+      },
+      "shatter": false,
+      "cut": null,
+      "active": [],
+      "hud": {
+        "flags": 12,
+        "float": 3,
+        "total": "786",
+        "combo": "3 次施加",
+        "cards": 6
+      },
+      "filters": [],
+      "procedural": [],
+      "layering": {
+        "stage": true,
+        "beforeFlags": true
+      },
+      "gauges": [
+        {
+          "target": "a3",
+          "x": 231.2954851698435,
+          "y": 111.9726058279986,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e3",
+          "x": 662.6634447010936,
+          "y": 112.01543917620378,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e0",
+          "x": 487.1786296229684,
+          "y": 114.9752126963959,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a0",
+          "x": 355.7582835292185,
+          "y": 126.36483560213374,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a4",
+          "x": 183.36571188859347,
+          "y": 166.35847869942697,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e4",
+          "x": 685.8552704823434,
+          "y": 166.65257512901908,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a1",
+          "x": 307.8285102479685,
+          "y": 181.1499798145005,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e1",
+          "x": 579.9459327479685,
+          "y": 137.51218279114573,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a5",
+          "x": 135.43593860734347,
+          "y": 221.57630557133055,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e5",
+          "x": 724.5083134510935,
+          "y": 221.5870818019047,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a2",
+          "x": 259.8987369667185,
+          "y": 235.8890672091161,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e2",
+          "x": 627.8757060292183,
+          "y": 235.84274172659457,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        }
+      ],
+      "pixels": {
+        "width": 2532,
+        "height": 1170,
+        "step": 5,
+        "colors": {
+          "purple": 0,
+          "red": 6,
+          "cyan": 0,
+          "gold": 10340
+        },
+        "sampled": {
+          "black": 196,
+          "changed": 97368,
+          "edge": 468
+        },
+        "maxDelta": {
+          "black": 0,
+          "edge": 63
+        },
+        "outsideStage": {
+          "left": 2746,
+          "right": 2607
+        },
+        "crop": [
+          1,
+          0.8214849829673767
+        ],
+        "source": [
+          1280,
+          720
+        ],
+        "feather": 0,
+        "canvas": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "stage": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ],
+        "faces": [
+          {
+            "target": "a3",
+            "samples": 169,
+            "changed": 169,
+            "maxChange": 56,
+            "beforeContrast": 74,
+            "afterContrast": 58
+          },
+          {
+            "target": "a0",
+            "samples": 169,
+            "changed": 96,
+            "maxChange": 20,
+            "beforeContrast": 202,
+            "afterContrast": 181
+          },
+          {
+            "target": "a4",
+            "samples": 196,
+            "changed": 184,
+            "maxChange": 70,
+            "beforeContrast": 169,
+            "afterContrast": 121
+          },
+          {
+            "target": "a1",
+            "samples": 188,
+            "changed": 179,
+            "maxChange": 56,
+            "beforeContrast": 238,
+            "afterContrast": 181
+          },
+          {
+            "target": "a5",
+            "samples": 225,
+            "changed": 225,
+            "maxChange": 62,
+            "beforeContrast": 78,
+            "afterContrast": 90
+          },
+          {
+            "target": "a2",
+            "samples": 218,
+            "changed": 179,
+            "maxChange": 39,
+            "beforeContrast": 164,
+            "afterContrast": 121
+          }
+        ]
+      },
+      "numberField": {
+        "x": 79.828125,
+        "y": 0,
+        "width": 693.328125,
+        "height": 389.984375
+      },
+      "labels": [
+        {
+          "text": "盾 +262",
+          "opacity": 1,
+          "target": "a0",
+          "part": null,
+          "kind": "shield",
+          "bounds": {
+            "x": 316.7571716308594,
+            "y": 92.66506958007812,
+            "width": 77.73565673828125,
+            "height": 20.897430419921875
+          }
+        },
+        {
+          "text": "盾 +262",
+          "opacity": 1,
+          "target": "a1",
+          "part": null,
+          "kind": "shield",
+          "bounds": {
+            "x": 268.8509216308594,
+            "y": 147.43069458007812,
+            "width": 77.73565673828125,
+            "height": 20.897430419921875
+          }
+        },
+        {
+          "text": "盾 +262",
+          "opacity": 1,
+          "target": "a2",
+          "part": null,
+          "kind": "shield",
+          "bounds": {
+            "x": 220.94467163085938,
+            "y": 202.14944458007812,
+            "width": 77.73565673828125,
+            "height": 20.897430419921875
+          }
+        }
+      ]
+    },
+    "cg-h10-moon-wake": {
+      "time": 62729.3,
+      "supported": true,
+      "fx": null,
+      "media": {
+        "heroId": "h10",
+        "mirror": false,
+        "currentTime": 0.820812,
+        "presentedMediaTime": 0.833333,
+        "firstPresentedTime": 0,
+        "framesUploaded": 21,
+        "alpha": 0.27909134107153705,
+        "playing": true,
+        "playbackRate": 1
+      },
+      "domain": {
+        "id": "h10",
+        "phase": "active",
+        "size": [
+          1672,
+          941
+        ],
+        "source": "domain_h10.png",
+        "bounds": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "opacity": 1,
+        "sizing": "cover",
+        "zoom": 1.02062
+      },
+      "shatter": false,
+      "cut": null,
+      "active": [],
+      "hud": {
+        "flags": 12,
+        "float": 0,
+        "total": null,
+        "combo": null,
+        "cards": 6
+      },
+      "filters": [],
+      "procedural": [],
+      "layering": {
+        "stage": true,
+        "beforeFlags": true
+      },
+      "gauges": [
+        {
+          "target": "a3",
+          "x": 231.2954851698435,
+          "y": 108.6410791471274,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e3",
+          "x": 662.6634447010936,
+          "y": 108.68391249533258,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e0",
+          "x": 487.1786296229684,
+          "y": 111.6436860155247,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a0",
+          "x": 355.7582835292185,
+          "y": 123.03330892126253,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a4",
+          "x": 183.36571188859347,
+          "y": 163.46160860237933,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e4",
+          "x": 685.8552704823434,
+          "y": 163.32104844814788,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a1",
+          "x": 307.8285102479685,
+          "y": 177.8184531336293,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e1",
+          "x": 579.9459327479685,
+          "y": 134.18065611027453,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a5",
+          "x": 135.43593860734347,
+          "y": 218.24477889045934,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e5",
+          "x": 724.5083134510935,
+          "y": 218.2555551210335,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a2",
+          "x": 259.8987369667185,
+          "y": 232.55754052824489,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e2",
+          "x": 627.8757060292183,
+          "y": 232.51121504572336,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        }
+      ],
+      "pixels": {
+        "width": 2532,
+        "height": 1170,
+        "step": 5,
+        "colors": {
+          "purple": 0,
+          "red": 0,
+          "cyan": 12,
+          "gold": 33
+        },
+        "sampled": {
+          "black": 74688,
+          "changed": 15050,
+          "edge": 468
+        },
+        "maxDelta": {
+          "black": 0,
+          "edge": 0
+        },
+        "outsideStage": {
+          "left": 0,
+          "right": 0
+        },
+        "crop": [
+          1,
+          0.8214849829673767
+        ],
+        "source": [
+          1280,
+          720
+        ],
+        "feather": 0,
+        "canvas": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "stage": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ],
+        "faces": [
+          {
+            "target": "a3",
+            "samples": 169,
+            "changed": 0,
+            "maxChange": 1,
+            "beforeContrast": 208,
+            "afterContrast": 208
+          },
+          {
+            "target": "a0",
+            "samples": 169,
+            "changed": 60,
+            "maxChange": 17,
+            "beforeContrast": 199,
+            "afterContrast": 182
+          },
+          {
+            "target": "a4",
+            "samples": 196,
+            "changed": 3,
+            "maxChange": 11,
+            "beforeContrast": 199,
+            "afterContrast": 199
+          },
+          {
+            "target": "a1",
+            "samples": 188,
+            "changed": 165,
+            "maxChange": 44,
+            "beforeContrast": 232,
+            "afterContrast": 201
+          },
+          {
+            "target": "a5",
+            "samples": 225,
+            "changed": 0,
+            "maxChange": 0,
+            "beforeContrast": 226,
+            "afterContrast": 226
+          },
+          {
+            "target": "a2",
+            "samples": 219,
+            "changed": 0,
+            "maxChange": 1,
+            "beforeContrast": 156,
+            "afterContrast": 156
+          }
+        ]
+      },
+      "numberField": {
+        "x": 79.828125,
+        "y": 0,
+        "width": 693.328125,
+        "height": 389.984375
+      },
+      "labels": []
+    },
+    "cg-h10-heal-6-targets": {
+      "time": 64555.9,
+      "supported": true,
+      "fx": null,
+      "media": {
+        "heroId": "h10",
+        "mirror": false,
+        "currentTime": 1.450961,
+        "presentedMediaTime": 1.458333,
+        "firstPresentedTime": 0,
+        "framesUploaded": 36,
+        "alpha": 0.33971255722417465,
+        "playing": true,
+        "playbackRate": 1
+      },
+      "domain": {
+        "id": "h10",
+        "phase": "active",
+        "size": [
+          1672,
+          941
+        ],
+        "source": "domain_h10.png",
+        "bounds": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "opacity": 1,
+        "sizing": "cover",
+        "zoom": 1.03252
+      },
+      "shatter": false,
+      "cut": null,
+      "active": [],
+      "hud": {
+        "flags": 12,
+        "float": 6,
+        "total": "1,020",
+        "combo": "6 次施加",
+        "cards": 6
+      },
+      "filters": [],
+      "procedural": [],
+      "layering": {
+        "stage": true,
+        "beforeFlags": true
+      },
+      "gauges": [
+        {
+          "target": "a3",
+          "x": 231.2954851698435,
+          "y": 108.6410791471274,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e3",
+          "x": 662.6634447010936,
+          "y": 108.68391249533258,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e0",
+          "x": 487.1786296229684,
+          "y": 111.6436860155247,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a0",
+          "x": 355.7582835292185,
+          "y": 123.03330892126253,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a4",
+          "x": 183.36571188859347,
+          "y": 163.46160860237933,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e4",
+          "x": 685.8552704823434,
+          "y": 163.32104844814788,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a1",
+          "x": 307.8285102479685,
+          "y": 177.8184531336293,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e1",
+          "x": 579.9459327479685,
+          "y": 134.18065611027453,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a5",
+          "x": 135.43593860734347,
+          "y": 218.24477889045934,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e5",
+          "x": 724.5083134510935,
+          "y": 218.2555551210335,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a2",
+          "x": 259.8987369667185,
+          "y": 232.55754052824489,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e2",
+          "x": 627.8757060292183,
+          "y": 232.51121504572336,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        }
+      ],
+      "pixels": {
+        "width": 2532,
+        "height": 1170,
+        "step": 5,
+        "colors": {
+          "purple": 0,
+          "red": 0,
+          "cyan": 439,
+          "gold": 47
+        },
+        "sampled": {
+          "black": 58682,
+          "changed": 33259,
+          "edge": 468
+        },
+        "maxDelta": {
+          "black": 0,
+          "edge": 0
+        },
+        "outsideStage": {
+          "left": 0,
+          "right": 0
+        },
+        "crop": [
+          1,
+          0.8214849829673767
+        ],
+        "source": [
+          1280,
+          720
+        ],
+        "feather": 0,
+        "canvas": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "stage": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ],
+        "faces": [
+          {
+            "target": "a3",
+            "samples": 169,
+            "changed": 14,
+            "maxChange": 6,
+            "beforeContrast": 208,
+            "afterContrast": 203
+          },
+          {
+            "target": "a0",
+            "samples": 169,
+            "changed": 103,
+            "maxChange": 29,
+            "beforeContrast": 196,
+            "afterContrast": 170
+          },
+          {
+            "target": "a4",
+            "samples": 196,
+            "changed": 0,
+            "maxChange": 0,
+            "beforeContrast": 188,
+            "afterContrast": 188
+          },
+          {
+            "target": "a1",
+            "samples": 189,
+            "changed": 162,
+            "maxChange": 76,
+            "beforeContrast": 234,
+            "afterContrast": 155
+          },
+          {
+            "target": "a5",
+            "samples": 225,
+            "changed": 0,
+            "maxChange": 0,
+            "beforeContrast": 226,
+            "afterContrast": 226
+          },
+          {
+            "target": "a2",
+            "samples": 218,
+            "changed": 94,
+            "maxChange": 16,
+            "beforeContrast": 186,
+            "afterContrast": 170
+          }
+        ]
+      },
+      "numberField": {
+        "x": 79.828125,
+        "y": 0,
+        "width": 693.328125,
+        "height": 389.984375
+      },
+      "labels": [
+        {
+          "text": "+170",
+          "opacity": 1,
+          "target": "a0",
+          "part": null,
+          "kind": "heal",
+          "bounds": {
+            "x": 278.1015625,
+            "y": 76.09375,
+            "width": 38.921875,
+            "height": 16.78125
+          }
+        },
+        {
+          "text": "+170",
+          "opacity": 1,
+          "target": "a1",
+          "part": null,
+          "kind": "heal",
+          "bounds": {
+            "x": 230.1796875,
+            "y": 130.84375,
+            "width": 38.921875,
+            "height": 16.78125
+          }
+        },
+        {
+          "text": "+170",
+          "opacity": 1,
+          "target": "a2",
+          "part": null,
+          "kind": "heal",
+          "bounds": {
+            "x": 182.2734375,
+            "y": 185.5625,
+            "width": 38.921875,
+            "height": 16.78125
+          }
+        },
+        {
+          "text": "+170",
+          "opacity": 1,
+          "target": "a3",
+          "part": null,
+          "kind": "heal",
+          "bounds": {
+            "x": 153.6953125,
+            "y": 61.703125,
+            "width": 38.921875,
+            "height": 16.78125
+          }
+        },
+        {
+          "text": "+170",
+          "opacity": 1,
+          "target": "a4",
+          "part": null,
+          "kind": "heal",
+          "bounds": {
+            "x": 105.7890625,
+            "y": 116.5,
+            "width": 38.921875,
+            "height": 16.78125
+          }
+        },
+        {
+          "text": "+170",
+          "opacity": 1,
+          "target": "a5",
+          "part": null,
+          "kind": "heal",
+          "bounds": {
+            "x": 115.9453125,
+            "y": 176.71875,
+            "width": 38.921875,
+            "height": 16.78125
+          }
+        }
+      ]
+    },
+    "cg-h10-rage-beat": {
+      "time": 66382.6,
+      "supported": true,
+      "fx": null,
+      "media": {
+        "heroId": "h10",
+        "mirror": false,
+        "currentTime": 2.080231,
+        "presentedMediaTime": 2.083333,
+        "firstPresentedTime": 0,
+        "framesUploaded": 51,
+        "alpha": 0.31765753561685484,
+        "playing": true,
+        "playbackRate": 1
+      },
+      "domain": {
+        "id": "h10",
+        "phase": "active",
+        "size": [
+          1672,
+          941
+        ],
+        "source": "domain_h10.png",
+        "bounds": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "opacity": 1,
+        "sizing": "cover",
+        "zoom": 1.04219
+      },
+      "shatter": false,
+      "cut": null,
+      "active": [],
+      "hud": {
+        "flags": 12,
+        "float": 0,
+        "total": "1,020",
+        "combo": "6 次施加",
+        "cards": 6
+      },
+      "filters": [],
+      "procedural": [],
+      "layering": {
+        "stage": true,
+        "beforeFlags": true
+      },
+      "gauges": [
+        {
+          "target": "a3",
+          "x": 231.2954851698435,
+          "y": 108.6410791471274,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e3",
+          "x": 662.6634447010936,
+          "y": 108.68391249533258,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e0",
+          "x": 487.1786296229684,
+          "y": 111.6436860155247,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a0",
+          "x": 355.7582835292185,
+          "y": 123.03330892126253,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a4",
+          "x": 183.36571188859347,
+          "y": 163.46160860237933,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e4",
+          "x": 685.8552704823434,
+          "y": 163.32104844814788,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a1",
+          "x": 307.8285102479685,
+          "y": 177.8184531336293,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e1",
+          "x": 579.9459327479685,
+          "y": 134.18065611027453,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a5",
+          "x": 135.43593860734347,
+          "y": 218.24477889045934,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e5",
+          "x": 724.5083134510935,
+          "y": 218.2555551210335,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a2",
+          "x": 259.8987369667185,
+          "y": 232.55754052824489,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e2",
+          "x": 627.8757060292183,
+          "y": 232.51121504572336,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        }
+      ],
+      "pixels": {
+        "width": 2532,
+        "height": 1170,
+        "step": 5,
+        "colors": {
+          "purple": 0,
+          "red": 0,
+          "cyan": 27,
+          "gold": 39
+        },
+        "sampled": {
+          "black": 21149,
+          "changed": 28895,
+          "edge": 468
+        },
+        "maxDelta": {
+          "black": 0,
+          "edge": 0
+        },
+        "outsideStage": {
+          "left": 103,
+          "right": 48
+        },
+        "crop": [
+          1,
+          0.8214849829673767
+        ],
+        "source": [
+          1280,
+          720
+        ],
+        "feather": 0,
+        "canvas": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "stage": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ],
+        "faces": [
+          {
+            "target": "a3",
+            "samples": 169,
+            "changed": 77,
+            "maxChange": 21,
+            "beforeContrast": 215,
+            "afterContrast": 202
+          },
+          {
+            "target": "a0",
+            "samples": 169,
+            "changed": 42,
+            "maxChange": 19,
+            "beforeContrast": 203,
+            "afterContrast": 191
+          },
+          {
+            "target": "a4",
+            "samples": 196,
+            "changed": 117,
+            "maxChange": 15,
+            "beforeContrast": 191,
+            "afterContrast": 180
+          },
+          {
+            "target": "a1",
+            "samples": 186,
+            "changed": 9,
+            "maxChange": 6,
+            "beforeContrast": 228,
+            "afterContrast": 226
+          },
+          {
+            "target": "a5",
+            "samples": 225,
+            "changed": 2,
+            "maxChange": 7,
+            "beforeContrast": 223,
+            "afterContrast": 219
+          },
+          {
+            "target": "a2",
+            "samples": 218,
+            "changed": 87,
+            "maxChange": 16,
+            "beforeContrast": 183,
+            "afterContrast": 166
+          }
+        ]
+      },
+      "numberField": {
+        "x": 79.828125,
+        "y": 0,
+        "width": 693.328125,
+        "height": 389.984375
+      },
+      "labels": []
+    }
+  },
+  "embedded": null,
+  "offlineActorPacks": [],
+  "errors": []
+}

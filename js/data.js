@@ -5,9 +5,54 @@
   const advantage = {东煌: '秘影', 秘影: '圣辉', 圣辉: '机巧', 机巧: '东煌'};
   const slots = ['武器', '星甲', '饰品', '圣物'];
   const rarities = ['R', 'SR', 'SSR', 'UR'];
-  const weaponBonus=.06;
   const resonanceInBase=new Set(['h07','h08','h09','h10','h11']);
   const calibratedWeaponBonus=.06;
+  const awakening = {
+    h01:['100% 攻击伤害并回复 34 怒气。目标带诅咒时，此击暴击率额外提高 15%。',
+      '开场获得一层墨印，对带负面状态的目标伤害提高 16%。',
+      '大招提前击杀时，剩余段数改为攻击当前生命最低的可锁定敌人。',
+      '每次大招后，暴击伤害提高 15%，最多叠加三层。'],
+    h02:['100% 攻击伤害并回复 34 怒气。目标已冻结时伤害提高 40%。',
+      '任意敌人被冻结时，自身回复 12 怒气。',
+      '大招延长目标已有的冻结一回合，并对其相邻敌人溅射 55% 攻击的冰伤。',
+      '基础冻结概率提高 10 个百分点，大招无视 15% 防御。'],
+    h03:['90% 攻击伤害并回复 34 怒气，同时为生命比例最低的友军回复 55% 攻击的生命。',
+      '治疗生命比例低于 45% 的友军时，治疗量提高 25%。',
+      '大招的溢出治疗全部转化为护盾，护盾最高为目标最大生命的 35%。',
+      '开场为全队施加清音护幕，各抵挡一次负面状态。'],
+    h04:['95% 攻击伤害并回复 34 怒气，同时为自己叠加 60% 攻击的护盾。',
+      '自身有盾时，所受最终伤害降低 18%。',
+      '大招护盾扩展到全队，后排获得 60% 盾量，护盾反伤提高至 40%。',
+      '首次受到致命伤时保留 1 点生命，并获得 120% 攻击的护盾。'],
+    h05:['发射两枚星弹，各造成 55% 攻击伤害并独立判定暴击，本次行动回复 34 怒气。',
+      '队友释放大招后有 35% 概率协战，对随机敌人补射一发 65% 攻击的星弹。',
+      '大招增至五枚星弹，每次击杀使全队攻击永久提高 8%。',
+      '协战概率提高至 55%，星弹暴击时回复 10 怒气。'],
+    h06:['100% 攻击伤害并回复 34 怒气，优先切入敌方同路后排。',
+      '开场进入潜影两次行动，单体攻击优先选择可见单位，自身首击必暴击。',
+      '大招击杀时额外获得 40 怒气，恢复一次行动的潜影。',
+      '攻击后排时额外吸血 15%，暴击伤害提高 20%。'],
+    h07:['95% 攻击伤害并回复 34 怒气，同时使攻击最高的队友回复 8 怒气。',
+      '每回合开始为速度最高的友军回复 15 怒气，并提高其本回合速度 10%。',
+      '鼓舞的攻击加成提高至 22%，并赋予全队 12% 暴击率，持续两回合。',
+      '开场为全队额外增加 15 怒气。'],
+    h08:['100% 攻击伤害并回复 34 怒气，有 50% 概率施加一回合破甲。',
+      '任一友军前排单位受击时，有 35% 概率以 85% 攻击雷伤反击并施加一回合破甲。',
+      '大招对已破甲目标追加 35% 攻击雷伤，冻结主目标并向其相邻敌人溅射破甲。',
+      '自身防御提高 18%，反击概率提高至 50%。'],
+    h09:['95% 攻击伤害并回复 34 怒气，附加两回合灼烧，每回合造成 20% 攻击的真伤。',
+      '场上产生灼烧伤害时，自身回复 6 怒气。',
+      '大招命中已灼烧目标时立即额外引爆一次全部灼烧。',
+      '灼烧最多叠加三层，自身火伤提高 15%。'],
+    h10:['95% 攻击伤害并回复 34 怒气，清除自身一个负面状态，为生命比例最低的队友回复 8 怒气。',
+      '每清除友军一个负面状态，额外为其回复 8% 最大生命和 8 怒气。',
+      '大招为全队回复 25 怒气，并赋予一回合月华免控。',
+      '自身速度提高 12，首次大招后额外获得 25 怒气。'],
+    h11:['100% 攻击伤害并回复 34 怒气，优先锁定生命比例最低的敌人。',
+      '对生命比例低于 50% 的敌人伤害提高 22%。',
+      '大招追加斩杀的门槛从 35% 提高至 45%，追加伤害无视护盾。',
+      '追加斩杀成功后获得一回合免死庇护，并立即追击一次普攻。']
+  };
   const heroes = [
     ['h01', '幽冥墨姬', '东煌', 'UR', '爆发诅咒 · 后排输出', 'ink', '九幽墨莲斩', '忘川墨镰', 1030, 184, 52, 112,
       '冥花初绽', '三段紫焰各造成 105% 攻击的伤害，使目标攻击下降 20%，持续两次行动。'],
@@ -33,12 +78,13 @@
       '鸦羽裂锋', '诅咒生命比例最低的敌方后排，造成 205% 攻击的伤害。若目标仍存活且生命低于 35%，追加 145% 攻击的伤害。诅咒使目标攻击下降 20%，持续两次行动。']
   ].map(([id, name, faction, rarity, role, element, ult, weapon, hp, atk, def, speed, basic, desc]) => ({
     id, name, faction, rarity, role, element, ult, weapon, hp, atk, def, speed, basic,
-    weaponBonus, baseWeaponBonus:resonanceInBase.has(id)?calibratedWeaponBonus:0,
+    baseWeaponBonus:resonanceInBase.has(id)?calibratedWeaponBonus:0,
     skills: [
-      {name: basic, desc: '对同路优先的前排目标造成 100% 攻击的伤害，回复 34 怒气。'},
-      {name: ult, desc},
-      {name: '星脉共鸣', desc: '升至 3 星解锁，常驻攻击额外提升 8%。'},
-      {name: '命星觉醒', desc: '升至 5 星解锁，必杀的伤害、治疗与护盾倍率提升 15%。'}
+      {name:basic, desc:awakening[id][0], stars:1},
+      {name:ult, desc, stars:1},
+      {name:'星脉被动', desc:awakening[id][1], stars:3},
+      {name:'命星觉醒', desc:awakening[id][2], stars:5},
+      {name:'星辉终极', desc:awakening[id][3], stars:6}
     ]
   }));
   const mech='enemy_boss_mech', guard='enemy_vanguard', caster='enemy_caster', striker='enemy_striker';
@@ -51,6 +97,41 @@
     id,name,faction,rarity,role,element,basic,ult,hp,atk,def,speed,enemy:true,boss:id===mech
   }));
   const byId = Object.fromEntries([...heroes,...enemies].map(hero=>[hero.id,hero]));
+  const weaponDetails = {
+    h01:[{atk:30,crit:.06},{curseBlast:[.06,.08,.10]},
+      '大招命中已诅咒的目标，引爆其最大生命 6% / 8% / 10% 的真伤。首领上限为自身攻击的 250%，击杀回复 40 怒气。'],
+    h02:[{atk:28,control:.08},{iceBreak:[.55,.75,.95]},
+      '任意敌人被冻结时，追加 55% / 75% / 95% 攻击的冰伤，无视目标 30% 防御。'],
+    h03:[{hp:110,healing:.08},{dew:[.08,.11,.14]},
+      '大招后为生命比例最低的两名友军施加两回合甘露，行动前回复 8% / 11% / 14% 最大生命。'],
+    h04:[{hp:120,def:15},{shieldAmp:[.20,.30,.40],shieldBreak:[.12,.16,.20]},
+      '大招护盾额外提高 20% / 30% / 40%。圣盾被击破时为盾主回复 12% / 16% / 20% 最大生命。'],
+    h05:[{atk:26,speed:7},{miniShot:[.45,.60,.75]},
+      '星弹暴击时追加一发 45% / 60% / 75% 攻击的微缩星弹，每回合最多触发三次。'],
+    h06:[{atk:27,speed:7},{rearPierce:[.25,.35,.45]},
+      '切入敌方后排的首击无视目标 25% / 35% / 45% 防御，并附加两回合重伤，降低治疗效果 50%。'],
+    h07:[{hp:105,speed:7},{openAttack:[.10,.14,.18]},
+      '开场为全队提高攻击 10% / 14% / 18%，持续两回合。望舒释放大招后，全队速度提高 12，持续至战斗结束，重复释放刷新。'],
+    h08:[{hp:125,def:14},{counter:[1,1.20,1.40],counterHeal:[.06,.08,.10]},
+      '反击伤害提高至 100% / 120% / 140% 攻击，反击时回复自身 6% / 8% / 10% 最大生命。'],
+    h09:[{atk:29,crit:.06},{burnAmp:[.25,.40,.55]},
+      '大招引爆保留灼烧并额外叠加一层，灼烧真伤提高 25% / 40% / 55%。'],
+    h10:[{hp:110,speed:7},{cleanseRage:[4,6,8]},
+      '大招每净化一个负面状态为全队额外回复 4 / 6 / 8 怒气，单次每名友军最多回复 24 怒气。'],
+    h11:[{atk:30,crit:.06},{executeCrit:[.20,.30,.40]},
+      '攻击生命低于 50% 的目标时额外提高 20% / 30% / 40% 暴击率，触发追加斩杀时回复自身 25% 最大生命。']
+  };
+  const weapons=heroes.map(hero=>{
+    const [stats,procs,description]=weaponDetails[hero.id];
+    return {id:hero.id,heroId:hero.id,name:hero.weapon,rarity:hero.rarity,stats,procs,description};
+  });
+  const weaponById=Object.fromEntries(weapons.map(weapon=>[weapon.id,weapon]));
+  const factionCombat={
+    东煌:{4:'异常伤害 +25%，控制命中 +10%',6:'敌方全体开场防御 −10%，持续两回合'},
+    圣辉:{4:'护盾和治疗效果 +20%',6:'每回合结束全队回复 5% 最大生命'},
+    机巧:{4:'初始怒气 +18，反击和协战伤害 +25%',6:'每次大招后全队回复 10 怒气'},
+    秘影:{4:'首回合速度 +15，暴击率 +15%',6:'对敌方后排的伤害 +20%'}
+  };
   const illustrated = heroes.map(hero=>hero.id);
   const nextPoster = id => illustrated[(illustrated.indexOf(id)+1) % illustrated.length];
   const starter = ['h04','h08','h05','h01','h02','h03'];
@@ -78,6 +159,6 @@
     {kind: 'boss', name: '天城首领', desc: '挑战浮空机神与五名护卫，按历史最高伤害领取阶梯奖励。'},
     {kind: 'arena', name: '星环演武', desc: '迎战六人镜像小队，每三胜升段并额外获得唤星券。'}
   ];
-  Sky.D = {heroes, enemies, hero: id => byId[id], illustrated, nextPoster, factions, advantage, rarities, slots, starter, enemyTeams, arenaTeams,
+  Sky.D = {heroes, enemies, hero: id => byId[id], illustrated, nextPoster, factions, factionCombat, advantage, rarities, slots, weapons, weapon:id=>weaponById[id], starter, enemyTeams, arenaTeams,
     stages, trials, chapters: ['浮空星港', '齿轮云巅'], bossThresholds: [3000,8000,15000,25000,40000]};
 })();

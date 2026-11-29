@@ -16,6 +16,7 @@ const vfxOnly=args.includes('--vfx-only');
 const hudOnly=args.includes('--hud-only');
 const wave6Only=args.includes('--wave6-only');
 const actorUpgrade=args.includes('--actor-upgrade');
+const progression=args.includes('--progression');
 const newCinema=args.includes('--cinema-new');
 const domainCinema=args.includes('--domain-cinema') || newCinema;
 const upgradeBaseline=args.includes('--vfx-upgrade-baseline');
@@ -24,6 +25,7 @@ const {exerciseHud,checkPowerHud}=require('./battle-hud.cjs');
 const {runVfxUpgrade}=require('./vfx-upgrade.cjs');
 const {runActorUpgrade}=require('./actor-upgrade.cjs');
 const {runDomainCinema}=require('./domain-cinema.cjs');
+const {runProgression}=require('./progression-browser.cjs');
 const chrome=option('chrome',process.env.CHROME_PATH);
 const presets=[
   {name:'desktop',width:1280,height:720,dpr:1,full:true},
@@ -1244,7 +1246,13 @@ async function startFullVfxFixture(p,{formation,powerSave=false,shield=false,sta
           fight.units.find(unit=>unit.key==='a5').status.freeze=3;
           fight.units.find(unit=>unit.key==='a5').status.breakArmor=2;
         }
-        for(const unit of fight.units)Object.assign(unit,unitOverrides[unit.key]);
+        for(const unit of fight.units){
+          const override=unitOverrides[unit.key];
+          if(!override)continue;
+          const {status,...stats}=override;
+          Object.assign(unit,stats);
+          Object.assign(unit.status,status);
+        }
         return fight;
       };
       button.click();
@@ -1869,7 +1877,7 @@ async function replacementCheck(browser) {
     const origin='http://127.0.0.1:'+server.address().port;
     const reports=[];
     const chosen=presets.filter(x=>selected ? selected.split(',').includes(x.name) : !x.extra);
-    const replacements=!vfxOnly && !hudOnly && !wave6Only && !effectsUpgrade && !actorUpgrade && !domainCinema &&
+    const replacements=!vfxOnly && !hudOnly && !wave6Only && !effectsUpgrade && !actorUpgrade && !domainCinema && !progression &&
       (!selected || selected.split(',').includes('replacement'));
     assert(chosen.length||replacements,'unknown --case');
     for(const spec of chosen) {
@@ -1879,7 +1887,8 @@ async function replacementCheck(browser) {
         browser=await chromium.launch(disableWebgl ? {...config,args:[...config.args,'--disable-webgl']} : config);
         webglDisabled=disableWebgl;
       }
-      const result=domainCinema ? await runDomainCinema(browser,origin,spec,{root,out,newCinema},
+      const result=progression ? await runProgression(browser,origin,spec,root,
+        {action,panel,state,geometry,importProgress,screenshot}) : domainCinema ? await runDomainCinema(browser,origin,spec,{root,out,newCinema},
         {action,panel,battle,geometry,startFullVfxFixture,screenshot,importProgress,
           verifyBattleArt:p=>verifyVfxPack(p,'offlineBattleArt',battleArtPaths)}) : actorUpgrade ?
         await runActorUpgrade(browser,origin,spec,{root,out},
@@ -1888,7 +1897,7 @@ async function replacementCheck(browser) {
           {action,panel,battle,geometry,startFullVfxFixture:startAtlasFixture,screenshot,queueVfxCast}) :
         await (wave6Only?runWave6Focus:vfxOnly||hudOnly?runVfxFocus:run)(browser,origin,spec);
       reports.push(result);console.log(JSON.stringify(result));
-      if(out)fs.writeFileSync(path.join(out,spec.name+(domainCinema?'-cinema':actorUpgrade?'-actor':effectsUpgrade ?
+      if(out)fs.writeFileSync(path.join(out,spec.name+(progression?'-progression':domainCinema?'-cinema':actorUpgrade?'-actor':effectsUpgrade ?
         upgradeBaseline?'-before':'-after' : wave6Only?'-wave6':hudOnly?'-hud':vfxOnly?'-vfx':'')+'-report.json'),JSON.stringify(result,null,2));
     }
     if(replacements)await replacementCheck(browser);

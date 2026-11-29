@@ -113,7 +113,7 @@ function installSceneProbe(){
   };
   // Take both buffers in one task. No new BattleScene tick can modify the
   // units, video upload, camera or lighting between the paired draws.
-  function renderedPixels(scene,{video,mirror,shader},support) {
+  function renderedPixels(scene,{video,mirror,shader,texture},support) {
     const gl=scene.app.renderer.gl, width=gl.drawingBufferWidth,height=gl.drawingBufferHeight;
     const withFx=new Uint8Array(width*height*4), withoutFx=new Uint8Array(withFx.length);
     const capture=data=>gl.readPixels(0,0,width,height,gl.RGBA,gl.UNSIGNED_BYTE,data);
@@ -128,11 +128,22 @@ function installSceneProbe(){
       scene.app.render();
     }
 
-    const raw=document.createElement('canvas');
-    raw.width=video.videoWidth;raw.height=video.videoHeight;
-    const ctx=raw.getContext('2d',{willReadFrequently:true});
-    ctx.drawImage(video,0,0);
-    const source=ctx.getImageData(0,0,raw.width,raw.height).data;
+    // Sample the exact uploaded image. The decoder can advance its HTML video
+    // frame between the Pixi upload and this probe even after pause().
+    const raw={width:video.videoWidth,height:video.videoHeight};
+    const source=new Uint8Array(raw.width*raw.height*4);
+    const previous=gl.getParameter(gl.FRAMEBUFFER_BINDING), sample=gl.createFramebuffer();
+    const uploaded=texture.baseTexture._glTextures[scene.app.renderer.CONTEXT_UID].texture;
+    gl.bindFramebuffer(gl.FRAMEBUFFER,sample);
+    try {
+      gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,uploaded,0);
+      if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)
+        throw new Error('Unable to read the uploaded battle CG texture');
+      gl.readPixels(0,0,raw.width,raw.height,gl.RGBA,gl.UNSIGNED_BYTE,source);
+    } finally {
+      gl.bindFramebuffer(gl.FRAMEBUFFER,previous);
+      gl.deleteFramebuffer(sample);
+    }
     const crop=Array.from(shader.uniforms.uCrop);
     const [canvasX,,canvasW]=bounds(scene.canvas);
     const [stageX,,stageW]=bounds(scene.host);
@@ -328,6 +339,8 @@ async function verifyWeapons(p,spec,{action,panel,importProgress,screenshot}){
   const save=await p.evaluate(()=>{
     const fixture=Sky.Save.fresh();
     fixture.owned=Sky.D.heroes.map(hero=>hero.id);
+    fixture.weaponBag=fixture.owned.map(weaponId=>({uid:'w_'+weaponId,weaponId,level:0,refine:1}));
+    fixture.equippedWeapon=Object.fromEntries(fixture.weaponBag.map(item=>[item.weaponId,item.uid]));
     return fixture;
   });
   await importProgress(p,save);
@@ -343,13 +356,14 @@ async function verifyWeapons(p,spec,{action,panel,importProgress,screenshot}){
         box:[photo.width,photo.height],fit:getComputedStyle(img).objectFit,
         center:[(photo.left+photo.right-rim.left-rim.right)/2,(photo.top+photo.bottom-rim.top-rim.bottom)/2],
         title:document.querySelector('.pn-weapon-copy h2').textContent,
-        bonus:document.querySelector('.pn-weapon-bonus')?.innerText};
+        bonus:document.querySelector('.pn-weapon-bonus')?.innerText,
+        linked:document.querySelector('.pn-forge-caption p')?.textContent};
     });
     assert.equal(actual.file,'weapon_'+id+'.png');
     assert(actual.box.every(value=>value>10));
     assert(actual.center.every(value=>Math.abs(value)<2),id+' weapon must be centered');
-    assert.match(actual.bonus,/生命\s*\+6%/);
-    assert.match(actual.bonus,/攻击\s*\+6%/);
+    assert.match(actual.bonus,/\+\d/);
+    assert.equal(actual.linked,'本命共鸣 · 全额属性');
     if(id in weaponNames){
       assert.equal(actual.title,weaponNames[id]);
       assert.deepEqual(actual.size,[520,520]);
@@ -423,8 +437,9 @@ function measureDomain(trace,id,spec,minHold){
   return {duration:hold,fade,source,cutinCount:frames.filter(frame=>frame.cut?.hero===id).length};
 }
 
-const positiveOpponent=(hit,actor)=>hit.kind==='damage' && hit.amount>0 && !hit.periodic &&
+const directOpponent=(hit,actor)=>hit.kind==='damage' && !hit.periodic && !hit.auxiliary &&
   hit.source===actor && hit.target[0]!==actor[0];
+const positiveOpponent=(hit,actor)=>hit.amount>0 && directOpponent(hit,actor);
 const amountOf=text=>Number(text.replaceAll(',',''));
 const originalHit=(hit,expected)=>({
   hp:hit.hp,shield:hit.shield,rage:hit.rage??expected.rage,status:hit.status??expected.status
@@ -480,11 +495,10 @@ function verifyLedger(trace,id,{actor,video=true,collapsed=false,expectedCounts,
   }
   const raw=action.hits.filter(hit=>positiveOpponent(hit,action.actor));
   const design=cinematics[id];
-  const targetOrder=[...new Set(action.hits.filter(hit=>hit.kind==='damage' && !hit.periodic &&
-    hit.source===action.actor && hit.target[0]!==action.actor[0]).map(hit=>hit.target))];
+  const targetOrder=[...new Set(action.hits.filter(hit=>directOpponent(hit,action.actor)).map(hit=>hit.target))];
   if(video && !collapsed && design.shot){
     const shots=action.hits.map((hit,index)=>({hit,index})).filter(({hit})=>
-      hit.kind==='damage' && !hit.periodic && hit.source===action.actor && hit.target[0]!==action.actor[0]);
+      directOpponent(hit,action.actor));
     for(const [{hit,index},beat] of shots.map((shot,i)=>[shot,design.cues[i]])){
       const visible=chunks.filter(part=>part.index===index);
       const due=hit.amount>=3?[beat-60,beat-30,beat]:hit.amount===2?[beat-60,beat]:[beat];
@@ -554,7 +568,7 @@ function verifyLedger(trace,id,{actor,video=true,collapsed=false,expectedCounts,
         id+' lighter contacts do not stack heavy hitstop');
     }
   }
-  return {seen:hits.length,engine:action.hits.length,count:chunks.length,counter,values,targets,
+  return {seen:hits.length,engine:action.hits.length,direct:raw.length,count:chunks.length,counter,values,targets,
     healing:healing.map(({amount,due,target,before,after})=>({amount,due,target,before,after})),
     committed:hits.filter(hit=>!hit.event || hit.event.commit).map(hit=>({
       index:hit.index,kind:hit.kind,amount:hit.amount,collapsed:!!hit.event?.collapsed,
@@ -881,7 +895,7 @@ async function runDomainCinema(browser,origin,spec,{root,out,newCinema},helpers)
             verifyPixels(frame,shot,spec);
             if(shot.hits)verifyLabels({...frame,labels:frame.labels.filter(label=>label.kind==='damage' ||
               shot.heal && label.kind==='heal')},shot);
-            if(shot.heal)assert(frame.labels.some(label=>label.kind==='heal' && /^\+\d+/.test(label.text)),
+            if(shot.heal)assert(frame.labels.some(label=>label.kind==='heal' && /\+\d+/.test(label.text)),
               'h06 shows a separate green healing amount');
             if(shot.applications){
               const kind=supports[id].kind;
@@ -904,7 +918,7 @@ async function runDomainCinema(browser,origin,spec,{root,out,newCinema},helpers)
         await shortBurst.cut.locator('.battle-cut-skip').click();
         await p.locator('.battle-result').waitFor();
         const shortened=verifyLedger(await read(),'h05',{expectedCounts:3,expectedTargets:1});
-        assert.equal(shortened.engine,1,'terminal kill does not invent three more shots');
+        assert.equal(shortened.direct,1,'terminal kill does not invent three more shots');
         assert.equal(shortened.values.at(-1),20);
         rally.shortenedBurst=shortened;
         await battle(p,'return').click();

@@ -5,6 +5,11 @@
   const shortName=name=>name.split(' · ')[0];
   const pretty=n=>Number(n).toLocaleString('zh-CN');
   const amountPrefix={damage:'−',heal:'+',shield:'盾 +' };
+  const combatLabels={counter:'反击',assist:'协战',burnDetonation:'引爆',curseExplosion:'诅咒引爆',
+    healingOverflow:'溢疗成盾',executeChase:'追击',execute:'斩杀',
+    healDew:'甘露',cleanseBonus:'净化回春',lifesteal:'吸血',miniShot:'微缩星弹',
+    frostShatter:'寒星碎裂',frostSplash:'冰伤溅射',shieldBreak:'碎盾回生',
+    undying:'免死庇护',lastStand:'圣翼庇护',lastStandShield:'圣翼护盾'};
   const shortCutMs=850, cinematicRates=[1,3/1.9,3/1.25], ultimateHitDelay=80;
   let current;
 
@@ -25,7 +30,9 @@
       const hp=display.hp, rage=s.rage[u.key], queued=s.queued.has(u.slot);
       const acting=s.action?.actor===u.key && ['motion','cutin'].includes(s.phase);
       const frozen=!!display.status?.freeze;
-      const stamp=[hp,rage,s.auto,queued,acting,frozen].join('/');
+      const conditions=[['undying','免死庇护'],['stealth','潜影'],['moonGrace','月华免控']]
+        .filter(([id])=>display.status?.[id]).map(([,name])=>name);
+      const stamp=[hp,rage,s.auto,queued,acting,frozen,conditions.join('、')].join('/');
       if(button.dataset.state===stamp) return;
       button.dataset.state=stamp;
       const charged=hp>0 && rage===100, canCast=charged && !frozen;
@@ -42,7 +49,8 @@
         pip.classList.toggle('lit',charge===1);
       });
       const availability=hp<=0?'阵亡':frozen?'冰冻中':queued?'必杀已排队':canCast?'可释放必杀':'必杀蓄能中';
-      button.setAttribute('aria-label',Sky.D.hero(u.heroId).name+'，生命 '+hp+' / '+u.maxHp+'，怒气 '+rage+'，'+availability);
+      button.setAttribute('aria-label',[Sky.D.hero(u.heroId).name,'生命 '+hp+' / '+u.maxHp,
+        '怒气 '+rage,availability,...conditions].join('，'));
       button.title=Sky.D.hero(u.heroId).name+' · '+availability;
     });
     s.round.textContent=String(s.battle.round).padStart(2,'0');
@@ -55,7 +63,7 @@
     if(action.kind==='stun')return;
     const side=s.scene.byKey[action.actor].side;
     const ribbon=s.ribbons[side];
-    ribbon.textContent=action.kind==='ultimate'?s.hero.ult:s.hero.basic;
+    ribbon.textContent=action.kind==='ultimate'?s.hero.ult:action.kind==='passive'?(action.label || '阵营共鸣'):s.hero.basic;
     ribbon.dataset.kind=action.kind;
     ribbon.getAnimations().forEach(animation=>animation.cancel());
     const from=side==='ally'?-22:22;
@@ -84,9 +92,10 @@
       number.dataset.hitIndex=part.index;
       number.dataset.hitPart=part.part;
     }
-    if(critical || hit.periodic || part?.targetFinisher) {
+    const caption=combatLabels[hit.effect] || (hit.periodic?'灼烧':critical?'暴击':part?.targetFinisher?'终结':'');
+    if(caption){
       const prefix=document.createElement('small');
-      prefix.textContent=hit.periodic?'灼烧':critical?'暴击':'终结'; number.append(prefix);
+      prefix.textContent=caption; number.append(prefix);
     }
     const value=document.createElement('b');
     value.textContent=resisted?'抵挡':amountPrefix[hit.kind]+pretty(hit.amount);
@@ -321,15 +330,12 @@
   }
   function showHit(s,hit,index,due,now,meta,count) {
     const a=s.action,n=s.scene.byKey[hit.target];
-    s.scene.hit(a.actor,hit,hit.periodic?'fire':s.hero.element,a.kind==='ultimate',now,s.effectClock,index,due,meta);
-    if(!meta.presentation?.stateOnly && (!meta.presentation?.support || hit.amount>0 || hit.kind==='damage'))
-      popup(s,n,hit,meta.presentation);
+    const source=s.scene.byKey[hit.source];
+    const element=hit.periodic?'fire':source?Sky.D.hero(source.heroId).element:s.hero.element;
+    s.scene.hit(a.actor,hit,element,a.kind==='ultimate',now,s.effectClock,index,due,meta);
+    if(hit.kind!=='state' && !meta.presentation?.stateOnly &&
+      (!meta.presentation?.support || hit.amount>0 || hit.kind==='damage'))popup(s,n,hit,meta.presentation);
     if(hit.rage!==undefined)s.rage[hit.target]=hit.rage;
-    if(meta.finisher && s.impactPlan?.videoVfx && s.hero.id==='h07'){
-      const side=s.scene.byKey[a.actor].side;
-      for(const unit of s.battle.units)
-        if(unit.side===side)s.scene.byKey[unit.key].status.encourage=unit.status.encourage;
-    }
     if(hit.kind==='damage' && n.side==='ally' && !s.powerSave) {
       const button=s.cards[n.slot];
       button.classList.add('taking-hit');
@@ -343,7 +349,7 @@
     }
     if(count)countImpact(s,hit,meta.finisher,!!meta.presentation);
     if(hit.kind==='damage')Sky.sound(hit.amount===0?'shield':hit.crit?'crit':'hit');
-    else if(hit.amount>0)Sky.sound(hit.kind);
+    else if(hit.kind!=='state' && hit.amount>0)Sky.sound(hit.kind);
     refreshUI(s);
   }
   function flushPresentation(s,now,visible) {
@@ -392,7 +398,7 @@
       while(playback.cursor<events.length && events[playback.cursor].due<=s.elapsed+.000001){
         const event=events[playback.cursor++];
         const {hit,index,due,commit,count,finisher,part=0,parts=1}=event;
-        if(count)playback.amounts.set(index,(playback.amounts.get(index) || 0)+hit.amount);
+        if(!event.stateOnly && hit.amount>0)playback.amounts.set(index,(playback.amounts.get(index) || 0)+hit.amount);
         if(commit)playback.committed.add(index);
         showHit(s,hit,index,due,now,{finisher,beat:part+1,beats:parts,presentation:event},count);
       }
@@ -403,7 +409,9 @@
     s.phase='motion'; s.elapsed=0; s.hitIndex=0; s.sum=0; s.hitsShown=0;
     s.attackCue=false;
     const action=s.action, ultimate=action.kind==='ultimate',hits=action.hits;
-    s.duration=action.kind==='stun'?230:ultimate?610+Math.max(0,hits.length-1)*108:430;
+    const tail=Math.max(0,hits.length-1)*36;
+    s.duration=ultimate?610+tail*3:action.kind==='stun' || action.kind==='passive'?230+tail:Math.max(430,350+tail);
+    s.contact=hits.find(hit=>hit.kind==='damage' && !hit.auxiliary && !hit.periodic)?.target;
     s.impactPlan=ultimate ? s.scene.planUltimate(action,s.effectClock,s.speed) : null;
     s.presentation=s.impactPlan?.presentation ? {cursor:0,amounts:new Map(),committed:new Set()} : null;
     s.scene.beginAction(action,s.effectClock);
@@ -414,9 +422,9 @@
       s.scene.focus=new Set([action.actor,...hits.map(h=>h.target)]);
       s.root.classList.add('spotlight');
       const actor=s.scene.byKey[action.actor];
-      const direct=hits.find(hit=>!hit.periodic);
+      const direct=hits.find(hit=>!hit.periodic && !hit.auxiliary && hit.kind!=='state');
       s.countKind=direct?.kind ?? 'damage';
-      s.primaryHits=hits.map((hit,index)=>!hit.periodic && hit.kind===s.countKind &&
+      s.primaryHits=hits.map((hit,index)=>!hit.periodic && !hit.auxiliary && hit.kind===s.countKind &&
         (hit.kind!=='damage'||actor.side!==s.scene.byKey[hit.target].side)?index:-1).filter(i=>i>=0);
       const targets=[...new Set(s.primaryHits.map(i=>s.scene.byKey[hits[i].target]))];
       if(targets.length){
@@ -443,8 +451,10 @@
     s.action=action;
     const unit=s.battle.units.find(u=>u.key===action.actor);
     s.hero=Sky.D.hero(unit.heroId);
-    s.rage[unit.key]=unit.rage;
-    s.scene.byKey[unit.key].rage=unit.rage;
+    if(action.kind==='ultimate'){
+      s.rage[unit.key]=0;
+      s.scene.byKey[unit.key].rage=0;
+    }
     s.round.textContent=String(action.round).padStart(2,'0');
     if(action.kind==='ultimate')Sky.sound('ult_start');
     if(action.kind==='ultimate' && unit.side==='ally') showCutin(s);
@@ -473,9 +483,10 @@
       elapsed+=s.carry; s.carry=0;
     }
     const a=s.action, ultimate=a?.kind==='ultimate';
-    const firstHit=a?.kind==='stun'?100:ultimate?ultimateHitDelay:s.scene.basicHitMs;
-    const due=s.phase==='motion' && s.hitIndex<a.hits.length ?
-      (s.impactPlan?.due[s.hitIndex] ?? firstHit+s.hitIndex*(ultimate?108:36)):Infinity;
+    const firstHit=a?.kind==='passive'?60:a?.kind==='stun'?100:ultimate?ultimateHitDelay:s.scene.basicHitMs;
+    const pending=s.phase==='motion' ? a.hits[s.hitIndex] : null;
+    const due=pending ? (pending.timing==='before'?0:
+      s.impactPlan?.due[s.hitIndex] ?? firstHit+s.hitIndex*(ultimate?108:36)):Infinity;
     // Present each real contact before spending the rest of a slow frame.
     // Carried motion resumes only after the live feedback ticker releases hitstop.
     const reached=Number.isFinite(due) && elapsed+s.elapsed>=due-.000001;
@@ -486,15 +497,14 @@
     }
     s.effectClock+=mediaTime===null?elapsed:available;
     if(s.phase==='cutin')return;
-    s.elapsed=reached?due:s.elapsed+elapsed;
+    s.elapsed=reached?Math.max(s.elapsed,due):s.elapsed+elapsed;
     if(s.phase==='ready') {
       if(s.elapsed>=s.duration) nextAction(s);
       return;
     }
     if(s.phase!=='motion') return;
     const progress=Math.min(1,s.elapsed/s.duration);
-    const target=a.hits[0]?.target;
-    if(target) s.scene.elapsedAction(a.actor,target,progress,a.kind==='basic',s.elapsed,s.speed);
+    if(s.contact)s.scene.elapsedAction(a.actor,s.contact,progress,a.kind==='basic',s.elapsed,s.speed);
     if(a.kind==='basic' && !s.attackCue && s.elapsed>=s.scene.basicWindupMs){
       s.attackCue=true;
       Sky.sound(s.scene.attackSound(a.actor));
@@ -508,7 +518,7 @@
       showHit(s,hit,s.hitIndex,due,now,{finisher,beat,beats},primary>=0);
       s.hitIndex++;
     }
-    if(progress===1)finishImpact(s);
+    if(progress===1 && s.hitIndex>=a.hits.length)finishImpact(s);
   }
   function loop(s,now) {
     if(current!==s || s.phase==='result') return;
@@ -557,7 +567,7 @@
         pretty(u.damage)+'<small>'+pretty(u.healing)+'</small></span></div>';
     }).join('');
     const drops=[];
-    for(const [key,art,name,q] of [['diamonds','gem','星钻','UR'],['tickets','ticket','唤星券','SSR'],['coins','coin','星币','R'],['cores','core','共鸣晶核','SR']]) {
+    for(const [key,art,name,q] of [['diamonds','gem','星钻','UR'],['tickets','ticket','唤星券','SSR'],['weaponTickets','weapon_ticket','星兵券','SSR'],['coins','coin','星币','R'],['cores','core','共鸣晶核','SR']]) {
       if(loot[key]>0) drops.push(lootItem(Sky.art.item(art),name,'×'+pretty(loot[key]),q));
     }
     if(loot.gear) drops.push(lootItem(Sky.art.gear(loot.gear.slot,loot.gear.rarity),loot.gear.name,'×1',loot.gear.rarity));

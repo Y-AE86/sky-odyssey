@@ -1,0 +1,141 @@
+{
+  "name": "desktop",
+  "stage": {
+    "x": 0,
+    "y": 0,
+    "width": 1280,
+    "height": 720,
+    "dpr": 1,
+    "transform": "none",
+    "safeLeft": 0,
+    "safeRight": 0,
+    "vw": 1280,
+    "vh": 720
+  },
+  "tabStates": {
+    "standard": {
+      "label": "11 / 60",
+      "tabMenuWidth": 1202,
+      "picture": "/assets/banners/banner_gacha_standard.png"
+    },
+    "up": {
+      "label": "22 / 60",
+      "tabMenuWidth": 1202,
+      "picture": "/assets/banners/banner_gacha_up.png"
+    },
+    "faction_donghuang": {
+      "label": "34 / 60",
+      "tabMenuWidth": 1202,
+      "picture": "/assets/banners/banner_gacha_donghuang.png"
+    },
+    "faction_shenghui": {
+      "label": "34 / 60",
+      "tabMenuWidth": 1202,
+      "picture": "/assets/banners/banner_gacha_shenghui.png"
+    },
+    "faction_jiqiao": {
+      "label": "34 / 60",
+      "tabMenuWidth": 1202,
+      "picture": "/assets/banners/banner_gacha_jiqiao.png"
+    },
+    "faction_miying": {
+      "label": "34 / 60",
+      "tabMenuWidth": 1202,
+      "picture": "/assets/banners/banner_gacha_miying.png"
+    },
+    "weapon": {
+      "label": "39 / 40",
+      "tabMenuWidth": 1202,
+      "picture": "/assets/banners/banner_gacha_weapon.png"
+    }
+  },
+  "guides": [
+    {
+      "id": "burn",
+      "ownership": "已拥有 · 星灵 4/6 · 专武 1/2",
+      "teammates": 6
+    },
+    {
+      "id": "freeze",
+      "ownership": "已拥有 · 星灵 4/6 · 专武 0/2",
+      "teammates": 6
+    },
+    {
+      "id": "assassin",
+      "ownership": "已拥有 · 星灵 2/6 · 专武 0/2",
+      "teammates": 6
+    },
+    {
+      "id": "shield",
+      "ownership": "已拥有 · 星灵 4/6 · 专武 0/2",
+      "teammates": 6
+    }
+  ],
+  "guideLinks": 7,
+  "nodes": {
+    "1": "冥花初绽",
+    "3": "星脉被动",
+    "5": "命星觉醒",
+    "6": "星辉终极"
+  },
+  "optional": {
+    "registered": [
+      "banners/banner_gacha_up.png",
+      "banners/banner_gacha_standard.png",
+      "banners/banner_gacha_weapon.png",
+      "banners/banner_gacha_donghuang.png",
+      "banners/banner_gacha_shenghui.png",
+      "banners/banner_gacha_jiqiao.png",
+      "banners/banner_gacha_miying.png",
+      "banners/guide_team_burn.png",
+      "banners/guide_team_freeze.png",
+      "banners/guide_team_assassin.png",
+      "banners/guide_team_shield.png",
+      "ui/bg_gacha_stage.png",
+      "ui/bg_weapon_forge.png",
+      "ui/bg_awakening_panel.png",
+      "items/item_weapon_ticket.png",
+      "items/item_weapon_ember.png"
+    ],
+    "requested": [
+      "/assets/ui/bg_gacha_stage.png",
+      "/assets/items/item_weapon_ticket.png",
+      "/assets/banners/banner_gacha_standard.png",
+      "/assets/banners/banner_gacha_up.png",
+      "/assets/banners/banner_gacha_donghuang.png",
+      "/assets/banners/banner_gacha_shenghui.png",
+      "/assets/banners/banner_gacha_jiqiao.png",
+      "/assets/banners/banner_gacha_miying.png",
+      "/assets/items/item_weapon_ember.png",
+      "/assets/banners/banner_gacha_weapon.png",
+      "/assets/banners/guide_team_burn.png",
+      "/assets/banners/guide_team_freeze.png",
+      "/assets/banners/guide_team_assassin.png",
+      "/assets/banners/guide_team_shield.png",
+      "/assets/ui/bg_weapon_forge.png",
+      "/assets/ui/bg_awakening_panel.png"
+    ]
+  },
+  "weapon": {
+    "refine": 2,
+    "level": 1,
+    "nativeRank": 2,
+    "borrowedRank": 0,
+    "afterRedemption": [
+      [
+        "h01",
+        2
+      ],
+      [
+        "h02",
+        1
+      ]
+    ],
+    "remainingEmbers": 1
+  },
+  "supplies": {
+    "weaponTickets": 2,
+    "tickets": 31
+  },
+  "errors": []
+}

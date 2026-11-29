@@ -88,3 +88,5 @@ body{display:grid;place-items:center;min-width:0;padding:env(safe-area-inset-top
 #orientation button{border:1px solid var(--edge);padding:12px 28px;color:var(--gold);background:#1d263d}
 @media(max-height:480px) and (orientation:landscape){.sky-dialog{font-size:max(9px,1.15cqw)}.sky-dialog:has(.catalog){width:min(84cqw,94%)}.sky-dialog button,.sky-dialog .dialog-row{min-height:23px}}
 
+.sky-dialog .shop-weapon-select {display:grid;gap:.35em;min-width:10em;color:#e2d4ae}
+.sky-dialog .shop-weapon-select select {padding:.45em .65em;font:inherit;color:#fff3d6;background:#1d273e;border:1px solid #ad936279}

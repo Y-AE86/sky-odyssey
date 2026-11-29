@@ -10,7 +10,18 @@
   }
   const slots=['weapon','armor','accessory','relic'];
   art.icon = key => 'assets/icons/icon_'+key+'.png';
-  art.item = key => 'assets/items/item_'+key+'.png';
+  const optionalArt = new Set(Sky.optionalArt || []);
+  art.optional = path => {
+    const name=path.replace(/^assets\//,'');
+    return optionalArt.has(name) ? 'assets/'+name : null;
+  };
+  art.poolBanner = key => art.optional('banners/banner_gacha_'+key.replace(/^faction_/,'')+'.png');
+  art.guideBanner = key => art.optional('banners/guide_team_'+key+'.png');
+  const backdrops={gacha:'gacha_stage',forge:'weapon_forge',awakening:'awakening_panel'};
+  art.panelBackdrop = key => art.optional('ui/bg_'+backdrops[key]+'.png');
+  const itemFallback={weapon_ticket:'ticket',weapon_ember:'core'};
+  art.item = key => itemFallback[key] ? art.optional('items/item_'+key+'.png') ||
+    'assets/items/item_'+itemFallback[key]+'.png' : 'assets/items/item_'+key+'.png';
   art.emblem = key => 'assets/ui/emblem_'+key+'.png';
   const factions = {东煌:'donghuang', 圣辉:'shenghui', 机巧:'jiqiao', 秘影:'miying'};
   art.badge = key => 'assets/badges/'+key+'.png';

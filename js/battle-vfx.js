@@ -65,6 +65,7 @@
     }`;
   const emberColors={ink:0xc18aff,ice:0x8fefff,water:0x69ebcd,light:0xffdf87,
     gear:0xffae61,blood:0xff698f,thunder:0x75bfff,fire:0xff8449};
+  const groundAuraPulseMs=600, groundAuraFadeMs=240;
   const canvases=new Map();
   const bound=(value,min,max)=>Math.max(min,Math.min(max,value));
   const smooth=(start,end,value)=>{
@@ -82,6 +83,10 @@
       return Math.round(value+(target-value)*ratio);
     };
     return (channel(16)<<16)|(channel(8)<<8)|channel(0);
+  }
+  function groundAuraPulseTurn(p){
+    // Integrate the pulse speed so the main ring keeps its angle when the boost ends.
+    return 1.2*groundAuraPulseMs/1000*p*(1-p*.5);
   }
   function integerParts(amount,slots) {
     const weight=slots.reduce((sum,slot)=>sum+slot.weight,0);
@@ -212,6 +217,12 @@
       this.layer=layer;
       this.groundLayer=groundLayer || layer;
       this.screenLayer=screenLayer;
+      this.groundAuras=new Map();
+      if(this.screenLayer){
+        this.groundAuraLayer=new P.Container();
+        this.groundAuraLayer.eventMode='none';
+        this.groundLayer.addChildAt(this.groundAuraLayer,0);
+      }
       this.host=host;
       this.renderer=renderer;
       this.nodes=nodes;
@@ -479,7 +490,9 @@
       return {events,interrupted:false};
     }
     plan(action,clock,speed=1){
-      const actor=this.nodes[action.actor],variant=variants[actor.heroId];
+      const actor=this.nodes[action.actor];
+      this.pulseGroundAura(action.actor,clock);
+      const variant=variants[actor.heroId];
       const donor=this.atlases.get(variant?.atlas || actor.heroId);
       if(!donor)return null;
       const atlas=variant ? {...donor,key:actor.heroId,artKey:donor.key,tint:variant.tint,
@@ -855,6 +868,74 @@
       state.view.destroy({children:true});
       this.statuses.delete(state.id);
     }
+    pulseGroundAura(actorKey,clock){
+      if(!this.screenLayer || this.disposed || !(this.nodes[actorKey]?.hp>0))return;
+      const aura=this.groundAuras.get(actorKey);
+      if(!aura){
+        this.groundAuras.set(actorKey,{pulseStart:clock,pulseTurn:0});
+        return;
+      }
+      if(aura.pulseStart!==null){
+        const p=bound((clock-aura.pulseStart)/groundAuraPulseMs,0,1);
+        aura.pulseTurn+=groundAuraPulseTurn(p);
+      }
+      aura.pulseStart=clock;
+    }
+    drawGroundAuras(clock,w,h){
+      for(const n of this.units){
+        const ally=n.side==='ally';
+        let aura=this.groundAuras.get(n.key);
+        if(!aura?.view){
+          if(n.hp<=0){this.groundAuras.delete(n.key);continue;}
+          const artKey=ally?'status_heal_ring':'status_curse';
+          const art=this.artTextures.get(artKey);
+          if(!art)continue;
+          const view=new P.Container(),sprite=lightSprite(art.texture),ring=lightSprite(art.texture);
+          view.eventMode='none';
+          const tint=ally ? mixTint(emberColors[Sky.D.hero(n.heroId).element] ?? emberColors.light,255,.55) :
+            n.boss?0xffb8cf:0xd8b8ff;
+          sprite.tint=ring.tint=tint;
+          ring.visible=false;
+          view.addChild(ring,sprite);
+          this.groundAuraLayer.addChild(view);
+          aura=Object.assign(aura ?? {pulseStart:null,pulseTurn:0},{artKey,view,sprite,ring,ending:null});
+          this.groundAuras.set(n.key,aura);
+        }
+
+        const {view,sprite,ring,pulseStart,pulseTurn}=aura;
+        aura.ending=n.hp>0 ? null : aura.ending ?? clock;
+        const release=aura.ending===null ? 0 : smooth(0,groundAuraFadeMs,clock-aura.ending);
+        if(release>=1){
+          view.destroy({children:true});
+          this.groundAuras.delete(n.key);
+          continue;
+        }
+
+        const body=unitAnchor(n,w,h);
+        const baseScale=body.height*(n.boss?1.08:.92)/sprite.texture.width;
+        view.position.set(body.x,body.y-body.height*.015);
+        view.scale.set(baseScale,baseScale*.36);
+        view.alpha=(.38+.62*(n.flag?.alpha ?? 1))*(1-release);
+
+        const phase=n.slot*1.1;
+        const direction=ally?1:-1;
+        const rotation=phase+(ally?.20:-.22)*clock/1000;
+        const breath=.035*Math.sin(clock*Math.PI*2/2400+phase);
+        const pulseAge=pulseStart===null ? -1 : clock-pulseStart;
+        const p=aura.pulseProgress=bound(pulseAge/groundAuraPulseMs,0,1);
+        const pulsing=pulseAge>=0 && p<1;
+        const left=1-p;
+        sprite.rotation=rotation+direction*(pulseTurn+groundAuraPulseTurn(p));
+        sprite.scale.set(pulsing ? 1+.32*Math.sin(Math.PI*p) : 1);
+        sprite.alpha=bound((ally?.24:.22)+breath+(pulsing ? .44*left**1.4 : 0),0,.78);
+        ring.visible=pulsing;
+        if(pulsing){
+          ring.scale.set(1+.75*(1-left**2.4));
+          ring.rotation=rotation+direction*(pulseTurn-.9*p);
+          ring.alpha=.65*left**1.6;
+        }
+      }
+    }
     drawStates(clock,w,h){
       for(const n of this.units){
         this.syncState('status_shield',n,n.hp>0 && n.shield>0,clock);
@@ -1024,6 +1105,7 @@
     draw(clock,time,w,h,speed,feedbackClock=clock){
       if(this.disposed)return;
       if(this.screenLayer){
+        this.drawGroundAuras(clock,w,h);
         this.drawStates(clock,w,h);
         this.drawFlights(clock,w,h);
         this.drawVideoFx(w,h);
@@ -1087,6 +1169,8 @@
       this.emberTexture=null;
       for(const flight of this.flights)this.removeFlight(flight);
       for(const state of this.statuses.values())this.removeState(state);
+      for(const {view} of this.groundAuras.values())view?.destroy({children:true});
+      this.groundAuras.clear();
     }
     inspect(){
       const ready=this.ultimateKeys?.filter(id=>this.atlases.has(variants[id]?.atlas || id)) || [];
@@ -1106,11 +1190,17 @@
           artKey:f.artKey,tint:f.tint,source:this.artTextures.get(f.artKey).source,blendMode:f.sprite.blendMode})),
         statuses:[...this.statuses.values()].map(s=>({key:s.key,target:s.target,phase:s.ending===null?'active':'release',
           rotation:s.sprite.rotation,perspective:s.view.scale.y/s.view.scale.x,source:s.art.source,blendMode:s.sprite.blendMode,
-          x:s.view.x,y:s.view.y,layer:s.ground?'ground':'over'}))};
+          x:s.view.x,y:s.view.y,layer:s.ground?'ground':'over'})),
+         groundAuras:[...this.groundAuras].filter(([,aura])=>aura.view).map(([key,{artKey,view,sprite,ring,pulseProgress}])=>
+           ({key,artKey,alpha:view.alpha*sprite.alpha,scale:view.scale.x*sprite.scale.x,
+             perspective:view.scale.y/view.scale.x,rotation:sprite.rotation,
+             pulsing:ring.visible,pulseProgress,layer:'ground'}))};
     }
     destroy(){
       this.disposed=true;
       this.clear();
+      this.groundAuraLayer?.destroy();
+      this.groundAuraLayer=null;
       for(const entry of this.vfxVideos.values()){
         const {video}=entry;
         video.pause();

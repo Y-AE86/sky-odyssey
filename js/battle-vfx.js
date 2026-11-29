@@ -234,6 +234,7 @@
       this.artTextures=new Map();
       this.active=new Set();
       this.embers=new Set();
+      this.emberTextures=new Map();
       this.emberBurstSequence=0;
       this.flights=new Set();
       this.statuses=new Map();
@@ -1155,23 +1156,67 @@
       sprite.rotation=next.rotation=rotation;
       info.scale=scale; info.angle=rotation;
     }
+    emberTextureFor(kind){
+      const cached=this.emberTextures.get(kind);
+      if(cached)return cached;
+      const canvas=document.createElement('canvas');
+      const size=kind==='soft' ? 24 : 32;
+      const width=canvas.width=kind==='streak' ? 64 : size;
+      const height=canvas.height=kind==='streak' ? 16 : size;
+      const ctx=canvas.getContext('2d');
+      if(kind==='streak'){
+        const along=ctx.createLinearGradient(0,0,width,0);
+        along.addColorStop(0,'#fff0');
+        along.addColorStop(.23,'#ffffff78');
+        along.addColorStop(.50,'#fff');
+        along.addColorStop(.77,'#ffffff78');
+        along.addColorStop(1,'#fff0');
+        ctx.fillStyle=along;
+        ctx.fillRect(0,0,width,height);
+
+        const across=ctx.createLinearGradient(0,0,0,height);
+        across.addColorStop(0,'#fff0');
+        across.addColorStop(.25,'#ffffff48');
+        across.addColorStop(.50,'#fff');
+        across.addColorStop(.75,'#ffffff48');
+        across.addColorStop(1,'#fff0');
+        ctx.globalCompositeOperation='destination-in';
+        ctx.fillStyle=across;
+        ctx.fillRect(0,0,width,height);
+      }else if(kind==='puff'){
+        for(let i=0;i<7;i++){
+          const seed=i*31+5;
+          const x=9+14*hash01(seed), y=9+14*hash01(seed+11);
+          const radius=4+5*hash01(seed+23);
+          const glow=ctx.createRadialGradient(x,y,0,x,y,radius);
+          glow.addColorStop(0,'#ffffffce');
+          glow.addColorStop(.42,'#ffffff80');
+          glow.addColorStop(1,'#fff0');
+          ctx.fillStyle=glow;
+          ctx.fillRect(x-radius,y-radius,2*radius,2*radius);
+        }
+      }else{
+        const r=size/2, glow=ctx.createRadialGradient(r,r,0,r,r,r);
+        glow.addColorStop(0,'#fff');
+        if(kind==='hard'){
+          glow.addColorStop(.35,'#fff');
+          glow.addColorStop(.50,'#ffffff00');
+        }else{
+          glow.addColorStop(.26,'#ffffffe8');
+          glow.addColorStop(.55,'#ffffff64');
+        }
+        glow.addColorStop(1,'#ffffff00');
+        ctx.fillStyle=glow;
+        ctx.fillRect(0,0,width,height);
+      }
+      const base=new P.BaseTexture(canvas,{mipmap:P.MIPMAP_MODES.OFF,scaleMode:P.SCALE_MODES.LINEAR});
+      const texture=new P.Texture(base);
+      this.emberTextures.set(kind,texture);
+      return texture;
+    }
     spawnEmbers(entry,time,w,h){
       const sequence=++this.emberBurstSequence;
       entry.emberPending=false;
-      if(!this.emberTexture){
-        const canvas=document.createElement('canvas');
-        canvas.width=canvas.height=24;
-        const ctx=canvas.getContext('2d');
-        const glow=ctx.createRadialGradient(12,12,0,12,12,12);
-        glow.addColorStop(0,'#fff');
-        glow.addColorStop(.26,'#ffffffe8');
-        glow.addColorStop(.55,'#ffffff64');
-        glow.addColorStop(1,'#ffffff00');
-        ctx.fillStyle=glow;
-        ctx.fillRect(0,0,24,24);
-        const base=new P.BaseTexture(canvas,{mipmap:P.MIPMAP_MODES.OFF,scaleMode:P.SCALE_MODES.LINEAR});
-        this.emberTexture=new P.Texture(base);
-      }
       const {info,sprite}=entry;
       const caster=Sky.D.hero(info.heroId);
       const tint=entry.atlas.tint ?? emberColors[caster.element] ?? emberColors.light;
@@ -1190,7 +1235,9 @@
         const spread=.35+h2*.95;
         const lifeSec=.55+h3*.4;
         const x=Math.cos(angle), y=Math.sin(angle);
-        const light=lightSprite(this.emberTexture);
+        const kindRoll=hash01(index*13+971+seed);
+        const kind=kindRoll<.40 ? 'soft' : kindRoll<.65 ? 'hard' : kindRoll<.85 ? 'streak' : 'puff';
+        const light=lightSprite(this.emberTextureFor(kind));
         light.visible=false;
         view.addChild(light);
         return {light,x,y,spread,delay:(index*31)%94,size:4+spread*6,lifeSec};
@@ -1304,8 +1351,8 @@
       this.stopVideoFx();
       for(const entry of this.active)this.remove(entry);
       for(const burst of this.embers)this.removeEmbers(burst);
-      this.emberTexture?.destroy(true);
-      this.emberTexture=null;
+      for(const texture of this.emberTextures.values())texture.destroy(true);
+      this.emberTextures.clear();
       for(const flight of this.flights)this.removeFlight(flight);
       for(const state of this.statuses.values())this.removeState(state);
       for(const {view} of this.groundAuras.values())view?.destroy({children:true});

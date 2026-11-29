@@ -30,7 +30,7 @@
   };
   const actionStates=['windup','atk','hurt'];
   const poseWindupMs=90, hurtPoseMs=240, landingMs=265, hitFlashMs=65, contactMs=235;
-  const impactFlashMs=80, impactRingMs=240;
+  const impactFlashMs=80, returnFlashMs=110, impactRingMs=240;
   const sceneLights={
     battle:{rim:0x8cc8ff,direction:[-.65,-.76],shade:0x101b38,dust:0xa8d3ff},
     battle_ch2:{rim:0xffcc84,direction:[-.82,-.57],shade:0x312039,dust:0xffd59b},
@@ -509,6 +509,7 @@
       this.trails=[];
       this.bursts=[];
       this.impactRings=[];
+      this.lastReturnPulse=null;
       this.landings=[];
       this.focus = null;
       this.effects = [];
@@ -530,6 +531,7 @@
       this.impactFlash.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:2;background:#fff;opacity:0';
       this.flashStart=null;
       this.flashPeak=0;
+      this.flashDuration=impactFlashMs;
       host.append(this.domLayer,this.canvas,this.impactFlash);
       const backdrop=document.querySelector('#bleed[data-page="battle"]');
       this.backdrop=powerSave?null:backdrop;
@@ -1004,8 +1006,9 @@
         this.effects.length=0;
         this.landings.length=0;
         this.bursts.length=0; this.lastImpact=null; this.hitstopRemaining=0;
-        this.impactRings.length=0;
-        this.flashStart=null; this.flashPeak=0; this.impactFlash.style.opacity=0;
+        this.impactRings.length=0; this.lastReturnPulse=null;
+        this.flashStart=null; this.flashPeak=0; this.flashDuration=impactFlashMs;
+        this.impactFlash.style.opacity=0;
         this.camera.reset(); this.previousFocus=null;
         this.rim.style.opacity=0; this.rimStart=null;
         this.groundRings?.clear(); this.sparks?.clear();
@@ -1029,6 +1032,35 @@
       if(hit.rage!==undefined)n.rage=hit.rage;
       if(hit.status)n.status={...hit.status};
       return n;
+    }
+    impactContact(n,color) {
+      const size=n.pose?.size ?? this.h*.204*n.depth*n.magnification;
+      return {
+        x:(n.pose?.x ?? (n.x+n.dx)*this.w)/this.w,
+        y:(n.pose?.y ?? (n.y+n.dy)*this.h)/this.h,
+        chest:size*.49/this.h,color
+      };
+    }
+    startImpactFlash(start,peak,duration) {
+      const sameFrame=this.flashStart===start;
+      this.flashPeak=sameFrame ? Math.max(this.flashPeak,peak) : peak;
+      this.flashDuration=sameFrame ? Math.max(this.flashDuration,duration) : duration;
+      this.flashStart=start;
+      this.impactFlash.style.opacity=String(this.flashPeak);
+    }
+    returnPulse(actorKey) {
+      if(this.powerSave || this.disposed)return;
+      const n=this.byKey[actorKey], start=this.feedbackClock;
+      const flashAlpha=.34, ringScale=1.55, power=.0155;
+      const contact=n ? this.impactContact(n,palette[Sky.D.hero(n.heroId).element] || palette.light) :
+        {x:.5,y:.58,chest:0,color:palette.light};
+      this.startImpactFlash(start,flashAlpha,returnFlashMs);
+      this.impactRings.push({...contact,start,heavy:true,scale:ringScale});
+      this.camera.strike({x:n?.side==='enemy'?-.85:.85,y:-.35},power,start);
+      this.lastReturnPulse={actor:actorKey,at:start,flashAlpha,flashDuration:returnFlashMs,ringScale,power};
+
+      // Cutins can finish between battle ticks. Present the handoff without advancing the action clock.
+      this.render(performance.now(),this.actionStart);
     }
     impactPulse(n,hit,clock,{attacker,ultimate,index,meta,entries,contact,finisher,heavy,guardBreak,split,accent,quietSupport}) {
       const result={hold:0,pulseClock:null,flashAlpha:0,flashDuration:impactFlashMs,ringTriggered:false};
@@ -1060,9 +1092,7 @@
       if(meta.sharedBeat)return result;
 
       result.flashAlpha=heavy || finisher ? .28 : ultimate ? .18 : .10;
-      this.flashPeak=this.flashStart===start ? Math.max(this.flashPeak,result.flashAlpha) : result.flashAlpha;
-      this.flashStart=start;
-      this.impactFlash.style.opacity=String(this.flashPeak);
+      this.startImpactFlash(start,result.flashAlpha,impactFlashMs);
       if(heavy){
         this.rimStart=start;
         this.rim.style.boxShadow='inset 0 0 '+(finisher || hit.crit ? 3.2 : 1.9)+'cqw #'+contact.color.toString(16).padStart(6,'0');
@@ -1101,12 +1131,7 @@
       if(presentation?.stateOnly)return;
       const entries=plan?.byHit.get(index);
       const attacker=this.byKey[actor];
-      const size=n.pose?.size ?? this.h*.204*n.depth*n.magnification;
-      const contact={
-        x:(n.pose?.x ?? (n.x+n.dx)*this.w)/this.w,
-        y:(n.pose?.y ?? (n.y+n.dy)*this.h)/this.h,
-        chest:size*.49/this.h,color:palette[element] || palette.light
-      };
+      const contact=this.impactContact(n,palette[element] || palette.light);
       const {hold,...pulse}=this.impactPulse(n,hit,clock,
         {attacker,ultimate,index,meta,entries,contact,finisher,heavy,guardBreak,split,accent,quietSupport});
       if(damage){
@@ -1286,8 +1311,9 @@
       if(!ground)for(const ring of this.impactRings){
         const t=clamp((this.feedbackClock-ring.start)/impactRingMs),fade=1-t;
         const expansion=1-fade**2.4;
-        const radius=h*((ring.heavy?.020:.014)+(ring.heavy?.080:.056)*expansion);
-        const width=h*(ring.heavy?.0066:.0046)*fade;
+        const scale=ring.scale ?? 1;
+        const radius=h*((ring.heavy?.020:.014)+(ring.heavy?.080:.056)*expansion)*scale;
+        const width=h*(ring.heavy?.0066:.0046)*fade*scale;
         const x=ring.x*w,y=(ring.y-ring.chest)*h;
         ink.ellipse(x,y,radius,radius,ring.color,.76*fade,width);
         ink.ellipse(x,y,radius,radius,0xffffff,.94*fade,width*.46);
@@ -1590,9 +1616,9 @@
         if(t===1)this.rimStart=null;
       }
       if(this.flashStart!==null){
-        const t=clamp((this.feedbackClock-this.flashStart)/impactFlashMs);
+        const t=clamp((this.feedbackClock-this.flashStart)/this.flashDuration);
         this.impactFlash.style.opacity=String(this.flashPeak*(1-t)**1.6);
-        if(t===1){this.flashStart=null; this.flashPeak=0;}
+        if(t===1){this.flashStart=null; this.flashPeak=0; this.flashDuration=impactFlashMs;}
       }
       const rigWave=this.ultimateMotion?.node.rigPose?.groundWave!=null;
       if(this.bursts.length || this.impactRings.length || this.landings.length || this.drewBursts || rigWave){
@@ -1730,7 +1756,8 @@
         camera:{zoom:this.camera.zoom,x:this.camera.x,y:this.camera.y,kick:!!this.camera.kick,focus:this.camera.focus,
           hitstopRemaining:this.hitstopRemaining,filters:this.impulses?.inspect() || {active:[],shockwave:null,chromatic:null},
           flashStart:this.flashStart,flashAlpha:Number(this.impactFlash.style.opacity),flashDuration:impactFlashMs,
-          pulseClock:this.impactRings.at(-1)?.start ?? null,ringCount:this.impactRings.length,ringDuration:impactRingMs},
+          pulseClock:this.impactRings.at(-1)?.start ?? null,ringCount:this.impactRings.length,ringDuration:impactRingMs,
+          returnPulse:this.lastReturnPulse},
         impact:this.lastImpact||null,
         cinema:{supported:this.hasCinema,impact:null},
         layers:this.app?['groundFxLayer','unitLayer','overFxLayer']:[],

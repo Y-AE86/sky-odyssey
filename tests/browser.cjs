@@ -354,24 +354,30 @@ async function artwork(p,spec) {
 }
 async function checkEmbedded(p) {
     const embedded=await p.evaluate(async()=>{
-      const entries=Object.entries(Sky.offlineChibi);
-      return Promise.all(entries.map(async([id,url])=>{
+      const hashPack=pack=>Promise.all(Object.entries(pack).map(async([id,url])=>{
         const data=await (await fetch(url)).arrayBuffer();
         const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',data));
         return [id,[...digest].map(byte=>byte.toString(16).padStart(2,'0')).join('')];
       }));
+      const [base,poses]=await Promise.all([hashPack(Sky.offlineChibi),hashPack(Sky.offlinePoses)]);
+      return {base,poses};
     });
     const base=[...playable,...villains];
     const variants=fs.readdirSync(path.join(root,'assets','chibi')).flatMap(file=>{
       const match=/^chibi_(h\d\d)_(windup|atk|hurt)\.png$/.exec(file);
       return match ? [match[1]+'_'+match[2]] : [];
     });
-    assert.deepEqual(embedded.map(([id])=>id).sort(),[...base,...variants].sort());
-    for(const [id,hash] of embedded){
-      const file=id.includes('_') && !villains.includes(id) ? 'assets/chibi/chibi_'+id+'.png' : artPath(id,'chibi');
+    assert.deepEqual(embedded.base.map(([id])=>id).sort(),base.sort());
+    assert.deepEqual(embedded.poses.map(([id])=>id).sort(),variants.sort());
+    for(const [id,hash] of embedded.base){
+      const file=artPath(id,'chibi');
       assert.equal(hash,sha(fs.readFileSync(path.join(root,file))),file);
     }
-    return Object.fromEntries(embedded);
+    for(const [id,hash] of embedded.poses){
+      const file='assets/chibi/chibi_'+id+'.png';
+      assert.equal(hash,sha(fs.readFileSync(path.join(root,file))),file);
+    }
+    return Object.fromEntries([...embedded.base,...embedded.poses]);
 }
 async function runLobby(p,spec) {
   const initial=await state(p);
@@ -1527,7 +1533,7 @@ async function run(browser,origin,spec) {
     assert.deepEqual(startupPosters,['lobby_cg_c07.png'],'cold load should request just the selected lobby poster');
     const startupVideos=[...new Set(requested.filter(u=>new URL(u).pathname.endsWith('.mp4')).map(u=>u.split('/').pop()))];
     assert(startupVideos.every(video=>video==='lobby_cg_h01.mp4'),'cold lobby must not preload other lobby or battle clips');
-    assert(!requested.some(url=>url.endsWith('/offline-textures.js')),'cold lobby should not load the offline battle bundle');
+    assert(!requested.some(url=>/\/offline-(textures|poses)\.js$/.test(url)),'cold lobby should not load the offline actor packs');
     assert(!requested.some(url=>url.includes('/assets/vfx/')||url.endsWith('/offline-vfx.js')),'cold lobby must not load battle VFX');
     const stage=await geometry(p,spec),images=await artwork(p,spec);
     await runLobby(p,spec);await runRoster(p,spec);await runGacha(p,spec);
@@ -1549,6 +1555,8 @@ async function run(browser,origin,spec) {
     wave3.startupPosters=startupPosters;
     wave3.offlineBundleRequests=requested.filter(url=>url.endsWith('/offline-textures.js')).length;
     assert(spec.file ? wave3.offlineBundleRequests>=1 : wave3.offlineBundleRequests===0);
+    wave3.offlinePoseRequests=requested.filter(url=>url.endsWith('/offline-poses.js')).length;
+    assert(spec.file ? wave3.offlinePoseRequests>=1 : wave3.offlinePoseRequests===0);
     wave3.videoRequests=requested.filter(url=>new URL(url).pathname.endsWith('.mp4'));
     const videosEnabled=await p.evaluate(()=>Sky.D.illustrated.some(id=>Sky.art.video(id) || Sky.art.ultVideo(id)));
     if(!videosEnabled)assert.deepEqual(wave3.videoRequests,[],'No video requests with an empty video manifest');

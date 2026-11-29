@@ -1,0 +1,183 @@
+{
+  "sizes": {
+    "js/offline-textures.js": {
+      "bytes": 31951652,
+      "mib": 30.47146987915039,
+      "count": 15
+    },
+    "js/offline-poses.js": {
+      "bytes": 15481280,
+      "mib": 14.76409912109375,
+      "count": 18
+    }
+  },
+  "entries": {
+    "h01": {
+      "file": "assets/chibi/chibi_c07.png",
+      "bytes": 1520386,
+      "sha256": "2d755db7e15ada571e96c59fdd5548ca843c605ec7f496825f19dbbe76f6ac77"
+    },
+    "h02": {
+      "file": "assets/chibi/chibi_protag.png",
+      "bytes": 1704007,
+      "sha256": "f9d8b28cdb7ffd0b98d4001804cce6b368948661e3644f02116a34b4dadc2e14"
+    },
+    "h03": {
+      "file": "assets/chibi/chibi_c15.png",
+      "bytes": 1481172,
+      "sha256": "df7bf54115a2ea1e242022800de855cb1af89b4275276f2b9803b8f330cc2459"
+    },
+    "h04": {
+      "file": "assets/chibi/chibi_h04.png",
+      "bytes": 2137318,
+      "sha256": "7872ef0b0593bddc7587c44d8f7a6fbd2b55cce6bfeb4d974e31e464c0f51667"
+    },
+    "h05": {
+      "file": "assets/chibi/chibi_h05.png",
+      "bytes": 2079838,
+      "sha256": "20f56bb1f8671f36edd6cec8ae6e2c734c5381bcd9bbccc84618a0d20860cc05"
+    },
+    "h06": {
+      "file": "assets/chibi/chibi_h06.png",
+      "bytes": 2090063,
+      "sha256": "71523194b036e413e9ed63ee93413c2b92c3a8fd2a61f06b9eb4ce7a0daf1cb7"
+    },
+    "h07": {
+      "file": "assets/chibi/chibi_h07.png",
+      "bytes": 1639498,
+      "sha256": "3287b5c592f983599ae0834ac897aa9db9ae3a18a628fb118639bd7bdafa0660"
+    },
+    "h08": {
+      "file": "assets/chibi/chibi_h08.png",
+      "bytes": 1763139,
+      "sha256": "6889c0e98adfb7161d482ca63e5d55f796593baf060d9be7598a8cb1c8229e48"
+    },
+    "h09": {
+      "file": "assets/chibi/chibi_h09.png",
+      "bytes": 1884606,
+      "sha256": "e64e31a4e7b192ef142d15ec8ef485a4897c0153d07d372e5c8dc01f50cb1228"
+    },
+    "h10": {
+      "file": "assets/chibi/chibi_h10.png",
+      "bytes": 1851562,
+      "sha256": "e16f8705ad3fbc031ce987a3e984042a1e0f5555e8acefd182146ffc0bdffa9f"
+    },
+    "h11": {
+      "file": "assets/chibi/chibi_h11.png",
+      "bytes": 1686236,
+      "sha256": "8cbbebe9b746d868695c46cee4317fed6a56fa52695f8d46cf5f446049a6a71b"
+    },
+    "enemy_boss_mech": {
+      "file": "assets/chibi/enemy_boss_mech.png",
+      "bytes": 2382106,
+      "sha256": "be7c45baeca93a0391e76c4caacbacac767c8cafaf6db198aa3dfcb7249c32ae"
+    },
+    "enemy_vanguard": {
+      "file": "assets/chibi/enemy_vanguard.png",
+      "bytes": 2154142,
+      "sha256": "291cf1fc15e08e7dffe9f9243023a0ebce5cadd96f459339b5906ecfd341e94c"
+    },
+    "enemy_caster": {
+      "file": "assets/chibi/enemy_caster.png",
+      "bytes": 2046765,
+      "sha256": "0d87e65b8945663d2ecd731af8ac73bd99b86888bdd56f496f510503ce8397d7"
+    },
+    "enemy_striker": {
+      "file": "assets/chibi/enemy_striker.png",
+      "bytes": 1535472,
+      "sha256": "fc833a376396c0c1e52e0afa70e817fa39a0e82ca199b113680e2c590403427a"
+    },
+    "h01_atk": {
+      "file": "assets/chibi/chibi_h01_atk.png",
+      "bytes": 427324,
+      "sha256": "d1c53a3b2b1f6de5ae1f61473b681c59a36707cb4b35e77c0991beaf0d6b4c87"
+    },
+    "h01_hurt": {
+      "file": "assets/chibi/chibi_h01_hurt.png",
+      "bytes": 433508,
+      "sha256": "a32dc298896d1ff23cae4276f7c8eb304720b65d37d3bd808f6e7835bf1834ba"
+    },
+    "h01_windup": {
+      "file": "assets/chibi/chibi_h01_windup.png",
+      "bytes": 425709,
+      "sha256": "077352e7a8eba5b51eb8031ac5e97327379c6e808fd826ca080d484299b914e8"
+    },
+    "h02_atk": {
+      "file": "assets/chibi/chibi_h02_atk.png",
+      "bytes": 714670,
+      "sha256": "cad9fd18320b3f66bb30df14020222ada342913627271f4f2c479a625204859e"
+    },
+    "h02_hurt": {
+      "file": "assets/chibi/chibi_h02_hurt.png",
+      "bytes": 679395,
+      "sha256": "1b33c048b5402d77525396ad351142a7cba3771232430f4ae34625ae5ad1285d"
+    },
+    "h02_windup": {
+      "file": "assets/chibi/chibi_h02_windup.png",
+      "bytes": 637450,
+      "sha256": "a218499e2b2c2f6b8e801071d6f12864ea1308851c5499b4648cc1f2a55431ba"
+    },
+    "h03_atk": {
+      "file": "assets/chibi/chibi_h03_atk.png",
+      "bytes": 891594,
+      "sha256": "5a8c20bbf4511ace63982cffe6ad9c44380df9244b50d62ed385992aaec33aad"
+    },
+    "h03_hurt": {
+      "file": "assets/chibi/chibi_h03_hurt.png",
+      "bytes": 692800,
+      "sha256": "3af525bba4851238a2063ef2557f7eaf14ad5ffa9234aeb03932f04b6889a492"
+    },
+    "h03_windup": {
+      "file": "assets/chibi/chibi_h03_windup.png",
+      "bytes": 702596,
+      "sha256": "9c669a07b7bd2131e1a58636ca88d1b445ed91b7a331db3cbaa0a7ce3f8bdb7c"
+    },
+    "h04_atk": {
+      "file": "assets/chibi/chibi_h04_atk.png",
+      "bytes": 763147,
+      "sha256": "6630537c2af4c72a479f97549d4bd439c0bbb361323a7b6616d5a5d65f84e2d8"
+    },
+    "h04_hurt": {
+      "file": "assets/chibi/chibi_h04_hurt.png",
+      "bytes": 646849,
+      "sha256": "70c9f34224b6bc4eb16fa8ba8e99c3c56db1e9aa94e3078d41d6c13961e2c5b4"
+    },
+    "h04_windup": {
+      "file": "assets/chibi/chibi_h04_windup.png",
+      "bytes": 629334,
+      "sha256": "9bdfa37157380030a60a1d0a52e9c377f3f79edc6e92068cbbddecd02e185f00"
+    },
+    "h05_atk": {
+      "file": "assets/chibi/chibi_h05_atk.png",
+      "bytes": 708809,
+      "sha256": "034cc21b038ec10cd8e1b5680dcd6d48986501e164fc63a33cbc81d724192df2"
+    },
+    "h05_hurt": {
+      "file": "assets/chibi/chibi_h05_hurt.png",
+      "bytes": 705740,
+      "sha256": "e9b2fceef18a69211faf8614fd3b69aebbab17e40fe89941f9d813e37878df4e"
+    },
+    "h05_windup": {
+      "file": "assets/chibi/chibi_h05_windup.png",
+      "bytes": 659641,
+      "sha256": "39c51c0479b28c0b09833d6af2d2f12556bfaadeeb908eb69c309eac002b9bca"
+    },
+    "h08_atk": {
+      "file": "assets/chibi/chibi_h08_atk.png",
+      "bytes": 714580,
+      "sha256": "fbf74d9426e0df7d00d795494dc15823c8679117a9cb58145a88292a3f1868b8"
+    },
+    "h08_hurt": {
+      "file": "assets/chibi/chibi_h08_hurt.png",
+      "bytes": 576815,
+      "sha256": "da0d45f6c93bdf238a6825fcff41695676c1d31f332810a2282bc65b9b7811a1"
+    },
+    "h08_windup": {
+      "file": "assets/chibi/chibi_h08_windup.png",
+      "bytes": 600378,
+      "sha256": "422d4c123a8d399b5b1c0e7e932c6cbdad0a1a5cf032558ca0b1dc484f2357d5"
+    }
+  },
+  "originalBytesMatch": true,
+  "priorPackMatch": true
+}

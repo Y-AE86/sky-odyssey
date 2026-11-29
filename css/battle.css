@@ -33,6 +33,8 @@ body:has(.battle-page.spotlight) #bleed:has(.battle-domain[data-phase="active"])
 @keyframes domain-retreat {from{opacity:1}to{opacity:0}}
 @keyframes domain-drift {from{transform:scale(1)}to{transform:scale(1.05)}}
 .battle-stage {overflow:hidden; isolation:isolate; z-index:0;}
+#stage:has(.battle-wide-cg), #view:has(.battle-wide-cg),
+.battle-page:has(.battle-wide-cg), .battle-stage.battle-wide-cg {overflow:visible;}
 .battle-vfx-decoder {
   position:absolute; inset:0; width:100%; height:100%; object-fit:contain;
   opacity:.001; pointer-events:none; z-index:-1;

@@ -6,9 +6,11 @@ const {pathToFileURL}=require('node:url');
 const leads=['h01','h02'];
 const poses=['idle','windup','atk','hurt'];
 const formation=['h02','h01','h04','h10','h05','h06'];
+const offlineFormation=['h02','h01','h08','h03','h05','h04'];
 const pixi=/\/lib\/pixi\.min\.js$/;
 const mp3=/\/assets\/audio\/.*\.mp3$/;
 const board=/\/assets\/videos\/lobby_cg_.*\.mp4$/;
+const actorPack=/\/(offline-(?:textures|poses)\.js)$/;
 
 function installStartupProbe(){
   const samples=window.actorStartup={posterDecodedAt:null,sources:[]};
@@ -31,7 +33,7 @@ function installStartupProbe(){
   }});
 }
 
-function installActorProbe(){
+function installActorProbe(heroes){
   const proto=Sky.BattleScene.prototype;
   const {render,advanceClock,beginAction,destroy}=proto;
   const probe=window.actorProbe={held:null,capture:null,stages:{},frames:[],retired:null};
@@ -48,7 +50,7 @@ function installActorProbe(){
     if(!this.ready)return;
     probe.scene=this;
     const scene=this.inspect();
-    const leads=scene.positions.filter(unit=>unit.key.startsWith('a') && ['h01','h02'].includes(unit.heroId));
+    const leads=scene.positions.filter(unit=>unit.key.startsWith('a') && heroes.includes(unit.heroId));
     const embers=scene.vfx.embers.filter(item=>item.key==='h01' && item.atlasEndedAt!==null && item.visible>0);
     const airborne=leads.find(unit=>unit.heroId==='h01' && unit.pose==='atk' && unit.lift>8 &&
       Math.abs(unit.body.x-unit.shadow.x)>16);
@@ -173,6 +175,9 @@ async function runActorUpgrade(browser,origin,spec,{root,out},helpers){
     const url=spec.file?pathToFileURL(path.join(root,'index.html')).href:origin;
     const startup=await testStartup(p,spec,url,requests,shot,action);
     const stage=await geometry(p,spec);
+    const packs=()=>requests.flatMap(url=>actorPack.exec(url)?.[1] || []);
+    assert.deepEqual(packs(),[],'idle lobby and menus do not load actor packs');
+    const capturedHeroes=spec.file?[...leads,'h08']:leads;
     const powerSave=spec.name==='power';
     const lightweight=powerSave || spec.name==='canvas';
     let rendererLoadingScreen=false;
@@ -187,8 +192,8 @@ async function runActorUpgrade(browser,origin,spec,{root,out},helpers){
         renderer.release();
         await entering;
       }
-    } else await startFullVfxFixture(p,{formation,powerSave});
-    await p.evaluate(installActorProbe);
+    } else await startFullVfxFixture(p,{formation:spec.file?offlineFormation:formation,powerSave});
+    await p.evaluate(installActorProbe,capturedHeroes);
     const inspect=()=>p.evaluate(()=>Sky.battlePage.inspect());
     const boss=await inspect();
     assert.equal(boss.renderer,spec.name==='canvas'?'canvas2d':'pixi-webgl');
@@ -196,8 +201,10 @@ async function runActorUpgrade(browser,origin,spec,{root,out},helpers){
     assert.equal(boss.positions.length,12);
     assert.equal(boss.lighting?.key ?? null,lightweight?null:'battle_boss');
     const sha256=spec.file ? await checkEmbedded(p) : null;
-    if(spec.file)for(const id of leads)for(const pose of poses.slice(1))
-      assert(sha256[id+'_'+pose],id+' '+pose+' included in offline SHA-256');
+    if(spec.file){
+      const actionKeys=offlineFormation.flatMap(id=>poses.slice(1).map(pose=>id+'_'+pose)).sort();
+      assert.deepEqual([...boss.actionTextures].sort(),actionKeys,'all 18 poses are loaded into offline WebGL');
+    }
     if(!spec.file)for(const id of leads)for(const pose of poses.slice(1))
       assert(requests.some(url=>url.endsWith('/assets/chibi/chibi_'+id+'_'+pose+'.png')));
     if(spec.name==='desktop' || spec.mobile)await shot('actor-light-altar');
@@ -207,23 +214,25 @@ async function runActorUpgrade(browser,origin,spec,{root,out},helpers){
       await p.waitForFunction(label=>actorProbe.held?.label===label,label,{timeout:15000});
       try{
         captured[label]=await p.evaluate(()=>actorProbe.held);
-        if(out && spec.name==='desktop')await shot('actor-'+label);
+        if(out && (spec.name==='desktop' || spec.file))await shot('actor-'+label);
       } finally{
         await p.evaluate(()=>{actorProbe.held=null;});
       }
       return captured[label];
     };
     const poseSamples={};
-    if(spec.name==='desktop'){
-      for(const id of leads){
+    if(spec.name==='desktop' || spec.file){
+      for(const id of capturedHeroes){
         poseSamples[id]={};
         for(const pose of poses){
           const sample=await capture(id+'-'+pose,{id,pose});
           poseSamples[id][pose]=sample.selected;
         }
       }
-      await capture('shadow-air',{mode:'air'});
-      await capture('landing',{mode:'land'});
+      if(spec.name==='desktop'){
+        await capture('shadow-air',{mode:'air'});
+        await capture('landing',{mode:'land'});
+      }
     } else{
       await p.waitForFunction(({leads,poses})=>leads.every(id=>poses.every(pose=>
         actorProbe.frames.some(frame=>frame.leads.some(unit=>unit.heroId===id && unit.pose===pose)))),{leads,poses},{timeout:16000});
@@ -234,6 +243,7 @@ async function runActorUpgrade(browser,origin,spec,{root,out},helpers){
     for(const [id,samples] of Object.entries(poseSamples)){
       for(const pose of poses){
         assert.equal(samples[pose].poseTexture,pose==='idle'?id:id+'_'+pose);
+        if(spec.file)assert.equal(samples[pose].source,'pixi-texture',id+' '+pose+' renders through offline WebGL');
         assert(Object.values(samples[pose].footAnchor || {}).length===2);
         assert(Object.values(samples[pose].footAnchor).every(value=>value>0 && value<=1),id+' '+pose+' foot anchor');
         assert(samples[pose].visualHeight>0);
@@ -310,9 +320,11 @@ async function runActorUpgrade(browser,origin,spec,{root,out},helpers){
       await shot('actor-roster');
     }
     assert.deepEqual([...new Set(issues)],[]);
+    const offlineRequests=packs().sort();
+    assert.deepEqual(offlineRequests,spec.file ? ['offline-poses.js','offline-textures.js'] : []);
     return {name:spec.name,stage,startup:{...startup,rendererLoadingScreen},renderer:boss.renderer,resolution:boss.resolution,canvas:boss.canvas,
       lighting,actualUnits:[...onStage],actionTextures:boss.actionTextures,poseSamples,castsObserved,cleanup,
-      airborne:captured['shadow-air']?.airborne,landing:captured.landing?.landing,emberTail,embeddedSha256:sha256,
+      airborne:captured['shadow-air']?.airborne,landing:captured.landing?.landing,emberTail,embeddedSha256:sha256,offlineRequests,
       pixiRequests:requests.filter(r=>pixi.test(r)).length,consoleErrorsAndResourceFailures:issues.length};
   } catch(error){
     const diagnosis=await p.evaluate(()=>({page:document.querySelector('#view')?.dataset.page,

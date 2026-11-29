@@ -77,7 +77,7 @@ function installSceneProbe(){
   };
   // Take both buffers in one task. No new BattleScene tick can modify the
   // units, video upload, camera or lighting between the paired draws.
-  function renderedPixels(scene,video,mirror) {
+  function renderedPixels(scene,{video,mirror,shader}) {
     const gl=scene.app.renderer.gl, width=gl.drawingBufferWidth,height=gl.drawingBufferHeight;
     const withFx=new Uint8Array(width*height*4), withoutFx=new Uint8Array(withFx.length);
     const capture=data=>gl.readPixels(0,0,width,height,gl.RGBA,gl.UNSIGNED_BYTE,data);
@@ -97,25 +97,41 @@ function installSceneProbe(){
     const ctx=raw.getContext('2d',{willReadFrequently:true});
     ctx.drawImage(video,0,0);
     const source=ctx.getImageData(0,0,raw.width,raw.height).data;
+    const crop=Array.from(shader.uniforms.uCrop);
+    const [canvasX,,canvasW]=bounds(scene.canvas);
+    const [stageX,,stageW]=bounds(scene.host);
+    const hasFlatBlack=(sx,sy)=>{
+      for(let row=Math.max(0,sy-1);row<=Math.min(raw.height-1,sy+1);row++){
+        for(let col=Math.max(0,sx-1);col<=Math.min(raw.width-1,sx+1);col++){
+          const s=(row*raw.width+col)*4;
+          if(Math.max(source[s],source[s+1],source[s+2])>8)return false;
+        }
+      }
+      return true;
+    };
     const colors={purple:0,red:0,cyan:0,gold:0}, sampled={black:0,changed:0,edge:0};
     const maxDelta={black:0,edge:0};
+    const outsideStage={left:0,right:0};
     const step=Math.ceil(width/600);
     for(let y=0;y<height;y+=step){
       for(let x=0;x<width;x+=step){
-        const f=(y*width+x)*4, u=(x+.5)/width;
+        const f=(y*width+x)*4, u=.5+((x+.5)/width-.5)*crop[0];
         const sx=Math.min(raw.width-1,Math.floor((mirror?1-u:u)*raw.width));
-        const sy=Math.min(raw.height-1,Math.floor((1-(y+.5)/height)*raw.height));
-        const s=(sy*raw.width+sx)*4;
+        const v=.5+(.5-(y+.5)/height)*crop[1];
+        const sy=Math.min(raw.height-1,Math.floor(v*raw.height));
         const r=withFx[f]-withoutFx[f],g=withFx[f+1]-withoutFx[f+1],b=withFx[f+2]-withoutFx[f+2];
         const delta=Math.max(Math.abs(r),Math.abs(g),Math.abs(b),Math.abs(withFx[f+3]-withoutFx[f+3]));
         if(delta>16){
           sampled.changed++;
+          const screenX=canvasX+(x+.5)*canvasW/width;
+          if(screenX<stageX-3)outsideStage.left++;
+          if(screenX>stageX+stageW+3)outsideStage.right++;
           if(r>24 && b>20 && Math.min(r,b)-g>12)colors.purple++;
           if(r>32 && r-g>22 && r-b>18)colors.red++;
           if(b>30 && b-r>26 && g-r>9)colors.cyan++;
           if(r>35 && g>23 && Math.min(r,g)-b>18)colors.gold++;
         }
-        if(Math.max(source[s],source[s+1],source[s+2])<=8){
+        if(hasFlatBlack(sx,sy)){
           sampled.black++;
           maxDelta.black=Math.max(maxDelta.black,delta);
         }
@@ -125,7 +141,8 @@ function installSceneProbe(){
         }
       }
     }
-    return {width,height,step,colors,sampled,maxDelta};
+    return {width,height,step,colors,sampled,maxDelta,outsideStage,crop,source:[raw.width,raw.height],
+      feather:shader.uniforms.uEdgeFeather,canvas:bounds(scene.canvas),stage:bounds(scene.host)};
   }
   proto.hit=function(actor,entry,element,ultimate,time,clock,index,due,meta){
     const before=ultimate ? snapshot(this.byKey[entry.target]) : null;
@@ -181,7 +198,7 @@ function installSceneProbe(){
     if(probe.frames.length>1200)probe.frames.shift();
     const request=probe.request;
     if(!request)return result;
-    const field=this.canvas.getBoundingClientRect();
+    const field=this.host.getBoundingClientRect();
     const scale=field.width/this.w;
     frame.gauges=this.nodes.filter(n=>n.hp>0).map(n=>{
       const point=this.flagPoint(n.key);
@@ -203,7 +220,7 @@ function installSceneProbe(){
           video.pause();
           pausedSession=session;
         }
-        frame.pixels=renderedPixels(this,video,media.mirror);
+        frame.pixels=renderedPixels(this,session);
       }
       probe.held=frame;
       probe.request=null;
@@ -480,7 +497,7 @@ function measureVideo(trace,id,rate,expectedCounts){
     framesUploaded:last.media.framesUploaded,lastMedia:last.media.presentedMediaTime};
 }
 
-function verifyPixels(frame,request){
+function verifyPixels(frame,request,spec){
   assert(frame.media.currentTime>.3 && frame.media.framesUploaded>=5);
   assert(closeTo(frame.media.presentedMediaTime,request.at,.12),request.label+' capture frame');
   const {pixels}=frame;
@@ -488,9 +505,23 @@ function verifyPixels(frame,request){
   assert(pixels.colors[request.color]>=12,
     request.label+' missing '+request.color+' CG pixels: '+JSON.stringify(pixels.colors));
   if(request.at===1.05)assert(pixels.sampled.black>=1000,request.label+' need a dark source sample');
-  assert(pixels.maxDelta.edge<=3,
-    request.label+' hard horizontal edge: '+JSON.stringify(pixels));
-  assert(pixels.maxDelta.black<=14,request.label+' black backdrop changed: '+JSON.stringify(pixels));
+  if(spec.width*9>spec.height*16){
+    assert(viewportEqual(pixels.canvas,spec.width,spec.height),request.label+' CG canvas covers viewport');
+    assert.equal(pixels.feather,0,request.label+' side feather removed on wide canvas');
+    if(request.hits){
+      assert(pixels.outsideStage.left>=10 && pixels.outsideStage.right>=10,
+        request.label+' visible light on both sides of original stage: '+JSON.stringify(pixels));
+    }
+  }else{
+    assert.equal(pixels.feather,1,request.label+' desktop keeps original feather');
+    assert(pixels.canvas.every((value,i)=>closeTo(value,pixels.stage[i],1)),
+      request.label+' desktop canvas matches the original stage');
+    if(spec.width*9===spec.height*16)assert.deepEqual(pixels.crop,[1,1],request.label+' 16:9 uses the entire source');
+    assert(pixels.maxDelta.edge<=3,request.label+' hard horizontal edge: '+JSON.stringify(pixels));
+  }
+  const [cw,ch]=pixels.canvas.slice(2),[sw,sh]=pixels.source;
+  assert(closeTo(cw/(sw*pixels.crop[0]),ch/(sh*pixels.crop[1]),.002),request.label+' uniform cover scale');
+  assert.equal(pixels.maxDelta.black,0,request.label+' source black stays transparent: '+JSON.stringify(pixels));
 }
 
 function verifyLabels(frame,request){
@@ -575,6 +606,13 @@ async function runDomainCinema(browser,origin,spec,{root,out},helpers){
       const result=await p.evaluate(()=>Sky.battlePage.inspect());
       assert.equal(result.phase,'result');
       assert(!result.vfx.activeVideo,'settlement pauses and retires the active video');
+      if(spec.mobile){
+        assert.equal(await p.locator('.battle-wide-cg').count(),0,'settlement restores safe-stage clipping');
+        const field=await p.locator('.battle-stage').boundingBox();
+        const canvas=await p.locator('.battle-stage canvas').boundingBox();
+        assert(closeTo(canvas.x,field.x,1) && closeTo(canvas.width,field.width,1),
+          'settlement restores the stage-sized canvas');
+      }
       assert.equal(await p.locator('.battle-vfx-decoder').count(),0,'settlement releases decoder elements');
       const state=await p.evaluate(()=>cinemaProbe.states.at(-1));
       assert.deepEqual(state.actual,state.expected,'settlement copies final real state');
@@ -659,10 +697,10 @@ async function runDomainCinema(browser,origin,spec,{root,out},helpers){
           const {cut}=await readCut(p,id);
           await cut.locator('.battle-cut-skip').click();
           const earlier=videoShots[id][0],later=videoShots[id][1];
-          verifyPixels(await capture(earlier.label),earlier);
+          verifyPixels(await capture(earlier.label),earlier,spec);
           await call({kind:'video',hero:id,...later});
           const final=await capture(later.label);
-          verifyPixels(final,later);
+          verifyPixels(final,later,spec);
           verifyLabels(final,later);
           await noLayers();
         }
@@ -766,7 +804,7 @@ async function runDomainCinema(browser,origin,spec,{root,out},helpers){
         const mirrorShot={kind:'video',hero:'h08',at:1.05,color:'cyan',mirror:true,label:'cg-h08-enemy-mirror'};
         await call(mirrorShot);
         const mirrored=await capture(mirrorShot.label);
-        verifyPixels(mirrored,mirrorShot);
+        verifyPixels(mirrored,mirrorShot,spec);
         assert.equal(mirrored.media.mirror,true);
         assert(requests.some(url=>url.endsWith('/vfx_h08.mp4')),'arena loads CG for an enemy not in formation');
         const actor=(await read()).hits.find(hit=>hit.hero==='h08' && hit.actor[0]==='e')?.actor;
@@ -778,13 +816,15 @@ async function runDomainCinema(browser,origin,spec,{root,out},helpers){
       }
     }
     const embedded=spec.file?await verifyBattleArt(p):null;
+    const offlineActorPacks=requests.flatMap(url=>/\/(offline-(?:textures|poses)\.js)$/.exec(url)?.[1] || []).sort();
+    assert.deepEqual(offlineActorPacks,spec.file ? ['offline-poses.js','offline-textures.js'] : []);
     assert.deepEqual(requests.filter(url=>crackRequest.test(url)),[],'disabled crack never requested');
     assert.equal(await p.locator('.battle-shatter').count(),0);
     assert.deepEqual([...new Set(issues)],[]);
     return {name:spec.name,stage,rate,renderer:ready.renderer,resolution:ready.resolution,fallback,lobbyNewRequests,
       requestedDomains:[...new Set(requests.filter(url=>domainRequest.test(url)).map(url=>url.split('/').at(-1)))].sort(),
       requestedClips:[...new Set(requests.filter(url=>videoRequest.test(url)).map(url=>url.split('/').at(-1)))].sort(),
-      crackRequests:requests.filter(url=>crackRequest.test(url)).length,weapons,rally,shots,embedded,errors:issues};
+      crackRequests:requests.filter(url=>crackRequest.test(url)).length,weapons,rally,shots,embedded,offlineActorPacks,errors:issues};
   }catch(error){
     const diagnostic=await p.evaluate(()=>({state:window.Sky?.battlePage?.inspect(),
       last:window.cinemaProbe?.frames.slice(-2),request:window.cinemaProbe?.request,held:window.cinemaProbe?.held})).catch(()=>null);

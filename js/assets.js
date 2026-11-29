@@ -74,6 +74,7 @@
     return () => location.protocol==='file:' ? load() : Promise.resolve(null);
   }
   art.loadOfflineTextures = offlinePack('js/offline-textures.js','offlineChibi');
+  art.loadOfflinePoses = offlinePack('js/offline-poses.js','offlinePoses');
   const loadVfx = offlinePack('js/offline-vfx.js','offlineVfx');
   art.loadOfflineVfx = async key => art.battleVfx(key) ? (await loadVfx())?.[key] || null : null;
   const loadBattleArt = offlinePack('js/offline-battle-art.js','offlineBattleArt');

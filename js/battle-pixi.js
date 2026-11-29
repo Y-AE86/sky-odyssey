@@ -111,7 +111,7 @@
     chromatic(time,target) {
       this.split={time,target};
     }
-    draw(time,w,h,dpr,cam,grade=0) {
+    draw(time,w,h,dpr,cam,offsetX=0,grade=0) {
       if(!this.wave && !this.split && !grade){this.detach();return;}
       if(this.wave && time-this.wave.time>=shockwaveMs)this.wave=null;
       if(this.split && time-this.split.time>=chromaticMs)this.split=null;
@@ -137,7 +137,8 @@
           wave.targets=null;
         }
         const strength=wave.ground?.72:1;
-        wave.x=u.uCenter[0]=wave.originX*w*cam.zoom+cam.x;
+        wave.x=wave.originX*w*cam.zoom+cam.x;
+        u.uCenter[0]=wave.x+offsetX;
         wave.y=u.uCenter[1]=wave.originY*h*cam.zoom+cam.y;
         wave.radius=u.uRadius=h*(.018+.29*(1-(1-t)**1.25));
         wave.amplitude=u.uAmplitude=4.2*strength*(1-t)**1.45;
@@ -151,7 +152,7 @@
         const width=pose?.width ?? size;
         // Only the contact and its surrounding flare need the two extra samples.
         // Keep the rest of the camera clear, including unrelated faces.
-        u.uSplitCenter[0]=(pose?.x ?? (target.x+target.dx)*w)*cam.zoom+cam.x;
+        u.uSplitCenter[0]=(pose?.x ?? (target.x+target.dx)*w)*cam.zoom+cam.x+offsetX;
         u.uSplitCenter[1]=((pose?.y ?? (target.y+target.dy)*h)-size*.48)*cam.zoom+cam.y;
         u.uSplitExtentInv[0]=1/(Math.max(width*.86+24,h*.18)*cam.zoom);
         u.uSplitExtentInv[1]=1/(Math.max(size*.79+20,h*.18)*cam.zoom);
@@ -160,6 +161,7 @@
         this.split.progress=t;
       }else u.uSplit=0;
       filter.resolution=dpr;
+      this.area.x=offsetX;
       this.area.width=w;
       this.area.height=h;
       if(this.current!==filter) {
@@ -479,14 +481,42 @@
       if (!this.w || !this.h) return;
       this.ratio = window.devicePixelRatio || 1;
       if (this.app) {
-        this.app.renderer.resolution = this.ratio;
-        this.app.renderer.resize(this.w,this.h);
+        this.fitRenderSurface(true);
       } else {
         this.canvas.width = Math.round(this.w*this.ratio);
         this.canvas.height = Math.round(this.h*this.ratio);
         this.ctx.imageSmoothingEnabled = true;
         this.ctx.imageSmoothingQuality = 'high';
       }
+    }
+    fitRenderSurface(reposition=false) {
+      const wide=!!this.vfx?.activeVideo?.framesUploaded && innerWidth*9>innerHeight*16 && innerWidth>this.w;
+      const width=wide?innerWidth:this.w;
+      const {renderer,stage}=this.app;
+      const resized=renderer.screen.width!==width || renderer.screen.height!==this.h || renderer.resolution!==this.ratio;
+      if(!resized && !reposition)return;
+
+      // Only the screen CG uses the wide drawing buffer. Keep camera effects
+      // and health gauges at their original safe-stage coordinates and clip.
+      const left=wide?this.host.getBoundingClientRect().left:0;
+      if(resized){
+        renderer.resolution=this.ratio;
+        renderer.resize(width,this.h);
+      }
+      this.canvas.style.left=wide?-left+'px':'';
+      this.host.classList.toggle('battle-wide-cg',wide);
+      stage.x=left;
+      if(!this.screenFxLayer)return;
+      this.screenFxLayer.x=-left;
+      if(wide){
+        if(!this.stageClip){
+          this.stageClip=new P.Graphics();
+          stage.addChild(this.stageClip);
+        }
+        this.stageClip.clear().beginFill(0xffffff).drawRect(0,0,this.w,this.h).endFill();
+      }
+      this.battleCamera.mask=this.flags.mask=wide?this.stageClip:null;
+      if(this.stageClip)this.stageClip.renderable=false;
     }
     footMark(ink,enemy) {
       if(enemy) {
@@ -530,15 +560,18 @@
     }
     async load() {
       const heroes=[...new Set(this.nodes.map(n=>n.heroId))];
-      const offline=this.app ? Sky.art.loadOfflineTextures() : null;
+      const offlineTextures=this.app ? Sky.art.loadOfflineTextures() : null;
+      let offlinePoses;
       const effectsReady=this.vfx?.preload(heroes);
       const catalog=Sky.art.loadPoses();
       const sources=await Promise.all(heroes.map(async id=>{
-        const idleReady=this.actorImage(id,'idle',Sky.art(id,'chibi'),offline);
+        const idleReady=this.actorImage(id,'idle',Sky.art(id,'chibi'),offlineTextures);
         await catalog;
         const models=await Promise.all(actionStates.map(state=>{
           const url=Sky.art.pose(id,state);
-          return url ? this.actorImage(id,state,url,offline).catch(()=>null) : null;
+          if(!url)return null;
+          if(this.app)offlinePoses??=Sky.art.loadOfflinePoses();
+          return this.actorImage(id,state,url,offlinePoses).catch(()=>null);
         }));
         return [await idleReady,...models.filter(Boolean)];
       }));
@@ -1147,8 +1180,9 @@
       this.drewEffects=this.effects.length>0;
       for(const e of this.effects) this.effect(this.ink,e,time);
       if(this.app){
+        this.fitRenderSurface();
         this.vfx?.draw(effectClock,time,w,h,speed);
-        this.impulses?.draw(time,w,h,this.ratio,cam);
+        this.impulses?.draw(time,w,h,this.ratio,cam,this.app.stage.x);
         this.app.render();
       }else{
         this.drawCanvasAtlases(false);
@@ -1191,6 +1225,7 @@
         for(const t of this.actionTextures.values()) t.destroy(true);
         this.actionTextures.clear();
       }
+      this.host.classList.remove('battle-wide-cg');
       this.host.replaceChildren();
     }
   }

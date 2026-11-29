@@ -28,14 +28,15 @@
     varying mediump vec2 vUV;
     uniform sampler2D uFrame;
     uniform vec2 uCrop;
-    uniform float uAlpha, uMirror;
+    uniform float uAlpha, uMirror, uEdgeFeather;
     void main() {
       vec2 uv = 0.5 + (vUV - 0.5) * uCrop;
       uv.x = mix(uv.x, 1.0 - uv.x, uMirror);
       vec3 sampleColor = texture2D(uFrame, uv).rgb;
       float peak = max(sampleColor.r, max(sampleColor.g, sampleColor.b));
       float key = smoothstep(0.035, 0.10, peak);
-      float edge = smoothstep(0.0, 0.04, vUV.x) * smoothstep(0.0, 0.04, 1.0 - vUV.x);
+      float feather = smoothstep(0.0, 0.04, vUV.x) * smoothstep(0.0, 0.04, 1.0 - vUV.x);
+      float edge = mix(1.0, feather, uEdgeFeather);
       vec3 light = clamp((sampleColor - 0.028) * 1.09, 0.0, 1.0);
       float coverage = max(light.r, max(light.g, light.b));
       gl_FragColor = vec4(light, coverage) * (key * edge * uAlpha);
@@ -486,7 +487,7 @@
           .addAttribute('aTextureCoord',[0,0,1,0,1,1,0,1],2)
           .addIndex([0,1,2,0,2,3]);
         shader=P.Shader.from(videoKeyVertex,videoKeyFragment,{
-          uFrame:texture,uCrop:new Float32Array([1,1]),uAlpha:0,uMirror:mirror?1:0
+          uFrame:texture,uCrop:new Float32Array([1,1]),uAlpha:0,uMirror:mirror?1:0,uEdgeFeather:1
         });
         mesh=new P.Mesh(geometry,shader);
         mesh.eventMode='none';
@@ -572,10 +573,14 @@
       const active=this.activeVideo;
       if(!active || !active.framesUploaded)return;
       const {mesh,shader,video,mediaTime,spec}=active;
-      const aspect=w*video.videoHeight/(h*video.videoWidth);
+      const width=this.renderer.screen.width;
+      const aspect=width*video.videoHeight/(h*video.videoWidth);
+      // Crop the centered source rectangle as in object-fit: cover. The
+      // ultra-wide buffer meets the viewport edges and needs no side feather.
       shader.uniforms.uCrop[0]=Math.min(1,aspect);
       shader.uniforms.uCrop[1]=Math.min(1,1/aspect);
-      mesh.scale.set(w,h);
+      shader.uniforms.uEdgeFeather=width>w?0:1;
+      mesh.scale.set(width,h);
       const age=mediaTime*1000;
       // A cold decoder can first present after media time zero. Start the
       // entrance from that real frame but keep the exit anchored to the clip.

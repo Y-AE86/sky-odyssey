@@ -1,0 +1,580 @@
+{
+  "name": "file",
+  "stage": {
+    "x": 0,
+    "y": 0,
+    "width": 1280,
+    "height": 720,
+    "dpr": 1,
+    "transform": "none",
+    "safeLeft": 0,
+    "safeRight": 0,
+    "vw": 1280,
+    "vh": 720
+  },
+  "startup": {
+    "staticStatus": false,
+    "visibleUiWhilePosterPending": false,
+    "asyncImages": 22,
+    "beforeGesture": {
+      "pixi": 0,
+      "bgm": 0,
+      "videoRequests": 3
+    },
+    "posterToPrimaryMs": 1022,
+    "sources": [
+      {
+        "ms": 1216.1000000000931,
+        "name": "lobby_cg_h01.mp4",
+        "preload": "auto",
+        "peerTime": null
+      },
+      {
+        "ms": 2148.7000000001863,
+        "name": "lobby_cg_h01.mp4",
+        "preload": "metadata",
+        "peerTime": 0.81081
+      }
+    ],
+    "unlockedAfterClick": true,
+    "rendererLoadingScreen": false
+  },
+  "renderer": "pixi-webgl",
+  "resolution": 1,
+  "canvas": [
+    1280,
+    720
+  ],
+  "lighting": {
+    "altar": {
+      "key": "battle_boss",
+      "rim": 13348351,
+      "direction": [
+        -0.48,
+        -0.87
+      ],
+      "shade": 1840439,
+      "dust": 14008063,
+      "ao": 0.125
+    }
+  },
+  "actualUnits": [
+    "h03",
+    "enemy_caster",
+    "enemy_vanguard",
+    "h02",
+    "h05",
+    "enemy_striker",
+    "h01",
+    "enemy_boss_mech",
+    "h04",
+    "h08"
+  ],
+  "actionTextures": [
+    "h03_windup",
+    "h03_atk",
+    "h03_hurt",
+    "h02_windup",
+    "h02_atk",
+    "h02_hurt",
+    "h05_windup",
+    "h05_atk",
+    "h05_hurt",
+    "h01_windup",
+    "h01_atk",
+    "h01_hurt",
+    "h04_windup",
+    "h04_atk",
+    "h04_hurt",
+    "h08_windup",
+    "h08_atk",
+    "h08_hurt"
+  ],
+  "poseSamples": {
+    "h01": {
+      "idle": {
+        "key": "a1",
+        "heroId": "h01",
+        "x": 0.324,
+        "y": 0.687,
+        "mirror": false,
+        "sourceFacing": "right",
+        "depth": 0.96,
+        "boss": false,
+        "magnification": 1,
+        "artwork": "original",
+        "source": "pixi-texture",
+        "pose": "idle",
+        "poseTexture": "h01",
+        "footAnchor": [
+          0.54,
+          0.9851988899167438
+        ],
+        "visualHeight": 94.51605350019294,
+        "body": {
+          "x": 414.72,
+          "y": 494.64000000000004
+        },
+        "ground": {
+          "x": 414.72,
+          "y": 494.64000000000004
+        },
+        "lift": 0,
+        "shadow": {
+          "x": 414.72,
+          "y": 493.64000000000004,
+          "scale": 1,
+          "alpha": 1
+        },
+        "landing": false
+      },
+      "windup": {
+        "key": "a1",
+        "heroId": "h01",
+        "x": 0.324,
+        "y": 0.687,
+        "mirror": false,
+        "sourceFacing": "right",
+        "depth": 0.96,
+        "boss": false,
+        "magnification": 1,
+        "artwork": "original",
+        "source": "pixi-texture",
+        "pose": "windup",
+        "poseTexture": "h01_windup",
+        "footAnchor": [
+          0.492,
+          0.972
+        ],
+        "visualHeight": 94.51605350019294,
+        "body": {
+          "x": 414.72,
+          "y": 494.64000000000004
+        },
+        "ground": {
+          "x": 414.72,
+          "y": 494.64000000000004
+        },
+        "lift": 0,
+        "shadow": {
+          "x": 414.72,
+          "y": 493.64000000000004,
+          "scale": 1,
+          "alpha": 1
+        },
+        "landing": false
+      },
+      "atk": {
+        "key": "a1",
+        "heroId": "h01",
+        "x": 0.324,
+        "y": 0.687,
+        "mirror": false,
+        "sourceFacing": "right",
+        "depth": 0.96,
+        "boss": false,
+        "magnification": 1,
+        "artwork": "original",
+        "source": "pixi-texture",
+        "pose": "atk",
+        "poseTexture": "h01_atk",
+        "footAnchor": [
+          0.405,
+          0.93
+        ],
+        "visualHeight": 94.51605350019294,
+        "body": {
+          "x": 575.3526859030951,
+          "y": 486.9644014152746
+        },
+        "ground": {
+          "x": 575.3526859030951,
+          "y": 494.64000000000004
+        },
+        "lift": 7.675598584725415,
+        "shadow": {
+          "x": 398.08,
+          "y": 493.64000000000004,
+          "scale": 0.9281032432309312,
+          "alpha": 0.8909152655917577
+        },
+        "landing": false
+      },
+      "hurt": {
+        "key": "a1",
+        "heroId": "h01",
+        "x": 0.324,
+        "y": 0.687,
+        "mirror": false,
+        "sourceFacing": "right",
+        "depth": 0.96,
+        "boss": false,
+        "magnification": 1,
+        "artwork": "original",
+        "source": "pixi-texture",
+        "pose": "hurt",
+        "poseTexture": "h01_hurt",
+        "footAnchor": [
+          0.525,
+          0.968
+        ],
+        "visualHeight": 94.51605350019295,
+        "body": {
+          "x": 418.94851543449374,
+          "y": 484.93466399589266
+        },
+        "ground": {
+          "x": 418.94851543449374,
+          "y": 494.4794850352704
+        },
+        "lift": 9.544821039377743,
+        "shadow": {
+          "x": 391.6965820663887,
+          "y": 494.5139717697192,
+          "scale": 0.9105943765691361,
+          "alpha": 0.8643500885876548
+        },
+        "landing": false
+      }
+    },
+    "h02": {
+      "idle": {
+        "key": "a0",
+        "heroId": "h02",
+        "x": 0.386,
+        "y": 0.545,
+        "mirror": false,
+        "sourceFacing": "right",
+        "depth": 0.88,
+        "boss": false,
+        "magnification": 1,
+        "artwork": "original",
+        "source": "pixi-texture",
+        "pose": "idle",
+        "poseTexture": "h02",
+        "footAnchor": [
+          0.49,
+          0.9865884325230512
+        ],
+        "visualHeight": 90.83192444070698,
+        "body": {
+          "x": 494.08000000000004,
+          "y": 392.40000000000003
+        },
+        "ground": {
+          "x": 494.08000000000004,
+          "y": 392.40000000000003
+        },
+        "lift": 0,
+        "shadow": {
+          "x": 494.08000000000004,
+          "y": 391.40000000000003,
+          "scale": 1,
+          "alpha": 1
+        },
+        "landing": false
+      },
+      "windup": {
+        "key": "a0",
+        "heroId": "h02",
+        "x": 0.386,
+        "y": 0.545,
+        "mirror": false,
+        "sourceFacing": "right",
+        "depth": 0.88,
+        "boss": false,
+        "magnification": 1,
+        "artwork": "original",
+        "source": "pixi-texture",
+        "pose": "windup",
+        "poseTexture": "h02_windup",
+        "footAnchor": [
+          0.498,
+          0.978
+        ],
+        "visualHeight": 90.831924440707,
+        "body": {
+          "x": 494.08000000000004,
+          "y": 392.40000000000003
+        },
+        "ground": {
+          "x": 494.08000000000004,
+          "y": 392.40000000000003
+        },
+        "lift": 0,
+        "shadow": {
+          "x": 494.08000000000004,
+          "y": 391.40000000000003,
+          "scale": 1,
+          "alpha": 1
+        },
+        "landing": false
+      },
+      "atk": {
+        "key": "a0",
+        "heroId": "h02",
+        "x": 0.386,
+        "y": 0.545,
+        "mirror": false,
+        "sourceFacing": "right",
+        "depth": 0.88,
+        "boss": false,
+        "magnification": 1,
+        "artwork": "original",
+        "source": "pixi-texture",
+        "pose": "atk",
+        "poseTexture": "h02_atk",
+        "footAnchor": [
+          0.496,
+          0.978
+        ],
+        "visualHeight": 90.831924440707,
+        "body": {
+          "x": 489.9658272125032,
+          "y": 391.010135332175
+        },
+        "ground": {
+          "x": 489.9658272125032,
+          "y": 392.40000000000003
+        },
+        "lift": 1.389864667824994,
+        "shadow": {
+          "x": 477.44,
+          "y": 391.40000000000003,
+          "scale": 0.9869812418065488,
+          "alpha": 0.9802474013616603
+        },
+        "landing": false
+      },
+      "hurt": {
+        "key": "a0",
+        "heroId": "h02",
+        "x": 0.386,
+        "y": 0.545,
+        "mirror": false,
+        "sourceFacing": "right",
+        "depth": 0.88,
+        "boss": false,
+        "magnification": 1,
+        "artwork": "original",
+        "source": "pixi-texture",
+        "pose": "hurt",
+        "poseTexture": "h02_hurt",
+        "footAnchor": [
+          0.521,
+          0.978
+        ],
+        "visualHeight": 90.831924440707,
+        "body": {
+          "x": 498.3024561940548,
+          "y": 382.64999221135923
+        },
+        "ground": {
+          "x": 498.3024561940548,
+          "y": 392.202570924176
+        },
+        "lift": 9.552578712816738,
+        "shadow": {
+          "x": 471.0651439217902,
+          "y": 392.4761039444629,
+          "scale": 0.9105217110233574,
+          "alpha": 0.8642398374147492
+        },
+        "landing": false
+      }
+    },
+    "h08": {
+      "idle": {
+        "key": "a2",
+        "heroId": "h08",
+        "x": 0.262,
+        "y": 0.829,
+        "mirror": false,
+        "sourceFacing": "right",
+        "depth": 1.04,
+        "boss": false,
+        "magnification": 1,
+        "artwork": "original",
+        "source": "pixi-texture",
+        "pose": "idle",
+        "poseTexture": "h08",
+        "footAnchor": [
+          0.6,
+          0.9874213836477987
+        ],
+        "visualHeight": 104.70097642529032,
+        "body": {
+          "x": 335.36,
+          "y": 596.88
+        },
+        "ground": {
+          "x": 335.36,
+          "y": 596.88
+        },
+        "lift": 0,
+        "shadow": {
+          "x": 335.36,
+          "y": 595.88,
+          "scale": 1,
+          "alpha": 1
+        },
+        "landing": false
+      },
+      "windup": {
+        "key": "a2",
+        "heroId": "h08",
+        "x": 0.262,
+        "y": 0.829,
+        "mirror": false,
+        "sourceFacing": "right",
+        "depth": 1.04,
+        "boss": false,
+        "magnification": 1,
+        "artwork": "original",
+        "source": "pixi-texture",
+        "pose": "windup",
+        "poseTexture": "h08_windup",
+        "footAnchor": [
+          0.6,
+          0.9748822605965463
+        ],
+        "visualHeight": 104.70097642529032,
+        "body": {
+          "x": 335.36,
+          "y": 596.88
+        },
+        "ground": {
+          "x": 335.36,
+          "y": 596.88
+        },
+        "lift": 0,
+        "shadow": {
+          "x": 335.36,
+          "y": 595.88,
+          "scale": 1,
+          "alpha": 1
+        },
+        "landing": false
+      },
+      "atk": {
+        "key": "a2",
+        "heroId": "h08",
+        "x": 0.262,
+        "y": 0.829,
+        "mirror": false,
+        "sourceFacing": "right",
+        "depth": 1.04,
+        "boss": false,
+        "magnification": 1,
+        "artwork": "original",
+        "source": "pixi-texture",
+        "pose": "atk",
+        "poseTexture": "h08_atk",
+        "footAnchor": [
+          0.6,
+          0.975
+        ],
+        "visualHeight": 104.70097642529029,
+        "body": {
+          "x": 557.0369305436404,
+          "y": 589.1485656440362
+        },
+        "ground": {
+          "x": 557.0369305436404,
+          "y": 596.88
+        },
+        "lift": 7.7314343559638115,
+        "shadow": {
+          "x": 321.10007631888146,
+          "y": 595.88,
+          "scale": 0.927580233745817,
+          "alpha": 0.8901217339591706
+        },
+        "landing": false
+      },
+      "hurt": {
+        "key": "a2",
+        "heroId": "h08",
+        "x": 0.262,
+        "y": 0.829,
+        "mirror": false,
+        "sourceFacing": "right",
+        "depth": 1.04,
+        "boss": false,
+        "magnification": 1,
+        "artwork": "original",
+        "source": "pixi-texture",
+        "pose": "hurt",
+        "poseTexture": "h08_hurt",
+        "footAnchor": [
+          0.6,
+          0.975609756097561
+        ],
+        "visualHeight": 104.70097642529032,
+        "body": {
+          "x": 339.585054505122,
+          "y": 587.1969261553174
+        },
+        "ground": {
+          "x": 339.585054505122,
+          "y": 596.7495048681342
+        },
+        "lift": 9.552578712816738,
+        "shadow": {
+          "x": 312.3309816066565,
+          "y": 596.5912747985465,
+          "scale": 0.9105217110233574,
+          "alpha": 0.8642398374147492
+        },
+        "landing": false
+      }
+    }
+  },
+  "castsObserved": [],
+  "cleanup": {
+    "disposed": true,
+    "canvasRemoved": true
+  },
+  "emberTail": null,
+  "embeddedSha256": {
+    "h01": "2d755db7e15ada571e96c59fdd5548ca843c605ec7f496825f19dbbe76f6ac77",
+    "h02": "f9d8b28cdb7ffd0b98d4001804cce6b368948661e3644f02116a34b4dadc2e14",
+    "h03": "df7bf54115a2ea1e242022800de855cb1af89b4275276f2b9803b8f330cc2459",
+    "h04": "7872ef0b0593bddc7587c44d8f7a6fbd2b55cce6bfeb4d974e31e464c0f51667",
+    "h05": "20f56bb1f8671f36edd6cec8ae6e2c734c5381bcd9bbccc84618a0d20860cc05",
+    "h06": "71523194b036e413e9ed63ee93413c2b92c3a8fd2a61f06b9eb4ce7a0daf1cb7",
+    "h07": "3287b5c592f983599ae0834ac897aa9db9ae3a18a628fb118639bd7bdafa0660",
+    "h08": "6889c0e98adfb7161d482ca63e5d55f796593baf060d9be7598a8cb1c8229e48",
+    "h09": "e64e31a4e7b192ef142d15ec8ef485a4897c0153d07d372e5c8dc01f50cb1228",
+    "h10": "e16f8705ad3fbc031ce987a3e984042a1e0f5555e8acefd182146ffc0bdffa9f",
+    "h11": "8cbbebe9b746d868695c46cee4317fed6a56fa52695f8d46cf5f446049a6a71b",
+    "enemy_boss_mech": "be7c45baeca93a0391e76c4caacbacac767c8cafaf6db198aa3dfcb7249c32ae",
+    "enemy_vanguard": "291cf1fc15e08e7dffe9f9243023a0ebce5cadd96f459339b5906ecfd341e94c",
+    "enemy_caster": "0d87e65b8945663d2ecd731af8ac73bd99b86888bdd56f496f510503ce8397d7",
+    "enemy_striker": "fc833a376396c0c1e52e0afa70e817fa39a0e82ca199b113680e2c590403427a",
+    "h01_atk": "d1c53a3b2b1f6de5ae1f61473b681c59a36707cb4b35e77c0991beaf0d6b4c87",
+    "h01_hurt": "a32dc298896d1ff23cae4276f7c8eb304720b65d37d3bd808f6e7835bf1834ba",
+    "h01_windup": "077352e7a8eba5b51eb8031ac5e97327379c6e808fd826ca080d484299b914e8",
+    "h02_atk": "cad9fd18320b3f66bb30df14020222ada342913627271f4f2c479a625204859e",
+    "h02_hurt": "1b33c048b5402d77525396ad351142a7cba3771232430f4ae34625ae5ad1285d",
+    "h02_windup": "a218499e2b2c2f6b8e801071d6f12864ea1308851c5499b4648cc1f2a55431ba",
+    "h03_atk": "5a8c20bbf4511ace63982cffe6ad9c44380df9244b50d62ed385992aaec33aad",
+    "h03_hurt": "3af525bba4851238a2063ef2557f7eaf14ad5ffa9234aeb03932f04b6889a492",
+    "h03_windup": "9c669a07b7bd2131e1a58636ca88d1b445ed91b7a331db3cbaa0a7ce3f8bdb7c",
+    "h04_atk": "6630537c2af4c72a479f97549d4bd439c0bbb361323a7b6616d5a5d65f84e2d8",
+    "h04_hurt": "70c9f34224b6bc4eb16fa8ba8e99c3c56db1e9aa94e3078d41d6c13961e2c5b4",
+    "h04_windup": "9bdfa37157380030a60a1d0a52e9c377f3f79edc6e92068cbbddecd02e185f00",
+    "h05_atk": "034cc21b038ec10cd8e1b5680dcd6d48986501e164fc63a33cbc81d724192df2",
+    "h05_hurt": "e9b2fceef18a69211faf8614fd3b69aebbab17e40fe89941f9d813e37878df4e",
+    "h05_windup": "39c51c0479b28c0b09833d6af2d2f12556bfaadeeb908eb69c309eac002b9bca",
+    "h08_atk": "fbf74d9426e0df7d00d795494dc15823c8679117a9cb58145a88292a3f1868b8",
+    "h08_hurt": "da0d45f6c93bdf238a6825fcff41695676c1d31f332810a2282bc65b9b7811a1",
+    "h08_windup": "422d4c123a8d399b5b1c0e7e932c6cbdad0a1a5cf032558ca0b1dc484f2357d5"
+  },
+  "offlineRequests": [
+    "offline-poses.js",
+    "offline-textures.js"
+  ],
+  "pixiRequests": 1,
+  "consoleErrorsAndResourceFailures": 0
+}

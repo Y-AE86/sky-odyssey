@@ -30,6 +30,7 @@
   };
   const actionStates=['windup','atk','hurt'];
   const poseWindupMs=90, hurtPoseMs=240, landingMs=265, hitFlashMs=65, contactMs=235;
+  const impactFlashMs=80, impactRingMs=240;
   const sceneLights={
     battle:{rim:0x8cc8ff,direction:[-.65,-.76],shade:0x101b38,dust:0xa8d3ff},
     battle_ch2:{rim:0xffcc84,direction:[-.82,-.57],shade:0x312039,dust:0xffd59b},
@@ -507,6 +508,7 @@
       this.basicHitMs=255;
       this.trails=[];
       this.bursts=[];
+      this.impactRings=[];
       this.landings=[];
       this.focus = null;
       this.effects = [];
@@ -522,7 +524,13 @@
       this.rim=document.createElement('div');
       this.rim.setAttribute('aria-hidden','true');
       this.rim.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:2;opacity:0';
-      host.append(this.domLayer,this.canvas);
+      this.impactFlash=document.createElement('div');
+      this.impactFlash.className='battle-impact-flash';
+      this.impactFlash.setAttribute('aria-hidden','true');
+      this.impactFlash.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:2;background:#fff;opacity:0';
+      this.flashStart=null;
+      this.flashPeak=0;
+      host.append(this.domLayer,this.canvas,this.impactFlash);
       const backdrop=document.querySelector('#bleed[data-page="battle"]');
       this.backdrop=powerSave?null:backdrop;
       (backdrop || host).append(this.rim);
@@ -996,6 +1004,8 @@
         this.effects.length=0;
         this.landings.length=0;
         this.bursts.length=0; this.lastImpact=null; this.hitstopRemaining=0;
+        this.impactRings.length=0;
+        this.flashStart=null; this.flashPeak=0; this.impactFlash.style.opacity=0;
         this.camera.reset(); this.previousFocus=null;
         this.rim.style.opacity=0; this.rimStart=null;
         this.groundRings?.clear(); this.sparks?.clear();
@@ -1020,6 +1030,51 @@
       if(hit.status)n.status={...hit.status};
       return n;
     }
+    impactPulse(n,hit,clock,{attacker,ultimate,index,meta,entries,contact,finisher,heavy,guardBreak,split,accent,quietSupport}) {
+      const result={hold:0,pulseClock:null,flashAlpha:0,flashDuration:impactFlashMs,ringTriggered:false};
+      if(this.powerSave || hit.periodic || meta.presentation?.collapsed)return result;
+
+      const damage=hit.kind==='damage';
+      if(this.impulses && ultimate && !quietSupport && !hit.auxiliary &&
+        (damage ? n.side!==attacker.side : n.side===attacker.side)) {
+        const plan=this.ultimatePlan;
+        const screenHit=damage && index===this.impactHit;
+        const videoBeat=!!plan?.videoVfx && plan.targets.has(index);
+        const shock=split ? heavy : this.openingImpact || heavy || screenHit || videoBeat;
+        const color=split ? shock : heavy || screenHit || videoBeat ||
+          (this.openingImpact && execution.has(attacker.heroId));
+        if(shock) {
+          const group=entries?.find(entry=>entry.info.role==='group');
+          this.impulses.shockwave(clock,group ? group.info.targets.map(key=>this.byKey[key]) : [n],
+            !damage && hit.kind==='heal');
+        }
+        if(damage && color)this.impulses.chromatic(clock,n);
+        this.openingImpact=false;
+      }
+
+      if(!damage && (!finisher || quietSupport))return result;
+      const start=this.feedbackClock;
+      this.impactRings.push({...contact,start,heavy:heavy || finisher});
+      result.pulseClock=start;
+      result.ringTriggered=true;
+      if(meta.sharedBeat)return result;
+
+      result.flashAlpha=heavy || finisher ? .28 : ultimate ? .18 : .10;
+      this.flashPeak=this.flashStart===start ? Math.max(this.flashPeak,result.flashAlpha) : result.flashAlpha;
+      this.flashStart=start;
+      this.impactFlash.style.opacity=String(this.flashPeak);
+      if(heavy){
+        this.rimStart=start;
+        this.rim.style.boxShadow='inset 0 0 '+(finisher || hit.crit ? 3.2 : 1.9)+'cqw #'+contact.color.toString(16).padStart(6,'0');
+      }
+
+      const progression=meta.beats>1?clamp((meta.beat-1)/(meta.beats-1)):0;
+      const requested=!damage?100:finisher?120:guardBreak?100:hit.crit?90:accent?85:
+        split?55+Math.round(10*progression):45+Math.round(4*progression);
+      result.hold=Math.min(requested,meta.holdLimit ?? Infinity);
+      this.hitstopRemaining=Math.max(this.hitstopRemaining,result.hold);
+      return result;
+    }
     hit(actor,hit,element,ultimate,clock,effectClock,index,due,meta={}) {
       const previousShield=this.byKey[hit.target]?.shield || 0;
       const n=this.applyHitState(hit);
@@ -1040,65 +1095,42 @@
       const accent=split && presentation.emphasis==='accent';
       const guardBreak=damage && previousShield>0 && hit.shield===0;
       const heavy=damage && !hit.periodic && !presentation?.collapsed && (finisher || accent || hit.crit || guardBreak);
-      const allowHold=!this.powerSave && !hit.periodic && !presentation?.collapsed && !meta.sharedBeat;
       // A deferred rage update keeps its ledger open after the heal has played.
       const painted=presentation?.support || presentation?.commit!==false;
       if(plan?.videoVfx && painted)this.vfx.markVideoHit(index);
       if(presentation?.stateOnly)return;
       const entries=plan?.byHit.get(index);
       const attacker=this.byKey[actor];
-      const screenHit=ultimate && damage && n.side!==attacker.side && index===this.impactHit;
-      const videoBeat=!!plan?.videoVfx && plan.targets.has(index);
-      if(this.impulses && ultimate && !quietSupport && !hit.periodic && !hit.auxiliary &&
-        !presentation?.collapsed && (damage ? n.side!==attacker.side : n.side===attacker.side)) {
-        const shock=split ? heavy : this.openingImpact || heavy || screenHit || videoBeat;
-        const color=split ? shock : heavy || screenHit || videoBeat ||
-          (this.openingImpact && execution.has(attacker.heroId));
-        if(shock) {
-          const group=entries?.find(entry=>entry.info.role==='group');
-          this.impulses.shockwave(clock,group ? group.info.targets.map(key=>this.byKey[key]) : [n],
-            !damage && hit.kind==='heal');
-        }
-        if(damage && color)this.impulses.chromatic(clock,n);
-        this.openingImpact=false;
-      }
-      const progression=meta.beats>1?clamp((meta.beat-1)/(meta.beats-1)):0;
+      const size=n.pose?.size ?? this.h*.204*n.depth*n.magnification;
+      const contact={
+        x:(n.pose?.x ?? (n.x+n.dx)*this.w)/this.w,
+        y:(n.pose?.y ?? (n.y+n.dy)*this.h)/this.h,
+        chest:size*.49/this.h,color:palette[element] || palette.light
+      };
+      const {hold,...pulse}=this.impactPulse(n,hit,clock,
+        {attacker,ultimate,index,meta,entries,contact,finisher,heavy,guardBreak,split,accent,quietSupport});
       if(damage){
         const source=this.byKey[hit.source] || attacker;
         const dx=(n.x-source.x)*this.w,dy=(n.y-source.y)*this.h,dist=Math.hypot(dx,dy)||1;
         const dir={x:dx/dist,y:dy/dist};
-        const requested=finisher?120:guardBreak?100:hit.crit?90:accent?85:
-          split?55+Math.round(10*progression):45+Math.round(4*progression);
-        const hold=allowHold?Math.min(requested,meta.holdLimit ?? Infinity):0;
-        this.hitstopRemaining=Math.max(this.hitstopRemaining,hold);
         const strength=hit.periodic?.34:heavy?1:light?.69:.82;
         const hue=hit.crit || guardBreak ? 'gold' : ['h01','h11'].includes(source.heroId) ? 'plum' : 'white';
         n.reaction={dir,start:this.feedbackClock,motionStart:effectClock,strength,hue};
         const sparks=this.powerSave?0:heavy?14:hit.periodic?3:light?5:8;
         this.lastImpact={actor,target:n.key,critical:!!hit.crit,finisher,guardBreak,heavy,hold,sparks,
-          localSpark:!this.powerSave,beat:meta.beat,beats:meta.beats};
+          localSpark:!this.powerSave,beat:meta.beat,beats:meta.beats,...pulse};
         if(!this.powerSave){
           const strong=finisher || hit.crit;
           const power=strong?.0192:heavy?.0136:light?.0037:ultimate?.0077:.0056;
           if(!hit.periodic && (!meta.sharedBeat || strong) && !presentation?.collapsed)
             this.camera.strike(dir,power,this.feedbackClock,!!presentation);
-          const size=n.pose?.size ?? this.h*.204*n.depth*n.magnification;
-          const x=n.pose?.x ?? (n.x+n.dx)*this.w,y=n.pose?.y ?? (n.y+n.dy)*this.h;
-          const color=palette[element] || palette.light;
-          this.bursts.push({start:this.feedbackClock,x:x/this.w,y:y/this.h,chest:size*.49/this.h,dir,color,
-            count:sparks,heavy,periodic:!!hit.periodic});
-          if(heavy && !meta.sharedBeat){
-            this.rimStart=this.feedbackClock;
-            this.rim.style.boxShadow='inset 0 0 '+(strong?3.2:1.9)+'cqw #'+color.toString(16).padStart(6,'0');
-          }
+          this.bursts.push({...contact,start:this.feedbackClock,dir,count:sparks,heavy,periodic:!!hit.periodic});
         }
       }else{
         if(hit.kind==='heal' && (!quietSupport || hit.amount>0))this.vfx?.healRing(n.key,effectClock);
-        if(finisher && allowHold && !quietSupport){
-          const hold=Math.min(100,meta.holdLimit ?? Infinity);
-          this.hitstopRemaining=Math.max(this.hitstopRemaining,hold);
+        if(finisher && pulse.flashAlpha>0){
           this.camera.strike({x:this.byKey[actor].side==='ally'?.70:-.70,y:-.52},.009,this.feedbackClock);
-          this.lastImpact={actor,target:n.key,critical:false,finisher,hold,sparks:0,beat:meta.beat,beats:meta.beats};
+          this.lastImpact={actor,target:n.key,critical:false,finisher,hold,sparks:0,beat:meta.beat,beats:meta.beats,...pulse};
         }
       }
       if(plan)this.vfx.impact(entries,effectClock,clock);
@@ -1251,6 +1283,15 @@
     }
     drawBursts(ground) {
       const ink=ground?(this.groundInk || this.ink):(this.sparkInk || this.ink),w=this.w,h=this.h;
+      if(!ground)for(const ring of this.impactRings){
+        const t=clamp((this.feedbackClock-ring.start)/impactRingMs),fade=1-t;
+        const expansion=1-fade**2.4;
+        const radius=h*((ring.heavy?.020:.014)+(ring.heavy?.080:.056)*expansion);
+        const width=h*(ring.heavy?.0066:.0046)*fade;
+        const x=ring.x*w,y=(ring.y-ring.chest)*h;
+        ink.ellipse(x,y,radius,radius,ring.color,.76*fade,width);
+        ink.ellipse(x,y,radius,radius,0xffffff,.94*fade,width*.46);
+      }
       for(const b of this.bursts){
         const t=clamp((this.feedbackClock-b.start)/contactMs),fade=1-t;
         const x=b.x*w,y=b.y*h,k=1-Math.exp(-3.5*t);
@@ -1548,12 +1589,18 @@
         this.rim.style.opacity=String(.52*(1-t));
         if(t===1)this.rimStart=null;
       }
+      if(this.flashStart!==null){
+        const t=clamp((this.feedbackClock-this.flashStart)/impactFlashMs);
+        this.impactFlash.style.opacity=String(this.flashPeak*(1-t)**1.6);
+        if(t===1){this.flashStart=null; this.flashPeak=0;}
+      }
       const rigWave=this.ultimateMotion?.node.rigPose?.groundWave!=null;
-      if(this.bursts.length || this.landings.length || this.drewBursts || rigWave){
+      if(this.bursts.length || this.impactRings.length || this.landings.length || this.drewBursts || rigWave){
         this.groundRings?.clear();this.sparks?.clear();
       }
       this.bursts=this.bursts.filter(b=>this.feedbackClock-b.start<contactMs);
-      this.drewBursts=this.bursts.length>0 || this.landings.length>0 || rigWave;
+      if(this.impactRings.length)this.impactRings=this.impactRings.filter(ring=>this.feedbackClock-ring.start<impactRingMs);
+      this.drewBursts=this.bursts.length>0 || this.impactRings.length>0 || this.landings.length>0 || rigWave;
       this.drawBursts(true);
       this.drawRigWave();
       if(this.landings.length)this.drawLandings();
@@ -1681,7 +1728,9 @@
       return {renderer:this.app?'pixi-webgl':'canvas2d',resolution:this.ratio, canvas:[this.canvas.width,this.canvas.height],
         lighting:this.lighting || null,
         camera:{zoom:this.camera.zoom,x:this.camera.x,y:this.camera.y,kick:!!this.camera.kick,focus:this.camera.focus,
-          hitstopRemaining:this.hitstopRemaining,filters:this.impulses?.inspect() || {active:[],shockwave:null,chromatic:null}},
+          hitstopRemaining:this.hitstopRemaining,filters:this.impulses?.inspect() || {active:[],shockwave:null,chromatic:null},
+          flashStart:this.flashStart,flashAlpha:Number(this.impactFlash.style.opacity),flashDuration:impactFlashMs,
+          pulseClock:this.impactRings.at(-1)?.start ?? null,ringCount:this.impactRings.length,ringDuration:impactRingMs},
         impact:this.lastImpact||null,
         cinema:{supported:this.hasCinema,impact:null},
         layers:this.app?['groundFxLayer','unitLayer','overFxLayer']:[],
@@ -1704,6 +1753,7 @@
       this.shakeBackdrop(0,0);
       this.backdropKick?.remove();
       this.rim.remove();
+      this.impactFlash.remove();
       this.observer.disconnect();
       this.vfx?.destroy();
       if(this.app) {

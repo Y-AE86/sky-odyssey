@@ -71,6 +71,18 @@
     const t=bound((value-start)/(end-start),0,1);
     return t*t*(3-2*t);
   };
+  function hash01(n){
+    n=Math.imul(n^(n>>>16),0x7feb352d);
+    n=Math.imul(n^(n>>>15),0x846ca68b);
+    return ((n^(n>>>16))>>>0)/0x100000000;
+  }
+  function mixTint(tint,target,ratio){
+    const channel=shift=>{
+      const value=(tint>>>shift)&255;
+      return Math.round(value+(target-value)*ratio);
+    };
+    return (channel(16)<<16)|(channel(8)<<8)|channel(0);
+  }
   function integerParts(amount,slots) {
     const weight=slots.reduce((sum,slot)=>sum+slot.weight,0);
     const rest=amount-slots.length;
@@ -208,6 +220,7 @@
       this.artTextures=new Map();
       this.active=new Set();
       this.embers=new Set();
+      this.emberBurstSequence=0;
       this.flights=new Set();
       this.statuses=new Map();
       this.last=null;
@@ -925,6 +938,7 @@
       info.scale=scale; info.angle=rotation;
     }
     spawnEmbers(entry,time,w,h){
+      const sequence=++this.emberBurstSequence;
       entry.emberPending=false;
       if(!this.emberTexture){
         const canvas=document.createElement('canvas');
@@ -946,18 +960,24 @@
       const count=entry.support ? 14 : entry.atlas.layout.mode==='group' ? 22 : 18;
       const view=new P.Container();
       view.eventMode='none';
-      const shift=(1+this.nodes[info.actor].slot)*.63+info.hitIndex*.41;
+      const slot=this.nodes[info.actor].slot;
+      const shift=(1+slot)*.63+info.hitIndex*.41;
+      const seed=(Math.imul(sequence,0x9e3779b1)+Math.imul(slot,0x85ebca6b)+Math.imul(info.hitIndex,0xc2b2ae35))>>>0;
+      const highlightTint=caster.element==='ink' ? 0xe8c8ff : mixTint(tint,255,.35);
+      const darkTint=caster.element==='ink' ? 0x7a4bb8 : mixTint(tint,0,.42);
       const particles=Array.from({length:count},(_,index)=>{
-        // Golden-angle spacing and analytic variation are independent of both RNG streams.
-        const angle=shift+index*2.39996;
-        const spread=.76+.24*Math.sin(index*5.74+shift);
+        const h1=hash01(index*7+13+seed), h2=hash01(index*11+57+seed);
+        const h3=hash01(index*17+331+seed);
+        const angle=shift+index*2.39996+(h1-.5)*1.8;
+        const spread=.35+h2*.95;
+        const lifeSec=.55+h3*.4;
         const x=Math.cos(angle), y=Math.sin(angle);
         const light=lightSprite(this.emberTexture);
-        light.tint=tint; light.visible=false;
+        light.visible=false;
         view.addChild(light);
-        return {light,x,y,spread,delay:(index*31)%94,size:4+spread*6,phase:index*1.93};
+        return {light,x,y,spread,delay:(index*31)%94,size:4+spread*6,lifeSec};
       });
-      const burst={key:info.key,actor:info.actor,count,tint,visible:0,view,particles,
+      const burst={key:info.key,actor:info.actor,count,tint,highlightTint,darkTint,visible:0,view,particles,
         x:sprite.x/w,y:sprite.y/h,startedAt:time,atlasEndedAt:null,remainingMs:null};
       entry.emberBurst=burst;
       this.embers.add(burst);
@@ -965,7 +985,7 @@
     }
     drawEmbers(time,w,h){
       for(const burst of this.embers){
-        const {atlasEndedAt,particles,startedAt}=burst;
+        const {atlasEndedAt,particles,startedAt,highlightTint,darkTint}=burst;
         const tail=atlasEndedAt===null ? 0 : bound((time-atlasEndedAt)/emberTailMs,0,1);
         burst.remainingMs=atlasEndedAt===null ? null : emberTailMs*(1-tail);
         if(tail>=1){this.removeEmbers(burst);continue;}
@@ -973,14 +993,24 @@
         const age=time-startedAt;
         let visible=0;
         burst.view.position.set(burst.x*w,burst.y*h);
-        for(const {light,x,y,spread,delay,size,phase} of particles){
+        for(const {light,x,y,spread,delay,size,lifeSec} of particles){
           if(age<delay)continue;
-          const t=(age-delay)/1000, travel=1-Math.exp(-3.5*t);
+          const t=(age-delay)/1000;
+          const k=bound(1-t/lifeSec,0,1);
+          if(k<=0){light.visible=false;continue;}
+          const decay=Math.exp(-3.5*t), travel=1-decay;
           light.position.set(h*x*spread*(.039+.16*travel),
             h*(y*spread*(.029+.102*travel)-.038*t+.016*t*t));
-          const scale=h*size*1.35/(720*24);
-          light.scale.set(scale*(1-.34*tail)*(1-.22*Math.abs(y)),scale*(1-.37*tail));
-          light.alpha=envelope*smooth(0,.065,t)*Math.min(1,.945+.35*Math.sin(17*t+phase));
+          const vx=h*x*spread*.16*3.5*decay;
+          const vy=h*(y*spread*.102*3.5*decay-.038+.032*t);
+          const sp=Math.hypot(vx,vy);
+          const stretch=1+Math.min(sp*.004,3.2);
+          light.rotation=Math.atan2(vy,vx);
+          const baseScale=h*size*1.35/(720*24);
+          const sizeScale=baseScale*(.35+.65*k);
+          light.scale.set(sizeScale*stretch,sizeScale);
+          light.alpha=envelope*smooth(0,.065,t)*Math.min(1,k*1.8);
+          light.tint=k>.72 ? 0xffffff : k>.42 ? highlightTint : darkTint;
           light.visible=true;
           visible++;
         }

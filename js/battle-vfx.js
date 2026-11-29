@@ -8,16 +8,27 @@
   const comboVideo=(cues,weights,stagger)=>({
     duration:videoDefaults.duration,beats:cues,presentation:{cues,weights,stagger}
   });
+  const supportVideo=(beats,applyAt,opacity,rageAt)=>({
+    duration:videoDefaults.duration,beats,support:{applyAt,opacity,rageAt}
+  });
   const vfxVideoSpecs={
     h01:{...videoDefaults,earlyFinish:true,presentation:{
       cues:[240,370,880,1020,1160,1300,1760,1900,2060], weights:[7,8,9,10,11,11,12,14,18],
       stagger:0, accent:1020
     }},
     h02:comboVideo([900,1200,1500,1950],[16,18,22,44],25),
+    h03:supportVideo([1000,1800],1000,.34),
+    h04:supportVideo([1100,1750],1750,.29),
+    h05:{...videoDefaults,beats:[350,850,1350,2150],earlyFinish:true,presentation:{
+      shotOffsets:[-60,-30,0],weights:[21,29,50],finalWeights:[17,23,60]
+    }},
+    h06:comboVideo([950,1120,1280,1460,1640,1850],[10,11,13,16,19,31],0),
+    h07:comboVideo([950,1250,1550,2050],[16,18,22,44],25),
     h08:{...videoDefaults,beats:[200,1020,1860],presentation:{
       cues:[200,540,960,1180,1560,1880], weights:[11,12,14,15,16,32], stagger:35
     }},
     h09:comboVideo([950,1280,1600,1980],[16,18,22,44],25),
+    h10:supportVideo([1000,1450,2000],1000,.34,2000),
     h11:comboVideo([900,1120,1340,1560,1780,2050],[11,12,13,15,17,32],35)
   };
   const videoKeyVertex=`
@@ -301,10 +312,35 @@
       layer.addChild(sprite,next);
       return entry;
     }
+    supportPlan(action,targets,legacyDue,{applyAt,rageAt}){
+      const events=[];
+      action.hits.forEach((hit,index)=>{
+        // Periodic damage stays behind the actual support wave, without
+        // contributing to its heal or shield total.
+        if(!targets.has(index)){
+          events.push({due:Math.max(applyAt+36,legacyDue[index]),hit,index,commit:true,count:false,support:true});
+          return;
+        }
+        const delayRage=rageAt!==undefined && hit.target!==action.actor &&
+          hit.rage!==this.nodes[hit.target].rage;
+        const {rage,...early}=hit;
+        events.push({due:applyAt,hit:delayRage?early:hit,index,commit:!delayRage,count:hit.amount>0,support:true});
+        if(delayRage){
+          // Keep the original hit pending until its deferred rage is applied.
+          // A video interruption can then reconcile that original snapshot.
+          events.push({due:rageAt,hit:{...hit,amount:0},index,commit:true,count:false,support:true,stateOnly:true});
+        }
+      });
+      events.sort((a,b)=>a.due-b.due || a.index-b.index);
+      return {events,interrupted:false,support:true};
+    }
     presentationPlan(action,targets,legacyDue){
       const heroId=this.nodes[action.actor].heroId;
-      const design=vfxVideoSpecs[heroId]?.presentation;
+      const spec=vfxVideoSpecs[heroId];
+      if(spec?.support)return this.supportPlan(action,targets,legacyDue,spec.support);
+      const design=spec?.presentation;
       if(!design)return null;
+      const perShot=!!design.shotOffsets;
       const groups=new Map(), events=[], commits=new Map(), starts=new Map();
       for(const [index,target] of targets){
         if(!groups.has(target))groups.set(target,{order:groups.size,positive:[]});
@@ -313,9 +349,22 @@
       }
       for(const {order,positive} of groups.values()){
         if(!positive.length)continue;
-        const offset=order*design.stagger;
-        const cues=design.cues.map((base,i)=>({base,due:base+offset,weight:design.weights[i]}));
-        const divided=divideCues(positive,cues);
+        let divided;
+        if(perShot){
+          // Keep a burst on each engine shot's own beat, even when targets repeat.
+          divided=positive.map(entry=>{
+            const weights=legacyDue[entry.index]===spec.beats.at(-1)?design.finalWeights:design.weights;
+            const slots=design.shotOffsets.map((offset,i)=>{
+              const due=legacyDue[entry.index]+offset;
+              return {base:due,due,weight:weights[i]};
+            });
+            return divideCues([entry],slots)[0];
+          });
+        }else{
+          const offset=order*design.stagger;
+          const cues=design.cues.map((base,i)=>({base,due:base+offset,weight:design.weights[i]}));
+          divided=divideCues(positive,cues);
+        }
         const pieces=[];
         positive.forEach(({index,hit},i)=>{
           const slots=divided[i], amounts=integerParts(hit.amount,slots);
@@ -326,7 +375,7 @@
             const amount=amounts[j];
             const commit=j===slots.length-1;
             remaining-=amount;
-            const display=commit ? {...hit,amount,crit:false} :
+            const display=commit ? {...hit,amount,crit:perShot && !!hit.crit} :
               {...visible,amount,hp:hit.hp+remaining,crit:false};
             pieces.push({due:slot.due,hit:display,index,commit,count:true,
               emphasis:slot.base===design.accent?'accent':'light'});
@@ -335,12 +384,12 @@
         });
         // Preserve the number of actual criticals, placing their presentation marks
         // on the target's closing beats without changing the real hit snapshots.
-        const criticals=positive.filter(({hit})=>hit.crit).length;
+        const criticals=perShot ? 0 : positive.filter(({hit})=>hit.crit).length;
         if(criticals)for(const event of pieces.slice(-criticals))event.hit.crit=true;
         pieces.forEach((event,part)=>{
           event.part=part;
           event.parts=pieces.length;
-          event.targetFinisher=part===pieces.length-1;
+          event.targetFinisher=part===pieces.length-1 && (!perShot || event.hit.hp===0);
         });
         events.push(...pieces);
       }
@@ -354,7 +403,8 @@
         const group=groups.get(hit.target);
         let due;
         if(targets.has(index)){
-          if(design.stagger)due=design.cues.at(-1)+group.order*design.stagger;
+          if(perShot)due=legacyDue[index];
+          else if(design.stagger)due=design.cues.at(-1)+group.order*design.stagger;
           else{
             const following=group.positive.find(entry=>entry.index>index);
             const next=following ? starts.get(following.index) : null;
@@ -376,6 +426,7 @@
       const finisher=events.findLast(event=>event.count);
       if(finisher){
         finisher.finisher=true;
+        finisher.targetFinisher=true;
         finisher.emphasis='final';
       }
       return {events,interrupted:false};
@@ -591,7 +642,10 @@
       // A cold decoder can first present after media time zero. Start the
       // entrance from that real frame but keep the exit anchored to the clip.
       const fadeInAge=(mediaTime-active.firstMediaTime)*1000;
-      active.alpha=shader.uniforms.uAlpha=smooth(0,80,fadeInAge)*(1-smooth(spec.duration-420,spec.duration,age));
+      const support=spec.support;
+      const glow=support ? support.opacity*(.78+.22*Math.max(...spec.beats.map(beat=>
+        1-smooth(0,230,Math.abs(age-beat))))) : 1;
+      active.alpha=shader.uniforms.uAlpha=glow*smooth(0,80,fadeInAge)*(1-smooth(spec.duration-420,spec.duration,age));
       this.screenLayer.visible=mesh.visible=active.alpha>.002;
     }
     impact(entries,clock,time){

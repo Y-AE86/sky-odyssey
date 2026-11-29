@@ -1,0 +1,165 @@
+{
+  "pass": true,
+  "h05": {
+    "repeatedParts": [
+      {
+        "due": 290,
+        "amount": 15
+      },
+      {
+        "due": 320,
+        "amount": 21
+      },
+      {
+        "due": 350,
+        "amount": 35
+      },
+      {
+        "due": 790,
+        "amount": 24
+      },
+      {
+        "due": 820,
+        "amount": 32
+      },
+      {
+        "due": 850,
+        "amount": 55
+      },
+      {
+        "due": 1290,
+        "amount": 24
+      },
+      {
+        "due": 1320,
+        "amount": 32
+      },
+      {
+        "due": 1350,
+        "amount": 55
+      },
+      {
+        "due": 2090,
+        "amount": 19
+      },
+      {
+        "due": 2120,
+        "amount": 26
+      },
+      {
+        "due": 2150,
+        "amount": 66
+      }
+    ],
+    "mixedMain": [
+      [
+        "e0",
+        350,
+        true
+      ],
+      [
+        "e4",
+        850,
+        false
+      ],
+      [
+        "e0",
+        1350,
+        false
+      ],
+      [
+        "e4",
+        2150,
+        true
+      ]
+    ],
+    "zeroAndReflection": [
+      {
+        "due": 350,
+        "target": "e0",
+        "amount": 0
+      },
+      {
+        "due": 374,
+        "target": "a0",
+        "amount": 33
+      },
+      {
+        "due": 850,
+        "target": "e0",
+        "amount": 0
+      },
+      {
+        "due": 874,
+        "target": "a0",
+        "amount": 33
+      },
+      {
+        "due": 1350,
+        "target": "e0",
+        "amount": 0
+      },
+      {
+        "due": 1374,
+        "target": "a0",
+        "amount": 33
+      },
+      {
+        "due": 2150,
+        "target": "e0",
+        "amount": 0
+      },
+      {
+        "due": 2174,
+        "target": "a0",
+        "amount": 33
+      }
+    ],
+    "casterEvents": [
+      {
+        "due": 374,
+        "periodic": false,
+        "hp": 1489
+      },
+      {
+        "due": 2174,
+        "periodic": true,
+        "hp": 1464
+      }
+    ],
+    "death": [
+      350,
+      374
+    ]
+  },
+  "h06": {
+    "cues": [
+      950,
+      1120,
+      1280,
+      1460,
+      1640,
+      1850
+    ],
+    "heal": {
+      "due": 1958,
+      "amount": 158,
+      "counts": false
+    }
+  },
+  "h07": {
+    "parts": 24,
+    "commits": [
+      2050,
+      2075,
+      2100,
+      2125,
+      2150,
+      2175
+    ],
+    "freezes": [
+      "e0",
+      "e3"
+    ]
+  }
+}

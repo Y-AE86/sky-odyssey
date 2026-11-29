@@ -1,0 +1,283 @@
+{
+  "name": "power",
+  "stage": {
+    "x": 0,
+    "y": 0,
+    "width": 1280,
+    "height": 720,
+    "dpr": 1,
+    "transform": "none",
+    "safeLeft": 0,
+    "safeRight": 0,
+    "vw": 1280,
+    "vh": 720
+  },
+  "rate": 1,
+  "renderer": "pixi-webgl",
+  "resolution": 1,
+  "fallback": true,
+  "lobbyNewRequests": 0,
+  "requestedDomains": [],
+  "requestedClips": [],
+  "crackRequests": 0,
+  "weapons": null,
+  "rally": {
+    "h05": {
+      "fallback": true,
+      "ledger": {
+        "seen": 4,
+        "engine": 4,
+        "count": 0,
+        "counter": [
+          "1 HIT",
+          "2 HITS",
+          "3 HITS",
+          "4 HITS"
+        ],
+        "values": [
+          119,
+          234,
+          351,
+          470
+        ],
+        "targets": [
+          {
+            "key": "e1",
+            "amount": 119,
+            "final": {
+              "hp": 26533,
+              "shield": 0,
+              "rage": 27,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 0,
+                "burn": 0
+              }
+            },
+            "parts": []
+          },
+          {
+            "key": "e0",
+            "amount": 115,
+            "final": {
+              "hp": 4385,
+              "shield": 0,
+              "rage": 27,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 0,
+                "burn": 0
+              }
+            },
+            "parts": []
+          },
+          {
+            "key": "e2",
+            "amount": 236,
+            "final": {
+              "hp": 4264,
+              "shield": 0,
+              "rage": 36,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 0,
+                "burn": 0
+              }
+            },
+            "parts": []
+          }
+        ],
+        "healing": [],
+        "committed": [
+          {
+            "index": 0,
+            "kind": "damage",
+            "amount": 119,
+            "collapsed": false,
+            "target": "e1",
+            "source": "a0"
+          },
+          {
+            "index": 1,
+            "kind": "damage",
+            "amount": 115,
+            "collapsed": false,
+            "target": "e0",
+            "source": "a0"
+          },
+          {
+            "index": 2,
+            "kind": "damage",
+            "amount": 117,
+            "collapsed": false,
+            "target": "e2",
+            "source": "a0"
+          },
+          {
+            "index": 3,
+            "kind": "damage",
+            "amount": 119,
+            "collapsed": false,
+            "target": "e2",
+            "source": "a0"
+          }
+        ]
+      }
+    }
+  },
+  "shots": {
+    "cinema-fallback": {
+      "time": 2573.4,
+      "supported": false,
+      "fx": null,
+      "media": null,
+      "domain": null,
+      "shatter": false,
+      "cut": null,
+      "active": [
+        {
+          "hero": "h05",
+          "role": "projectile",
+          "frame": 3,
+          "source": "png",
+          "cinemaScale": 1,
+          "finisher": false,
+          "target": "e1",
+          "impactAt": 2573.4
+        },
+        {
+          "hero": "h05",
+          "role": "projectile",
+          "frame": 1,
+          "source": "png",
+          "cinemaScale": 1,
+          "finisher": false,
+          "target": "e0",
+          "impactAt": null
+        },
+        {
+          "hero": "h05",
+          "role": "projectile",
+          "frame": 0,
+          "source": "png",
+          "cinemaScale": 1,
+          "finisher": false,
+          "target": "e2",
+          "impactAt": null
+        }
+      ],
+      "hud": {
+        "flags": 12,
+        "float": 1,
+        "total": "119",
+        "combo": "1 HIT",
+        "cards": 6
+      },
+      "filters": [],
+      "procedural": [],
+      "layering": null,
+      "gauges": [
+        {
+          "target": "a3",
+          "x": 288,
+          "y": 231.68073998490564,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e3",
+          "x": 1002.24,
+          "y": 231.75162745263157,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e0",
+          "x": 711.68,
+          "y": 236.64993353142856,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a0",
+          "x": 494.08000000000004,
+          "y": 254.92736292250126,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a4",
+          "x": 208.64000000000001,
+          "y": 322.4065103323944,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e4",
+          "x": 1040.6399999999999,
+          "y": 322.17388893308413,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a1",
+          "x": 414.72,
+          "y": 346.16651033239447,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e1",
+          "x": 870.2161872442393,
+          "y": 275.30729134136203,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a5",
+          "x": 129.28,
+          "y": 413.07045276149387,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e5",
+          "x": 1104.6399999999999,
+          "y": 413.0882869894737,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a2",
+          "x": 335.36,
+          "y": 436.75749734664373,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e2",
+          "x": 944.64,
+          "y": 436.68083053714287,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        }
+      ],
+      "numberField": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "labels": []
+    }
+  },
+  "embedded": null,
+  "offlineActorPacks": [],
+  "errors": []
+}

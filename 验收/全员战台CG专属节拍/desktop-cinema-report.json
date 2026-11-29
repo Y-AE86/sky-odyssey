@@ -1,0 +1,6217 @@
+{
+  "name": "desktop",
+  "stage": {
+    "x": 0,
+    "y": 0,
+    "width": 1280,
+    "height": 720,
+    "dpr": 1,
+    "transform": "none",
+    "safeLeft": 0,
+    "safeRight": 0,
+    "vw": 1280,
+    "vh": 720
+  },
+  "rate": 1,
+  "renderer": "pixi-webgl",
+  "resolution": 1,
+  "lobbyNewRequests": 0,
+  "requestedDomains": [
+    "domain_h03.png",
+    "domain_h04.png",
+    "domain_h05.png",
+    "domain_h06.png",
+    "domain_h07.png",
+    "domain_h10.png"
+  ],
+  "requestedClips": [
+    "vfx_h03.mp4",
+    "vfx_h04.mp4",
+    "vfx_h05.mp4",
+    "vfx_h06.mp4",
+    "vfx_h07.mp4",
+    "vfx_h10.mp4"
+  ],
+  "crackRequests": 0,
+  "weapons": null,
+  "rally": {
+    "h05": {
+      "cut": {
+        "bounds": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "stage": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "media": "ultimate",
+        "video": {
+          "name": "ult_h05.mp4",
+          "duration": 3.041995,
+          "muted": false,
+          "resolution": [
+            1280,
+            720
+          ],
+          "audioBytes": 12421
+        },
+        "canvasBackground": "url(\"http://127.0.0.1:61687/assets/scenes/bg_battle_boss.png\")",
+        "sides": [
+          {
+            "matte": true,
+            "mask": "none"
+          }
+        ]
+      },
+      "domain": {
+        "duration": 2893.2,
+        "fade": 333.40000000000055,
+        "source": {
+          "id": "h05",
+          "phase": "active",
+          "size": [
+            1672,
+            941
+          ],
+          "source": "domain_h05.png",
+          "bounds": [
+            0,
+            0,
+            1280,
+            720
+          ],
+          "opacity": 0,
+          "sizing": "cover",
+          "zoom": 1
+        },
+        "cutinCount": 14
+      },
+      "video": {
+        "rate": 1,
+        "wall": 2867,
+        "aligned": [
+          {
+            "index": 0,
+            "due": 290,
+            "presented": 292,
+            "offset": 2,
+            "amount": 25,
+            "target": "e1",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 0,
+            "due": 320,
+            "presented": 333,
+            "offset": 13,
+            "amount": 35,
+            "target": "e1",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 0,
+            "due": 350,
+            "presented": 375,
+            "offset": 25,
+            "amount": 59,
+            "target": "e1",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 1,
+            "due": 790,
+            "presented": 792,
+            "offset": 2,
+            "amount": 25,
+            "target": "e0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 1,
+            "due": 820,
+            "presented": 833,
+            "offset": 13,
+            "amount": 33,
+            "target": "e0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 1,
+            "due": 850,
+            "presented": 875,
+            "offset": 25,
+            "amount": 57,
+            "target": "e0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 2,
+            "due": 1290,
+            "presented": 1292,
+            "offset": 2,
+            "amount": 25,
+            "target": "e2",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 2,
+            "due": 1320,
+            "presented": 1333,
+            "offset": 13,
+            "amount": 34,
+            "target": "e2",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 2,
+            "due": 1350,
+            "presented": 1375,
+            "offset": 25,
+            "amount": 58,
+            "target": "e2",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 3,
+            "due": 2090,
+            "presented": 2125,
+            "offset": 35,
+            "amount": 21,
+            "target": "e2",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 3,
+            "due": 2120,
+            "presented": 2125,
+            "offset": 5,
+            "amount": 28,
+            "target": "e2",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 3,
+            "due": 2150,
+            "presented": 2167,
+            "offset": 17,
+            "amount": 70,
+            "target": "e2",
+            "finisher": true,
+            "stateOnly": false
+          }
+        ],
+        "ledger": {
+          "seen": 12,
+          "engine": 4,
+          "count": 12,
+          "counter": [
+            "1 HIT",
+            "2 HITS",
+            "3 HITS",
+            "4 HITS",
+            "5 HITS",
+            "6 HITS",
+            "7 HITS",
+            "8 HITS",
+            "9 HITS",
+            "10 HITS",
+            "11 HITS",
+            "12 HITS"
+          ],
+          "values": [
+            25,
+            60,
+            119,
+            144,
+            177,
+            234,
+            259,
+            293,
+            351,
+            372,
+            400,
+            470
+          ],
+          "targets": [
+            {
+              "key": "e1",
+              "amount": 119,
+              "final": {
+                "hp": 26533,
+                "shield": 0,
+                "rage": 27,
+                "status": {
+                  "freeze": 0,
+                  "curse": 0,
+                  "breakArmor": 0,
+                  "encourage": 0,
+                  "burn": 0
+                }
+              },
+              "parts": [
+                {
+                  "index": 0,
+                  "part": 0,
+                  "due": 290,
+                  "amount": 25,
+                  "hp": 26627,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 0,
+                  "part": 1,
+                  "due": 320,
+                  "amount": 35,
+                  "hp": 26592,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 0,
+                  "part": 2,
+                  "due": 350,
+                  "amount": 59,
+                  "hp": 26533,
+                  "crit": true,
+                  "commit": true,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                }
+              ]
+            },
+            {
+              "key": "e0",
+              "amount": 115,
+              "final": {
+                "hp": 4385,
+                "shield": 0,
+                "rage": 27,
+                "status": {
+                  "freeze": 0,
+                  "curse": 0,
+                  "breakArmor": 0,
+                  "encourage": 0,
+                  "burn": 0
+                }
+              },
+              "parts": [
+                {
+                  "index": 1,
+                  "part": 0,
+                  "due": 790,
+                  "amount": 25,
+                  "hp": 4475,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 1,
+                  "part": 1,
+                  "due": 820,
+                  "amount": 33,
+                  "hp": 4442,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 1,
+                  "part": 2,
+                  "due": 850,
+                  "amount": 57,
+                  "hp": 4385,
+                  "crit": false,
+                  "commit": true,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                }
+              ]
+            },
+            {
+              "key": "e2",
+              "amount": 236,
+              "final": {
+                "hp": 4264,
+                "shield": 0,
+                "rage": 36,
+                "status": {
+                  "freeze": 0,
+                  "curse": 0,
+                  "breakArmor": 0,
+                  "encourage": 0,
+                  "burn": 0
+                }
+              },
+              "parts": [
+                {
+                  "index": 2,
+                  "part": 0,
+                  "due": 1290,
+                  "amount": 25,
+                  "hp": 4475,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 2,
+                  "part": 1,
+                  "due": 1320,
+                  "amount": 34,
+                  "hp": 4441,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 2,
+                  "part": 2,
+                  "due": 1350,
+                  "amount": 58,
+                  "hp": 4383,
+                  "crit": false,
+                  "commit": true,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 3,
+                  "part": 3,
+                  "due": 2090,
+                  "amount": 21,
+                  "hp": 4362,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 3,
+                  "part": 4,
+                  "due": 2120,
+                  "amount": 28,
+                  "hp": 4334,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 3,
+                  "part": 5,
+                  "due": 2150,
+                  "amount": 70,
+                  "hp": 4264,
+                  "crit": false,
+                  "commit": true,
+                  "finisher": true,
+                  "emphasis": "final",
+                  "feedback": {
+                    "wave": true,
+                    "split": true,
+                    "stop": 72
+                  }
+                }
+              ]
+            }
+          ],
+          "healing": [],
+          "committed": [
+            {
+              "index": 0,
+              "kind": "damage",
+              "amount": 59,
+              "collapsed": false,
+              "target": "e1",
+              "source": "a0"
+            },
+            {
+              "index": 1,
+              "kind": "damage",
+              "amount": 57,
+              "collapsed": false,
+              "target": "e0",
+              "source": "a0"
+            },
+            {
+              "index": 2,
+              "kind": "damage",
+              "amount": 58,
+              "collapsed": false,
+              "target": "e2",
+              "source": "a0"
+            },
+            {
+              "index": 3,
+              "kind": "damage",
+              "amount": 70,
+              "collapsed": false,
+              "target": "e2",
+              "source": "a0"
+            }
+          ]
+        },
+        "firstAlpha": 0.5312194372019688,
+        "lastAlpha": 0.052511433226918536,
+        "framesUploaded": 68,
+        "lastMedia": 2.833333
+      }
+    },
+    "h06": {
+      "cut": {
+        "bounds": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "stage": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "media": "ultimate",
+        "video": {
+          "name": "ult_h06.mp4",
+          "duration": 3.041995,
+          "muted": false,
+          "resolution": [
+            1280,
+            720
+          ],
+          "audioBytes": 12497
+        },
+        "canvasBackground": "url(\"http://127.0.0.1:61687/assets/scenes/bg_battle_boss.png\")",
+        "sides": [
+          {
+            "matte": true,
+            "mask": "none"
+          }
+        ]
+      },
+      "domain": {
+        "duration": 2920.000000000001,
+        "fade": 320,
+        "source": {
+          "id": "h06",
+          "phase": "active",
+          "size": [
+            1672,
+            941
+          ],
+          "source": "domain_h06.png",
+          "bounds": [
+            0,
+            0,
+            1280,
+            720
+          ],
+          "opacity": 0,
+          "sizing": "cover",
+          "zoom": 1
+        },
+        "cutinCount": 12
+      },
+      "video": {
+        "rate": 1,
+        "wall": 2880,
+        "aligned": [
+          {
+            "index": 0,
+            "due": 950,
+            "presented": 958,
+            "offset": 8,
+            "amount": 44,
+            "target": "e3",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 0,
+            "due": 1120,
+            "presented": 1125,
+            "offset": 5,
+            "amount": 48,
+            "target": "e3",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 0,
+            "due": 1280,
+            "presented": 1292,
+            "offset": 12,
+            "amount": 56,
+            "target": "e3",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 0,
+            "due": 1460,
+            "presented": 1500,
+            "offset": 40,
+            "amount": 69,
+            "target": "e3",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 0,
+            "due": 1640,
+            "presented": 1667,
+            "offset": 27,
+            "amount": 82,
+            "target": "e3",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 0,
+            "due": 1850,
+            "presented": 1875,
+            "offset": 25,
+            "amount": 133,
+            "target": "e3",
+            "finisher": true,
+            "stateOnly": false
+          }
+        ],
+        "ledger": {
+          "seen": 7,
+          "engine": 2,
+          "count": 6,
+          "counter": [
+            "1 HIT",
+            "2 HITS",
+            "3 HITS",
+            "4 HITS",
+            "5 HITS",
+            "6 HITS"
+          ],
+          "values": [
+            44,
+            92,
+            148,
+            217,
+            299,
+            432
+          ],
+          "targets": [
+            {
+              "key": "e3",
+              "amount": 432,
+              "final": {
+                "hp": 4068,
+                "shield": 0,
+                "rage": 27,
+                "status": {
+                  "freeze": 0,
+                  "curse": 0,
+                  "breakArmor": 0,
+                  "encourage": 0,
+                  "burn": 0
+                }
+              },
+              "parts": [
+                {
+                  "index": 0,
+                  "part": 0,
+                  "due": 950,
+                  "amount": 44,
+                  "hp": 4456,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 0,
+                  "part": 1,
+                  "due": 1120,
+                  "amount": 48,
+                  "hp": 4408,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 0,
+                  "part": 2,
+                  "due": 1280,
+                  "amount": 56,
+                  "hp": 4352,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 0,
+                  "part": 3,
+                  "due": 1460,
+                  "amount": 69,
+                  "hp": 4283,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 0,
+                  "part": 4,
+                  "due": 1640,
+                  "amount": 82,
+                  "hp": 4201,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 0,
+                  "part": 5,
+                  "due": 1850,
+                  "amount": 133,
+                  "hp": 4068,
+                  "crit": false,
+                  "commit": true,
+                  "finisher": true,
+                  "emphasis": "final",
+                  "feedback": {
+                    "wave": true,
+                    "split": true,
+                    "stop": 72
+                  }
+                }
+              ]
+            }
+          ],
+          "healing": [
+            {
+              "amount": 173,
+              "due": 1958,
+              "target": "a1",
+              "before": {
+                "hp": 3300,
+                "shield": 0,
+                "rage": 0,
+                "status": {
+                  "freeze": 0,
+                  "curse": 0,
+                  "breakArmor": 0,
+                  "encourage": 0,
+                  "burn": 0
+                }
+              },
+              "after": {
+                "hp": 3473,
+                "shield": 0,
+                "rage": 0,
+                "status": {
+                  "freeze": 0,
+                  "curse": 0,
+                  "breakArmor": 0,
+                  "encourage": 0,
+                  "burn": 0
+                }
+              }
+            }
+          ],
+          "committed": [
+            {
+              "index": 0,
+              "kind": "damage",
+              "amount": 133,
+              "collapsed": false,
+              "target": "e3",
+              "source": "a1"
+            },
+            {
+              "index": 1,
+              "kind": "heal",
+              "amount": 173,
+              "collapsed": false,
+              "target": "a1"
+            }
+          ]
+        },
+        "firstAlpha": 0.5312194372019688,
+        "lastAlpha": 0.052511433226918536,
+        "framesUploaded": 68,
+        "lastMedia": 2.833333
+      }
+    },
+    "h07": {
+      "cut": {
+        "bounds": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "stage": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "media": "ultimate",
+        "video": {
+          "name": "ult_h07.mp4",
+          "duration": 5.041667,
+          "muted": false,
+          "resolution": [
+            1280,
+            720
+          ],
+          "audioBytes": 12346
+        },
+        "canvasBackground": "url(\"http://127.0.0.1:61687/assets/scenes/bg_battle_boss.png\")",
+        "sides": [
+          {
+            "matte": true,
+            "mask": "none"
+          }
+        ]
+      },
+      "domain": {
+        "duration": 2919.8999999999996,
+        "fade": 333.39999999999964,
+        "source": {
+          "id": "h07",
+          "phase": "active",
+          "size": [
+            1672,
+            941
+          ],
+          "source": "domain_h07.png",
+          "bounds": [
+            0,
+            0,
+            1280,
+            720
+          ],
+          "opacity": 0,
+          "sizing": "cover",
+          "zoom": 1
+        },
+        "cutinCount": 11
+      },
+      "video": {
+        "rate": 1,
+        "wall": 2880,
+        "aligned": [
+          {
+            "index": 0,
+            "due": 950,
+            "presented": 958,
+            "offset": 8,
+            "amount": 18,
+            "target": "e0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 1,
+            "due": 975,
+            "presented": 1000,
+            "offset": 25,
+            "amount": 17,
+            "target": "e1",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 2,
+            "due": 1000,
+            "presented": 1000,
+            "offset": 0,
+            "amount": 19,
+            "target": "e2",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 3,
+            "due": 1025,
+            "presented": 1042,
+            "offset": 17,
+            "amount": 17,
+            "target": "e3",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 4,
+            "due": 1050,
+            "presented": 1083,
+            "offset": 33,
+            "amount": 17,
+            "target": "e4",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 5,
+            "due": 1075,
+            "presented": 1083,
+            "offset": 8,
+            "amount": 18,
+            "target": "e5",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 0,
+            "due": 1250,
+            "presented": 1250,
+            "offset": 0,
+            "amount": 20,
+            "target": "e0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 1,
+            "due": 1275,
+            "presented": 1292,
+            "offset": 17,
+            "amount": 19,
+            "target": "e1",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 2,
+            "due": 1300,
+            "presented": 1333,
+            "offset": 33,
+            "amount": 21,
+            "target": "e2",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 3,
+            "due": 1325,
+            "presented": 1333,
+            "offset": 8,
+            "amount": 20,
+            "target": "e3",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 4,
+            "due": 1350,
+            "presented": 1375,
+            "offset": 25,
+            "amount": 19,
+            "target": "e4",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 5,
+            "due": 1375,
+            "presented": 1375,
+            "offset": 0,
+            "amount": 20,
+            "target": "e5",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 0,
+            "due": 1550,
+            "presented": 1583,
+            "offset": 33,
+            "amount": 25,
+            "target": "e0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 1,
+            "due": 1575,
+            "presented": 1583,
+            "offset": 8,
+            "amount": 23,
+            "target": "e1",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 2,
+            "due": 1600,
+            "presented": 1625,
+            "offset": 25,
+            "amount": 26,
+            "target": "e2",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 3,
+            "due": 1625,
+            "presented": 1625,
+            "offset": 0,
+            "amount": 24,
+            "target": "e3",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 4,
+            "due": 1650,
+            "presented": 1667,
+            "offset": 17,
+            "amount": 22,
+            "target": "e4",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 5,
+            "due": 1675,
+            "presented": 1708,
+            "offset": 33,
+            "amount": 25,
+            "target": "e5",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 0,
+            "due": 2050,
+            "presented": 2083,
+            "offset": 33,
+            "amount": 49,
+            "target": "e0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 1,
+            "due": 2075,
+            "presented": 2083,
+            "offset": 8,
+            "amount": 44,
+            "target": "e1",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 2,
+            "due": 2100,
+            "presented": 2125,
+            "offset": 25,
+            "amount": 51,
+            "target": "e2",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 3,
+            "due": 2125,
+            "presented": 2125,
+            "offset": 0,
+            "amount": 47,
+            "target": "e3",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 4,
+            "due": 2150,
+            "presented": 2167,
+            "offset": 17,
+            "amount": 44,
+            "target": "e4",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 5,
+            "due": 2175,
+            "presented": 2208,
+            "offset": 33,
+            "amount": 48,
+            "target": "e5",
+            "finisher": true,
+            "stateOnly": false
+          }
+        ],
+        "ledger": {
+          "seen": 24,
+          "engine": 6,
+          "count": 24,
+          "counter": [
+            "1 HIT",
+            "2 HITS",
+            "3 HITS",
+            "4 HITS",
+            "5 HITS",
+            "6 HITS",
+            "7 HITS",
+            "8 HITS",
+            "9 HITS",
+            "10 HITS",
+            "11 HITS",
+            "12 HITS",
+            "13 HITS",
+            "14 HITS",
+            "15 HITS",
+            "16 HITS",
+            "17 HITS",
+            "18 HITS",
+            "19 HITS",
+            "20 HITS",
+            "21 HITS",
+            "22 HITS",
+            "23 HITS",
+            "24 HITS"
+          ],
+          "values": [
+            18,
+            35,
+            54,
+            71,
+            88,
+            106,
+            126,
+            145,
+            166,
+            186,
+            205,
+            225,
+            250,
+            273,
+            299,
+            323,
+            345,
+            370,
+            419,
+            463,
+            514,
+            561,
+            605,
+            653
+          ],
+          "targets": [
+            {
+              "key": "e0",
+              "amount": 112,
+              "final": {
+                "hp": 4135,
+                "shield": 0,
+                "rage": 45,
+                "status": {
+                  "freeze": 0,
+                  "curse": 0,
+                  "breakArmor": 0,
+                  "encourage": 0,
+                  "burn": 0
+                }
+              },
+              "parts": [
+                {
+                  "index": 0,
+                  "part": 0,
+                  "due": 950,
+                  "amount": 18,
+                  "hp": 4229,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 0,
+                  "part": 1,
+                  "due": 1250,
+                  "amount": 20,
+                  "hp": 4209,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 0,
+                  "part": 2,
+                  "due": 1550,
+                  "amount": 25,
+                  "hp": 4184,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 0,
+                  "part": 3,
+                  "due": 2050,
+                  "amount": 49,
+                  "hp": 4135,
+                  "crit": false,
+                  "commit": true,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                }
+              ]
+            },
+            {
+              "key": "e1",
+              "amount": 103,
+              "final": {
+                "hp": 26293,
+                "shield": 0,
+                "rage": 45,
+                "status": {
+                  "freeze": 0,
+                  "curse": 0,
+                  "breakArmor": 0,
+                  "encourage": 0,
+                  "burn": 0
+                }
+              },
+              "parts": [
+                {
+                  "index": 1,
+                  "part": 0,
+                  "due": 975,
+                  "amount": 17,
+                  "hp": 26379,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 1,
+                  "part": 1,
+                  "due": 1275,
+                  "amount": 19,
+                  "hp": 26360,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 1,
+                  "part": 2,
+                  "due": 1575,
+                  "amount": 23,
+                  "hp": 26337,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 1,
+                  "part": 3,
+                  "due": 2075,
+                  "amount": 44,
+                  "hp": 26293,
+                  "crit": true,
+                  "commit": true,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                }
+              ]
+            },
+            {
+              "key": "e2",
+              "amount": 117,
+              "final": {
+                "hp": 4147,
+                "shield": 0,
+                "rage": 45,
+                "status": {
+                  "freeze": 1,
+                  "curse": 0,
+                  "breakArmor": 0,
+                  "encourage": 0,
+                  "burn": 0
+                }
+              },
+              "parts": [
+                {
+                  "index": 2,
+                  "part": 0,
+                  "due": 1000,
+                  "amount": 19,
+                  "hp": 4245,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 2,
+                  "part": 1,
+                  "due": 1300,
+                  "amount": 21,
+                  "hp": 4224,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 2,
+                  "part": 2,
+                  "due": 1600,
+                  "amount": 26,
+                  "hp": 4198,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 2,
+                  "part": 3,
+                  "due": 2100,
+                  "amount": 51,
+                  "hp": 4147,
+                  "crit": false,
+                  "commit": true,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                }
+              ]
+            },
+            {
+              "key": "e3",
+              "amount": 108,
+              "final": {
+                "hp": 3960,
+                "shield": 0,
+                "rage": 36,
+                "status": {
+                  "freeze": 0,
+                  "curse": 0,
+                  "breakArmor": 0,
+                  "encourage": 0,
+                  "burn": 0
+                }
+              },
+              "parts": [
+                {
+                  "index": 3,
+                  "part": 0,
+                  "due": 1025,
+                  "amount": 17,
+                  "hp": 4051,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 3,
+                  "part": 1,
+                  "due": 1325,
+                  "amount": 20,
+                  "hp": 4031,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 3,
+                  "part": 2,
+                  "due": 1625,
+                  "amount": 24,
+                  "hp": 4007,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 3,
+                  "part": 3,
+                  "due": 2125,
+                  "amount": 47,
+                  "hp": 3960,
+                  "crit": false,
+                  "commit": true,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                }
+              ]
+            },
+            {
+              "key": "e4",
+              "amount": 102,
+              "final": {
+                "hp": 4398,
+                "shield": 0,
+                "rage": 27,
+                "status": {
+                  "freeze": 0,
+                  "curse": 0,
+                  "breakArmor": 0,
+                  "encourage": 0,
+                  "burn": 0
+                }
+              },
+              "parts": [
+                {
+                  "index": 4,
+                  "part": 0,
+                  "due": 1050,
+                  "amount": 17,
+                  "hp": 4483,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 4,
+                  "part": 1,
+                  "due": 1350,
+                  "amount": 19,
+                  "hp": 4464,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 4,
+                  "part": 2,
+                  "due": 1650,
+                  "amount": 22,
+                  "hp": 4442,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 4,
+                  "part": 3,
+                  "due": 2150,
+                  "amount": 44,
+                  "hp": 4398,
+                  "crit": false,
+                  "commit": true,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                }
+              ]
+            },
+            {
+              "key": "e5",
+              "amount": 111,
+              "final": {
+                "hp": 4389,
+                "shield": 0,
+                "rage": 27,
+                "status": {
+                  "freeze": 1,
+                  "curse": 0,
+                  "breakArmor": 0,
+                  "encourage": 0,
+                  "burn": 0
+                }
+              },
+              "parts": [
+                {
+                  "index": 5,
+                  "part": 0,
+                  "due": 1075,
+                  "amount": 18,
+                  "hp": 4482,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 5,
+                  "part": 1,
+                  "due": 1375,
+                  "amount": 20,
+                  "hp": 4462,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 5,
+                  "part": 2,
+                  "due": 1675,
+                  "amount": 25,
+                  "hp": 4437,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 5,
+                  "part": 3,
+                  "due": 2175,
+                  "amount": 48,
+                  "hp": 4389,
+                  "crit": false,
+                  "commit": true,
+                  "finisher": true,
+                  "emphasis": "final",
+                  "feedback": {
+                    "wave": true,
+                    "split": true,
+                    "stop": 72
+                  }
+                }
+              ]
+            }
+          ],
+          "healing": [],
+          "committed": [
+            {
+              "index": 0,
+              "kind": "damage",
+              "amount": 49,
+              "collapsed": false,
+              "target": "e0",
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 0,
+                "burn": 0
+              },
+              "source": "a2"
+            },
+            {
+              "index": 1,
+              "kind": "damage",
+              "amount": 44,
+              "collapsed": false,
+              "target": "e1",
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 0,
+                "burn": 0
+              },
+              "source": "a2"
+            },
+            {
+              "index": 2,
+              "kind": "damage",
+              "amount": 51,
+              "collapsed": false,
+              "target": "e2",
+              "status": {
+                "freeze": 1,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 0,
+                "burn": 0
+              },
+              "source": "a2"
+            },
+            {
+              "index": 3,
+              "kind": "damage",
+              "amount": 47,
+              "collapsed": false,
+              "target": "e3",
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 0,
+                "burn": 0
+              },
+              "source": "a2"
+            },
+            {
+              "index": 4,
+              "kind": "damage",
+              "amount": 44,
+              "collapsed": false,
+              "target": "e4",
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 0,
+                "burn": 0
+              },
+              "source": "a2"
+            },
+            {
+              "index": 5,
+              "kind": "damage",
+              "amount": 48,
+              "collapsed": false,
+              "target": "e5",
+              "status": {
+                "freeze": 1,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 0,
+                "burn": 0
+              },
+              "source": "a2"
+            }
+          ]
+        },
+        "firstAlpha": 0.5312194372019688,
+        "lastAlpha": 0.052511433226918536,
+        "framesUploaded": 68,
+        "lastMedia": 2.833333
+      }
+    },
+    "h03": {
+      "cut": {
+        "bounds": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "stage": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "media": "ultimate",
+        "video": {
+          "name": "ult_h03.mp4",
+          "duration": 3.041995,
+          "muted": false,
+          "resolution": [
+            1280,
+            720
+          ],
+          "audioBytes": 12258
+        },
+        "canvasBackground": "url(\"http://127.0.0.1:61687/assets/scenes/bg_battle_boss.png\")",
+        "sides": [
+          {
+            "matte": true,
+            "mask": "none"
+          }
+        ]
+      },
+      "domain": {
+        "duration": 2893.2999999999993,
+        "fade": 319.90000000000146,
+        "source": {
+          "id": "h03",
+          "phase": "active",
+          "size": [
+            1672,
+            941
+          ],
+          "source": "domain_h03.png",
+          "bounds": [
+            0,
+            0,
+            1280,
+            720
+          ],
+          "opacity": 0,
+          "sizing": "cover",
+          "zoom": 1
+        },
+        "cutinCount": 12
+      },
+      "support": {
+        "peakOpacity": 0.34,
+        "total": 1590,
+        "applications": 6,
+        "delayedRage": 0,
+        "targets": [
+          {
+            "target": "a0",
+            "amount": 265,
+            "before": {
+              "hp": 3300,
+              "shield": 0,
+              "rage": 34,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 4,
+                "encourage": 2,
+                "burn": 0
+              }
+            },
+            "after": {
+              "hp": 3565,
+              "shield": 0,
+              "rage": 34,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 2,
+                "burn": 0
+              }
+            }
+          },
+          {
+            "target": "a1",
+            "amount": 265,
+            "before": {
+              "hp": 3333,
+              "shield": 0,
+              "rage": 9,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 2,
+                "burn": 0
+              }
+            },
+            "after": {
+              "hp": 3598,
+              "shield": 0,
+              "rage": 9,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 2,
+                "burn": 0
+              }
+            }
+          },
+          {
+            "target": "a2",
+            "amount": 265,
+            "before": {
+              "hp": 3300,
+              "shield": 0,
+              "rage": 0,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 2,
+                "burn": 0
+              }
+            },
+            "after": {
+              "hp": 3565,
+              "shield": 0,
+              "rage": 0,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 2,
+                "burn": 0
+              }
+            }
+          },
+          {
+            "target": "a3",
+            "amount": 265,
+            "before": {
+              "hp": 3300,
+              "shield": 0,
+              "rage": 0,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 2,
+                "burn": 0
+              }
+            },
+            "after": {
+              "hp": 3565,
+              "shield": 0,
+              "rage": 0,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 2,
+                "burn": 0
+              }
+            }
+          },
+          {
+            "target": "a4",
+            "amount": 265,
+            "before": {
+              "hp": 3300,
+              "shield": 0,
+              "rage": 100,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 2,
+                "burn": 0
+              }
+            },
+            "after": {
+              "hp": 3565,
+              "shield": 0,
+              "rage": 100,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 2,
+                "burn": 0
+              }
+            }
+          },
+          {
+            "target": "a5",
+            "amount": 265,
+            "before": {
+              "hp": 3300,
+              "shield": 0,
+              "rage": 100,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 2,
+                "burn": 0
+              }
+            },
+            "after": {
+              "hp": 3565,
+              "shield": 0,
+              "rage": 100,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 2,
+                "burn": 0
+              }
+            }
+          }
+        ],
+        "rage": [],
+        "aligned": [
+          {
+            "index": 0,
+            "due": 1000,
+            "presented": 1000,
+            "offset": 0,
+            "amount": 265,
+            "target": "a0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 1,
+            "due": 1000,
+            "presented": 1000,
+            "offset": 0,
+            "amount": 265,
+            "target": "a1",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 2,
+            "due": 1000,
+            "presented": 1000,
+            "offset": 0,
+            "amount": 265,
+            "target": "a2",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 3,
+            "due": 1000,
+            "presented": 1000,
+            "offset": 0,
+            "amount": 265,
+            "target": "a3",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 4,
+            "due": 1000,
+            "presented": 1000,
+            "offset": 0,
+            "amount": 265,
+            "target": "a4",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 5,
+            "due": 1000,
+            "presented": 1000,
+            "offset": 0,
+            "amount": 265,
+            "target": "a5",
+            "finisher": false,
+            "stateOnly": false
+          }
+        ]
+      }
+    },
+    "h04": {
+      "cut": {
+        "bounds": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "stage": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "media": "ultimate",
+        "video": {
+          "name": "ult_h04.mp4",
+          "duration": 3.041995,
+          "muted": false,
+          "resolution": [
+            1280,
+            720
+          ],
+          "audioBytes": 16930
+        },
+        "canvasBackground": "url(\"http://127.0.0.1:61687/assets/scenes/bg_battle_boss.png\")",
+        "sides": [
+          {
+            "matte": true,
+            "mask": "none"
+          }
+        ]
+      },
+      "domain": {
+        "duration": 2919.9000000000015,
+        "fade": 320,
+        "source": {
+          "id": "h04",
+          "phase": "active",
+          "size": [
+            1672,
+            941
+          ],
+          "source": "domain_h04.png",
+          "bounds": [
+            0,
+            0,
+            1280,
+            720
+          ],
+          "opacity": 0,
+          "sizing": "cover",
+          "zoom": 1
+        },
+        "cutinCount": 30
+      },
+      "support": {
+        "peakOpacity": 0.29,
+        "total": 834,
+        "applications": 3,
+        "delayedRage": 0,
+        "targets": [
+          {
+            "target": "a0",
+            "amount": 278,
+            "before": {
+              "hp": 3565,
+              "shield": 0,
+              "rage": 34,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 2,
+                "burn": 0
+              }
+            },
+            "after": {
+              "hp": 3565,
+              "shield": 278,
+              "rage": 34,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 2,
+                "burn": 0
+              }
+            }
+          },
+          {
+            "target": "a1",
+            "amount": 278,
+            "before": {
+              "hp": 3598,
+              "shield": 0,
+              "rage": 9,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 2,
+                "burn": 0
+              }
+            },
+            "after": {
+              "hp": 3598,
+              "shield": 278,
+              "rage": 9,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 2,
+                "burn": 0
+              }
+            }
+          },
+          {
+            "target": "a2",
+            "amount": 278,
+            "before": {
+              "hp": 3565,
+              "shield": 0,
+              "rage": 0,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 2,
+                "burn": 0
+              }
+            },
+            "after": {
+              "hp": 3565,
+              "shield": 278,
+              "rage": 0,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 2,
+                "burn": 0
+              }
+            }
+          }
+        ],
+        "rage": [],
+        "aligned": [
+          {
+            "index": 0,
+            "due": 1750,
+            "presented": 1750,
+            "offset": 0,
+            "amount": 278,
+            "target": "a0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 1,
+            "due": 1750,
+            "presented": 1750,
+            "offset": 0,
+            "amount": 278,
+            "target": "a1",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 2,
+            "due": 1750,
+            "presented": 1750,
+            "offset": 0,
+            "amount": 278,
+            "target": "a2",
+            "finisher": false,
+            "stateOnly": false
+          }
+        ]
+      }
+    },
+    "h10": {
+      "cut": {
+        "bounds": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "stage": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "media": "ultimate",
+        "video": {
+          "name": "ult_h10.mp4",
+          "duration": 4.041667,
+          "muted": false,
+          "resolution": [
+            1280,
+            720
+          ],
+          "audioBytes": 17422
+        },
+        "canvasBackground": "url(\"http://127.0.0.1:61687/assets/scenes/bg_battle_boss.png\")",
+        "sides": [
+          {
+            "matte": true,
+            "mask": "none"
+          }
+        ]
+      },
+      "domain": {
+        "duration": 2926.5,
+        "fade": 326.7999999999993,
+        "source": {
+          "id": "h10",
+          "phase": "active",
+          "size": [
+            1672,
+            941
+          ],
+          "source": "domain_h10.png",
+          "bounds": [
+            0,
+            0,
+            1280,
+            720
+          ],
+          "opacity": 0,
+          "sizing": "cover",
+          "zoom": 1
+        },
+        "cutinCount": 32
+      },
+      "support": {
+        "peakOpacity": 0.34,
+        "total": 1080,
+        "applications": 6,
+        "delayedRage": 5,
+        "targets": [
+          {
+            "target": "a0",
+            "amount": 180,
+            "before": {
+              "hp": 3565,
+              "shield": 278,
+              "rage": 34,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 2,
+                "burn": 0
+              }
+            },
+            "after": {
+              "hp": 3745,
+              "shield": 278,
+              "rage": 34,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 2,
+                "burn": 0
+              }
+            }
+          },
+          {
+            "target": "a1",
+            "amount": 180,
+            "before": {
+              "hp": 3598,
+              "shield": 278,
+              "rage": 9,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 2,
+                "burn": 0
+              }
+            },
+            "after": {
+              "hp": 3778,
+              "shield": 278,
+              "rage": 9,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 2,
+                "burn": 0
+              }
+            }
+          },
+          {
+            "target": "a2",
+            "amount": 180,
+            "before": {
+              "hp": 3565,
+              "shield": 278,
+              "rage": 34,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 1,
+                "burn": 0
+              }
+            },
+            "after": {
+              "hp": 3745,
+              "shield": 278,
+              "rage": 34,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 1,
+                "burn": 0
+              }
+            }
+          },
+          {
+            "target": "a3",
+            "amount": 180,
+            "before": {
+              "hp": 3565,
+              "shield": 0,
+              "rage": 0,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 2,
+                "burn": 0
+              }
+            },
+            "after": {
+              "hp": 3745,
+              "shield": 0,
+              "rage": 0,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 2,
+                "burn": 0
+              }
+            }
+          },
+          {
+            "target": "a4",
+            "amount": 180,
+            "before": {
+              "hp": 3565,
+              "shield": 0,
+              "rage": 0,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 2,
+                "burn": 0
+              }
+            },
+            "after": {
+              "hp": 3745,
+              "shield": 0,
+              "rage": 0,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 2,
+                "burn": 0
+              }
+            }
+          },
+          {
+            "target": "a5",
+            "amount": 180,
+            "before": {
+              "hp": 3565,
+              "shield": 0,
+              "rage": 0,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 1,
+                "burn": 0
+              }
+            },
+            "after": {
+              "hp": 3745,
+              "shield": 0,
+              "rage": 0,
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 1,
+                "burn": 0
+              }
+            }
+          }
+        ],
+        "rage": [
+          {
+            "target": "a0",
+            "before": 34,
+            "after": 52
+          },
+          {
+            "target": "a1",
+            "before": 9,
+            "after": 27
+          },
+          {
+            "target": "a2",
+            "before": 34,
+            "after": 52
+          },
+          {
+            "target": "a3",
+            "before": 0,
+            "after": 18
+          },
+          {
+            "target": "a4",
+            "before": 0,
+            "after": 18
+          }
+        ],
+        "aligned": [
+          {
+            "index": 0,
+            "due": 1000,
+            "presented": 1000,
+            "offset": 0,
+            "amount": 180,
+            "target": "a0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 1,
+            "due": 1000,
+            "presented": 1000,
+            "offset": 0,
+            "amount": 180,
+            "target": "a1",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 2,
+            "due": 1000,
+            "presented": 1000,
+            "offset": 0,
+            "amount": 180,
+            "target": "a2",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 3,
+            "due": 1000,
+            "presented": 1000,
+            "offset": 0,
+            "amount": 180,
+            "target": "a3",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 4,
+            "due": 1000,
+            "presented": 1000,
+            "offset": 0,
+            "amount": 180,
+            "target": "a4",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 5,
+            "due": 1000,
+            "presented": 1000,
+            "offset": 0,
+            "amount": 180,
+            "target": "a5",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 0,
+            "due": 2000,
+            "presented": 2000,
+            "offset": 0,
+            "amount": 0,
+            "target": "a0",
+            "finisher": false,
+            "stateOnly": true
+          },
+          {
+            "index": 1,
+            "due": 2000,
+            "presented": 2000,
+            "offset": 0,
+            "amount": 0,
+            "target": "a1",
+            "finisher": false,
+            "stateOnly": true
+          },
+          {
+            "index": 2,
+            "due": 2000,
+            "presented": 2000,
+            "offset": 0,
+            "amount": 0,
+            "target": "a2",
+            "finisher": false,
+            "stateOnly": true
+          },
+          {
+            "index": 3,
+            "due": 2000,
+            "presented": 2000,
+            "offset": 0,
+            "amount": 0,
+            "target": "a3",
+            "finisher": false,
+            "stateOnly": true
+          },
+          {
+            "index": 4,
+            "due": 2000,
+            "presented": 2000,
+            "offset": 0,
+            "amount": 0,
+            "target": "a4",
+            "finisher": false,
+            "stateOnly": true
+          }
+        ]
+      }
+    },
+    "shortenedBurst": {
+      "seen": 3,
+      "engine": 1,
+      "count": 3,
+      "counter": [
+        "1 HIT",
+        "2 HITS",
+        "3 HITS"
+      ],
+      "values": [
+        5,
+        11,
+        20
+      ],
+      "targets": [
+        {
+          "key": "e5",
+          "amount": 20,
+          "final": {
+            "hp": 0,
+            "shield": 0,
+            "rage": 18,
+            "status": {
+              "freeze": 0,
+              "curse": 0,
+              "breakArmor": 0,
+              "encourage": 0,
+              "burn": 0
+            }
+          },
+          "parts": [
+            {
+              "index": 0,
+              "part": 0,
+              "due": 290,
+              "amount": 5,
+              "hp": 15,
+              "crit": false,
+              "commit": false,
+              "emphasis": "light",
+              "feedback": {
+                "wave": false,
+                "split": false,
+                "stop": 0
+              }
+            },
+            {
+              "index": 0,
+              "part": 1,
+              "due": 320,
+              "amount": 6,
+              "hp": 9,
+              "crit": false,
+              "commit": false,
+              "emphasis": "light",
+              "feedback": {
+                "wave": false,
+                "split": false,
+                "stop": 0
+              }
+            },
+            {
+              "index": 0,
+              "part": 2,
+              "due": 350,
+              "amount": 9,
+              "hp": 0,
+              "crit": true,
+              "commit": true,
+              "finisher": true,
+              "emphasis": "final",
+              "feedback": {
+                "wave": true,
+                "split": true,
+                "stop": 72
+              }
+            }
+          ]
+        }
+      ],
+      "healing": [],
+      "committed": [
+        {
+          "index": 0,
+          "kind": "damage",
+          "amount": 9,
+          "collapsed": false,
+          "target": "e5",
+          "source": "a0"
+        }
+      ]
+    },
+    "supportSkip": {
+      "hitsBefore": 6,
+      "hitsAfter": 6,
+      "alive": 11,
+      "quietHits": [
+        {
+          "target": "a0",
+          "kind": "heal",
+          "amount": 156,
+          "hp": 3456,
+          "shield": 0,
+          "rage": 43,
+          "status": {
+            "freeze": 0,
+            "curse": 0,
+            "breakArmor": 0,
+            "encourage": 0,
+            "burn": 0
+          }
+        },
+        {
+          "target": "a1",
+          "kind": "heal",
+          "amount": 156,
+          "hp": 3456,
+          "shield": 0,
+          "rage": 49,
+          "status": {
+            "freeze": 0,
+            "curse": 0,
+            "breakArmor": 0,
+            "encourage": 0,
+            "burn": 0
+          }
+        },
+        {
+          "target": "a2",
+          "kind": "heal",
+          "amount": 156,
+          "hp": 3456,
+          "shield": 0,
+          "rage": 55,
+          "status": {
+            "freeze": 0,
+            "curse": 0,
+            "breakArmor": 0,
+            "encourage": 0,
+            "burn": 0
+          }
+        },
+        {
+          "target": "a3",
+          "kind": "heal",
+          "amount": 156,
+          "hp": 3456,
+          "shield": 0,
+          "rage": 61,
+          "status": {
+            "freeze": 0,
+            "curse": 0,
+            "breakArmor": 0,
+            "encourage": 0,
+            "burn": 0
+          }
+        },
+        {
+          "target": "a4",
+          "kind": "heal",
+          "amount": 156,
+          "hp": 3456,
+          "shield": 0,
+          "rage": 67,
+          "status": {
+            "freeze": 0,
+            "curse": 0,
+            "breakArmor": 0,
+            "encourage": 0,
+            "burn": 0
+          }
+        }
+      ],
+      "expectedQuietHits": [
+        {
+          "target": "a0",
+          "kind": "heal",
+          "amount": 156,
+          "hp": 3456,
+          "shield": 0,
+          "rage": 43,
+          "status": {
+            "freeze": 0,
+            "curse": 0,
+            "breakArmor": 0,
+            "encourage": 0,
+            "burn": 0
+          }
+        },
+        {
+          "target": "a1",
+          "kind": "heal",
+          "amount": 156,
+          "hp": 3456,
+          "shield": 0,
+          "rage": 49,
+          "status": {
+            "freeze": 0,
+            "curse": 0,
+            "breakArmor": 0,
+            "encourage": 0,
+            "burn": 0
+          }
+        },
+        {
+          "target": "a2",
+          "kind": "heal",
+          "amount": 156,
+          "hp": 3456,
+          "shield": 0,
+          "rage": 55,
+          "status": {
+            "freeze": 0,
+            "curse": 0,
+            "breakArmor": 0,
+            "encourage": 0,
+            "burn": 0
+          }
+        },
+        {
+          "target": "a3",
+          "kind": "heal",
+          "amount": 156,
+          "hp": 3456,
+          "shield": 0,
+          "rage": 61,
+          "status": {
+            "freeze": 0,
+            "curse": 0,
+            "breakArmor": 0,
+            "encourage": 0,
+            "burn": 0
+          }
+        },
+        {
+          "target": "a4",
+          "kind": "heal",
+          "amount": 156,
+          "hp": 3456,
+          "shield": 0,
+          "rage": 67,
+          "status": {
+            "freeze": 0,
+            "curse": 0,
+            "breakArmor": 0,
+            "encourage": 0,
+            "burn": 0
+          }
+        }
+      ]
+    },
+    "supportInterrupted": {
+      "stopAt": 1.244926,
+      "healed": 6,
+      "restored": [
+        {
+          "target": "a0",
+          "amount": 0,
+          "before": {
+            "hp": 3456,
+            "shield": 0,
+            "rage": 25,
+            "status": {
+              "freeze": 0,
+              "curse": 0,
+              "breakArmor": 0,
+              "encourage": 0,
+              "burn": 0
+            }
+          },
+          "after": {
+            "hp": 3456,
+            "shield": 0,
+            "rage": 43,
+            "status": {
+              "freeze": 0,
+              "curse": 0,
+              "breakArmor": 0,
+              "encourage": 0,
+              "burn": 0
+            }
+          }
+        },
+        {
+          "target": "a1",
+          "amount": 0,
+          "before": {
+            "hp": 3456,
+            "shield": 0,
+            "rage": 31,
+            "status": {
+              "freeze": 0,
+              "curse": 0,
+              "breakArmor": 0,
+              "encourage": 0,
+              "burn": 0
+            }
+          },
+          "after": {
+            "hp": 3456,
+            "shield": 0,
+            "rage": 49,
+            "status": {
+              "freeze": 0,
+              "curse": 0,
+              "breakArmor": 0,
+              "encourage": 0,
+              "burn": 0
+            }
+          }
+        },
+        {
+          "target": "a2",
+          "amount": 0,
+          "before": {
+            "hp": 3456,
+            "shield": 0,
+            "rage": 37,
+            "status": {
+              "freeze": 0,
+              "curse": 0,
+              "breakArmor": 0,
+              "encourage": 0,
+              "burn": 0
+            }
+          },
+          "after": {
+            "hp": 3456,
+            "shield": 0,
+            "rage": 55,
+            "status": {
+              "freeze": 0,
+              "curse": 0,
+              "breakArmor": 0,
+              "encourage": 0,
+              "burn": 0
+            }
+          }
+        },
+        {
+          "target": "a3",
+          "amount": 0,
+          "before": {
+            "hp": 3456,
+            "shield": 0,
+            "rage": 43,
+            "status": {
+              "freeze": 0,
+              "curse": 0,
+              "breakArmor": 0,
+              "encourage": 0,
+              "burn": 0
+            }
+          },
+          "after": {
+            "hp": 3456,
+            "shield": 0,
+            "rage": 61,
+            "status": {
+              "freeze": 0,
+              "curse": 0,
+              "breakArmor": 0,
+              "encourage": 0,
+              "burn": 0
+            }
+          }
+        },
+        {
+          "target": "a4",
+          "amount": 0,
+          "before": {
+            "hp": 3456,
+            "shield": 0,
+            "rage": 49,
+            "status": {
+              "freeze": 0,
+              "curse": 0,
+              "breakArmor": 0,
+              "encourage": 0,
+              "burn": 0
+            }
+          },
+          "after": {
+            "hp": 3456,
+            "shield": 0,
+            "rage": 67,
+            "status": {
+              "freeze": 0,
+              "curse": 0,
+              "breakArmor": 0,
+              "encourage": 0,
+              "burn": 0
+            }
+          }
+        }
+      ]
+    }
+  },
+  "shots": {
+    "cg-h05-gear-wake": {
+      "time": 29288.1,
+      "supported": true,
+      "fx": null,
+      "media": {
+        "heroId": "h05",
+        "mirror": false,
+        "currentTime": 0.870805,
+        "presentedMediaTime": 0.875,
+        "firstPresentedTime": 0.041667,
+        "framesUploaded": 21,
+        "alpha": 1,
+        "playing": true,
+        "playbackRate": 1
+      },
+      "domain": {
+        "id": "h05",
+        "phase": "active",
+        "size": [
+          1672,
+          941
+        ],
+        "source": "domain_h05.png",
+        "bounds": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "opacity": 1,
+        "sizing": "cover",
+        "zoom": 1.02148
+      },
+      "shatter": false,
+      "cut": null,
+      "active": [],
+      "hud": {
+        "flags": 12,
+        "float": 3,
+        "total": "234",
+        "combo": "6 HITS",
+        "cards": 6
+      },
+      "filters": [],
+      "procedural": [],
+      "layering": {
+        "stage": true,
+        "beforeFlags": true
+      },
+      "gauges": [
+        {
+          "target": "a3",
+          "x": 260.2535447221433,
+          "y": 212.6362475487897,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e3",
+          "x": 1063.2973847221433,
+          "y": 212.71594869166955,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e0",
+          "x": 747.4510007278324,
+          "y": 217.29072646891143,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a0",
+          "x": 491.9561580554767,
+          "y": 238.7732006049597,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a4",
+          "x": 171.02645138881005,
+          "y": 314.64225534281627,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e4",
+          "x": 1106.4717847221432,
+          "y": 314.38071134952503,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a1",
+          "x": 402.7290647221434,
+          "y": 341.3564153428163,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e1",
+          "x": 909.3086913888101,
+          "y": 260.1584132893716,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a5",
+          "x": 81.79935805547669,
+          "y": 416.57874794726706,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e5",
+          "x": 1178.4291180554765,
+          "y": 416.5987995642591,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a2",
+          "x": 313.50197138881003,
+          "y": 443.2108817425039,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e2",
+          "x": 998.5357847221434,
+          "y": 443.1246826930218,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        }
+      ],
+      "pixels": {
+        "width": 1280,
+        "height": 720,
+        "step": 3,
+        "colors": {
+          "purple": 0,
+          "red": 5419,
+          "cyan": 20235,
+          "gold": 14378
+        },
+        "sampled": {
+          "black": 31225,
+          "changed": 58141,
+          "edge": 480
+        },
+        "maxDelta": {
+          "black": 0,
+          "edge": 1
+        },
+        "outsideStage": {
+          "left": 0,
+          "right": 0
+        },
+        "crop": [
+          1,
+          1
+        ],
+        "source": [
+          1280,
+          720
+        ],
+        "feather": 1,
+        "canvas": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "stage": [
+          0,
+          0,
+          1280,
+          720
+        ]
+      },
+      "numberField": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "labels": [
+        {
+          "text": "−25",
+          "opacity": 1,
+          "target": "e0",
+          "part": 0,
+          "kind": "damage",
+          "bounds": {
+            "x": 724.5880126953125,
+            "y": 159.54331970214844,
+            "width": 45.69891357421875,
+            "height": 25.050430297851562
+          }
+        },
+        {
+          "text": "−33",
+          "opacity": 1,
+          "target": "e0",
+          "part": 1,
+          "kind": "damage",
+          "bounds": {
+            "x": 649.468994140625,
+            "y": 156.6037139892578,
+            "width": 48.62451171875,
+            "height": 26.318161010742188
+          }
+        },
+        {
+          "text": "−57",
+          "opacity": 1,
+          "target": "e0",
+          "part": 2,
+          "kind": "damage",
+          "bounds": {
+            "x": 812.5968627929688,
+            "y": 180.3468780517578,
+            "width": 15.6187744140625,
+            "height": 8.856246948242188
+          }
+        }
+      ]
+    },
+    "cg-h05-gear-12-hits": {
+      "time": 30928,
+      "supported": true,
+      "fx": null,
+      "media": {
+        "heroId": "h05",
+        "mirror": false,
+        "currentTime": 2.204153,
+        "presentedMediaTime": 2.208333,
+        "firstPresentedTime": 0.041667,
+        "framesUploaded": 53,
+        "alpha": 1,
+        "playing": true,
+        "playbackRate": 1
+      },
+      "domain": {
+        "id": "h05",
+        "phase": "active",
+        "size": [
+          1672,
+          941
+        ],
+        "source": "domain_h05.png",
+        "bounds": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "opacity": 1,
+        "sizing": "cover",
+        "zoom": 1.04405
+      },
+      "shatter": false,
+      "cut": null,
+      "active": [],
+      "hud": {
+        "flags": 12,
+        "float": 3,
+        "total": "470",
+        "combo": "12 HITS",
+        "cards": 6
+      },
+      "filters": [
+        "shockwave",
+        "chromatic"
+      ],
+      "procedural": [],
+      "layering": {
+        "stage": true,
+        "beforeFlags": true
+      },
+      "gauges": [
+        {
+          "target": "a3",
+          "x": 259.3809898094669,
+          "y": 211.5141139917058,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e3",
+          "x": 1059.6364579535111,
+          "y": 211.59353839200617,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e0",
+          "x": 734.0845022748407,
+          "y": 217.08174435106827,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a0",
+          "x": 490.27907291196,
+          "y": 237.56031291880822,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a4",
+          "x": 170.46371557123973,
+          "y": 313.16593105902024,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e4",
+          "x": 1102.660945488137,
+          "y": 312.90529521279853,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a1",
+          "x": 401.36179867373284,
+          "y": 339.7873327210702,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e1",
+          "x": 906.1824524133449,
+          "y": 258.8712707217148,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a5",
+          "x": 81.54644133301258,
+          "y": 414.7484743111255,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e5",
+          "x": 1174.3684247125136,
+          "y": 414.7684563038184,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a2",
+          "x": 312.4445244355057,
+          "y": 441.2881345841961,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e2",
+          "x": 1018.6068426362847,
+          "y": 451.87059216512137,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        }
+      ],
+      "pixels": {
+        "width": 1280,
+        "height": 720,
+        "step": 3,
+        "colors": {
+          "purple": 0,
+          "red": 5331,
+          "cyan": 12594,
+          "gold": 10608
+        },
+        "sampled": {
+          "black": 52750,
+          "changed": 39174,
+          "edge": 480
+        },
+        "maxDelta": {
+          "black": 0,
+          "edge": 0
+        },
+        "outsideStage": {
+          "left": 0,
+          "right": 0
+        },
+        "crop": [
+          1,
+          1
+        ],
+        "source": [
+          1280,
+          720
+        ],
+        "feather": 1,
+        "canvas": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "stage": [
+          0,
+          0,
+          1280,
+          720
+        ]
+      },
+      "numberField": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "labels": [
+        {
+          "text": "−21",
+          "opacity": 1,
+          "target": "e2",
+          "part": 3,
+          "kind": "damage",
+          "bounds": {
+            "x": 955.2367553710938,
+            "y": 380.1487731933594,
+            "width": 38.8389892578125,
+            "height": 22.648101806640625
+          }
+        },
+        {
+          "text": "−28",
+          "opacity": 1,
+          "target": "e2",
+          "part": 4,
+          "kind": "damage",
+          "bounds": {
+            "x": 1041.017578125,
+            "y": 380.1487731933594,
+            "width": 43.05859375,
+            "height": 22.648101806640625
+          }
+        },
+        {
+          "text": "终结−70",
+          "opacity": 1,
+          "target": "e2",
+          "part": 5,
+          "kind": "damage",
+          "bounds": {
+            "x": 954.728759765625,
+            "y": 330.95098876953125,
+            "width": 127.72998046875,
+            "height": 44.29901123046875
+          }
+        }
+      ]
+    },
+    "cg-h06-blood-wake": {
+      "time": 33714.6,
+      "supported": true,
+      "fx": null,
+      "media": {
+        "heroId": "h06",
+        "mirror": false,
+        "currentTime": 0.590193,
+        "presentedMediaTime": 0.583333,
+        "firstPresentedTime": 0.041667,
+        "framesUploaded": 14,
+        "alpha": 1,
+        "playing": true,
+        "playbackRate": 1
+      },
+      "domain": {
+        "id": "h06",
+        "phase": "active",
+        "size": [
+          1672,
+          941
+        ],
+        "source": "domain_h06.png",
+        "bounds": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "opacity": 1,
+        "sizing": "cover",
+        "zoom": 1.01496
+      },
+      "shatter": false,
+      "cut": null,
+      "active": [],
+      "hud": {
+        "flags": 12,
+        "float": 0,
+        "total": null,
+        "combo": null,
+        "cards": 6
+      },
+      "filters": [],
+      "procedural": [],
+      "layering": {
+        "stage": true,
+        "beforeFlags": true
+      },
+      "gauges": [
+        {
+          "target": "a3",
+          "x": 258.16750284481753,
+          "y": 214.62962508316977,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e3",
+          "x": 1054.5451028448174,
+          "y": 214.70866460968418,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e0",
+          "x": 730.5707028448174,
+          "y": 220.17027588754283,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a0",
+          "x": 487.9467028448176,
+          "y": 241.1873207689014,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a4",
+          "x": 169.68110284481753,
+          "y": 315.7888590206197,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e4",
+          "x": 1097.3611028448174,
+          "y": 315.52948616038884,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a1",
+          "x": 399.46030284481753,
+          "y": 342.2812590206198,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e1",
+          "x": 901.8347028448175,
+          "y": 261.75729908324286,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a5",
+          "x": 81.19470284481753,
+          "y": 416.87915482906567,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e5",
+          "x": 1168.7211028448173,
+          "y": 416.89903999326316,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a2",
+          "x": 310.97390284481753,
+          "y": 443.2902095415078,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e2",
+          "x": 990.3211028448175,
+          "y": 443.20472604891427,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        }
+      ],
+      "pixels": {
+        "width": 1280,
+        "height": 720,
+        "step": 3,
+        "colors": {
+          "purple": 592,
+          "red": 23690,
+          "cyan": 0,
+          "gold": 3395
+        },
+        "sampled": {
+          "black": 60332,
+          "changed": 28812,
+          "edge": 480
+        },
+        "maxDelta": {
+          "black": 0,
+          "edge": 0
+        },
+        "outsideStage": {
+          "left": 0,
+          "right": 0
+        },
+        "crop": [
+          1,
+          1
+        ],
+        "source": [
+          1280,
+          720
+        ],
+        "feather": 1,
+        "canvas": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "stage": [
+          0,
+          0,
+          1280,
+          720
+        ]
+      },
+      "numberField": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "labels": []
+    },
+    "cg-h06-blood-6-hits": {
+      "time": 35487.9,
+      "supported": true,
+      "fx": null,
+      "media": {
+        "heroId": "h06",
+        "mirror": false,
+        "currentTime": 1.981427,
+        "presentedMediaTime": 2,
+        "firstPresentedTime": 0.041667,
+        "framesUploaded": 48,
+        "alpha": 1,
+        "playing": true,
+        "playbackRate": 1
+      },
+      "domain": {
+        "id": "h06",
+        "phase": "active",
+        "size": [
+          1672,
+          941
+        ],
+        "source": "domain_h06.png",
+        "bounds": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "opacity": 1,
+        "sizing": "cover",
+        "zoom": 1.0411
+      },
+      "shatter": false,
+      "cut": null,
+      "active": [],
+      "hud": {
+        "flags": 12,
+        "float": 3,
+        "total": "432",
+        "combo": "6 HITS",
+        "cards": 6
+      },
+      "filters": [
+        "shockwave"
+      ],
+      "procedural": [],
+      "layering": {
+        "stage": true,
+        "beforeFlags": true
+      },
+      "gauges": [
+        {
+          "target": "a3",
+          "x": 258.16750284481753,
+          "y": 214.6228586389501,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e3",
+          "x": 1059.23210800448,
+          "y": 203.00301777376933,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e0",
+          "x": 730.5707028448174,
+          "y": 220.16350944332316,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a0",
+          "x": 487.9467028448176,
+          "y": 241.18055432468174,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a4",
+          "x": 169.68110284481753,
+          "y": 315.7820925764001,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e4",
+          "x": 1097.3611028448174,
+          "y": 315.52271971616915,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a1",
+          "x": 399.46030284481753,
+          "y": 342.2744925764002,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e1",
+          "x": 901.8347028448175,
+          "y": 261.7505326390232,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a5",
+          "x": 81.19470284481753,
+          "y": 416.872388384846,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e5",
+          "x": 1168.7211028448173,
+          "y": 416.8922735490435,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a2",
+          "x": 310.97390284481753,
+          "y": 443.2834430972881,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e2",
+          "x": 990.3211028448175,
+          "y": 443.19795960469463,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        }
+      ],
+      "pixels": {
+        "width": 1280,
+        "height": 720,
+        "step": 3,
+        "colors": {
+          "purple": 47757,
+          "red": 98105,
+          "cyan": 0,
+          "gold": 74
+        },
+        "sampled": {
+          "black": 0,
+          "changed": 100055,
+          "edge": 480
+        },
+        "maxDelta": {
+          "black": 0,
+          "edge": 1
+        },
+        "outsideStage": {
+          "left": 0,
+          "right": 0
+        },
+        "crop": [
+          1,
+          1
+        ],
+        "source": [
+          1280,
+          720
+        ],
+        "feather": 1,
+        "canvas": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "stage": [
+          0,
+          0,
+          1280,
+          720
+        ]
+      },
+      "numberField": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "labels": [
+        {
+          "text": "−82",
+          "opacity": 0.736289,
+          "target": "e3",
+          "part": 4,
+          "kind": "damage",
+          "bounds": {
+            "x": 1083.890625,
+            "y": 104.515625,
+            "width": 42.09375,
+            "height": 22.140625
+          }
+        },
+        {
+          "text": "终结−133",
+          "opacity": 1,
+          "target": "e3",
+          "part": 5,
+          "kind": "damage",
+          "bounds": {
+            "x": 987.3555297851562,
+            "y": 129.40673828125,
+            "width": 143.72650146484375,
+            "height": 43.29638671875
+          }
+        },
+        {
+          "text": "+173",
+          "opacity": 1,
+          "target": "a1",
+          "part": null,
+          "kind": "heal",
+          "bounds": {
+            "x": 356.8410339355469,
+            "y": 283.946533203125,
+            "width": 85.22421264648438,
+            "height": 37.975341796875
+          }
+        }
+      ]
+    },
+    "cg-h07-star-wake": {
+      "time": 38821.2,
+      "supported": true,
+      "fx": null,
+      "media": {
+        "heroId": "h07",
+        "mirror": false,
+        "currentTime": 0.822243,
+        "presentedMediaTime": 0.833333,
+        "firstPresentedTime": 0.041667,
+        "framesUploaded": 20,
+        "alpha": 1,
+        "playing": true,
+        "playbackRate": 1
+      },
+      "domain": {
+        "id": "h07",
+        "phase": "active",
+        "size": [
+          1672,
+          941
+        ],
+        "source": "domain_h07.png",
+        "bounds": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "opacity": 1,
+        "sizing": "cover",
+        "zoom": 1.02062
+      },
+      "shatter": false,
+      "cut": null,
+      "active": [],
+      "hud": {
+        "flags": 12,
+        "float": 0,
+        "total": null,
+        "combo": null,
+        "cards": 6
+      },
+      "filters": [],
+      "procedural": [],
+      "layering": {
+        "stage": true,
+        "beforeFlags": true
+      },
+      "gauges": [
+        {
+          "target": "a3",
+          "x": 258.16750284481753,
+          "y": 199.10082508316978,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e3",
+          "x": 1054.5451028448174,
+          "y": 199.1798646096842,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e0",
+          "x": 730.5707028448174,
+          "y": 204.64147588754284,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a0",
+          "x": 487.9467028448176,
+          "y": 225.6585207689014,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a4",
+          "x": 169.68110284481753,
+          "y": 300.2600590206198,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e4",
+          "x": 1097.3611028448174,
+          "y": 300.0006861603888,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a1",
+          "x": 399.46030284481753,
+          "y": 326.7524590206199,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e1",
+          "x": 901.8347028448175,
+          "y": 246.2284990832429,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a5",
+          "x": 81.19470284481753,
+          "y": 401.3503548290656,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e5",
+          "x": 1168.7211028448173,
+          "y": 401.3702399932632,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a2",
+          "x": 310.97390284481753,
+          "y": 427.76140954150776,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e2",
+          "x": 990.3211028448175,
+          "y": 427.67592604891433,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        }
+      ],
+      "pixels": {
+        "width": 1280,
+        "height": 720,
+        "step": 3,
+        "colors": {
+          "purple": 6184,
+          "red": 1139,
+          "cyan": 2169,
+          "gold": 192
+        },
+        "sampled": {
+          "black": 65472,
+          "changed": 29930,
+          "edge": 480
+        },
+        "maxDelta": {
+          "black": 0,
+          "edge": 0
+        },
+        "outsideStage": {
+          "left": 0,
+          "right": 0
+        },
+        "crop": [
+          1,
+          1
+        ],
+        "source": [
+          1280,
+          720
+        ],
+        "feather": 1,
+        "canvas": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "stage": [
+          0,
+          0,
+          1280,
+          720
+        ]
+      },
+      "numberField": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "labels": []
+    },
+    "cg-h07-star-24-hits": {
+      "time": 40501.1,
+      "supported": true,
+      "fx": null,
+      "media": {
+        "heroId": "h07",
+        "mirror": false,
+        "currentTime": 2.222464,
+        "presentedMediaTime": 2.208333,
+        "firstPresentedTime": 0.041667,
+        "framesUploaded": 53,
+        "alpha": 1,
+        "playing": true,
+        "playbackRate": 1
+      },
+      "domain": {
+        "id": "h07",
+        "phase": "active",
+        "size": [
+          1672,
+          941
+        ],
+        "source": "domain_h07.png",
+        "bounds": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "opacity": 1,
+        "sizing": "cover",
+        "zoom": 1.04421
+      },
+      "shatter": false,
+      "cut": null,
+      "active": [],
+      "hud": {
+        "flags": 12,
+        "float": 6,
+        "total": "653",
+        "combo": "24 HITS",
+        "cards": 6
+      },
+      "filters": [
+        "shockwave",
+        "chromatic"
+      ],
+      "procedural": [],
+      "layering": {
+        "stage": true,
+        "beforeFlags": true
+      },
+      "gauges": [
+        {
+          "target": "a3",
+          "x": 255.04772836408645,
+          "y": 203.42189136202913,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e3",
+          "x": 1041.4556505448236,
+          "y": 203.49994140991637,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e0",
+          "x": 721.5370155358139,
+          "y": 208.89317996506875,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a0",
+          "x": 481.9503725775249,
+          "y": 229.64711703653896,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a4",
+          "x": 167.66907034400455,
+          "y": 303.31473487011516,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e4",
+          "x": 1082.5791579023069,
+          "y": 300.86617858947966,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a1",
+          "x": 394.571714557443,
+          "y": 329.4754822813696,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e1",
+          "x": 890.6569988004886,
+          "y": 249.9595842700273,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a5",
+          "x": 80.29041232392265,
+          "y": 403.1395032706277,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e5",
+          "x": 1179.5582123390084,
+          "y": 402.37599638462984,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a2",
+          "x": 307.1930565373611,
+          "y": 429.2199237382719,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e2",
+          "x": 978.0356568205705,
+          "y": 429.1355103949142,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        }
+      ],
+      "pixels": {
+        "width": 1280,
+        "height": 720,
+        "step": 3,
+        "colors": {
+          "purple": 13015,
+          "red": 501,
+          "cyan": 8671,
+          "gold": 167
+        },
+        "sampled": {
+          "black": 8954,
+          "changed": 72008,
+          "edge": 480
+        },
+        "maxDelta": {
+          "black": 0,
+          "edge": 1
+        },
+        "outsideStage": {
+          "left": 0,
+          "right": 0
+        },
+        "crop": [
+          1,
+          1
+        ],
+        "source": [
+          1280,
+          720
+        ],
+        "feather": 1,
+        "canvas": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "stage": [
+          0,
+          0,
+          1280,
+          720
+        ]
+      },
+      "numberField": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "labels": [
+        {
+          "text": "终结−49",
+          "opacity": 1,
+          "target": "e0",
+          "part": 3,
+          "kind": "damage",
+          "bounds": {
+            "x": 616.5259399414062,
+            "y": 128.96295166015625,
+            "width": 123.6043701171875,
+            "height": 42.42767333984375
+          }
+        },
+        {
+          "text": "暴击−44",
+          "opacity": 1,
+          "target": "e1",
+          "part": 3,
+          "kind": "damage",
+          "bounds": {
+            "x": 785.617919921875,
+            "y": 170.02545166015625,
+            "width": 123.67041015625,
+            "height": 42.42767333984375
+          }
+        },
+        {
+          "text": "终结−51",
+          "opacity": 1,
+          "target": "e2",
+          "part": 3,
+          "kind": "damage",
+          "bounds": {
+            "x": 875.0658569335938,
+            "y": 350.0597229003906,
+            "width": 119.8682861328125,
+            "height": 44.315277099609375
+          }
+        },
+        {
+          "text": "终结−47",
+          "opacity": 1,
+          "target": "e3",
+          "part": 3,
+          "kind": "damage",
+          "bounds": {
+            "x": 935.6792602539062,
+            "y": 124.41911315917969,
+            "width": 125.48529052734375,
+            "height": 44.31526184082031
+          }
+        },
+        {
+          "text": "终结−44",
+          "opacity": 1,
+          "target": "e4",
+          "part": 3,
+          "kind": "damage",
+          "bounds": {
+            "x": 969.5603637695312,
+            "y": 221.98463439941406,
+            "width": 140.50421142578125,
+            "height": 48.20286560058594
+          }
+        },
+        {
+          "text": "终结−48",
+          "opacity": 1,
+          "target": "e5",
+          "part": 3,
+          "kind": "damage",
+          "bounds": {
+            "x": 1072.590576171875,
+            "y": 362.44061279296875,
+            "width": 47.2874755859375,
+            "height": 16.07501220703125
+          }
+        }
+      ]
+    },
+    "cg-h03-water-wake": {
+      "time": 43394.3,
+      "supported": true,
+      "fx": null,
+      "media": {
+        "heroId": "h03",
+        "mirror": false,
+        "currentTime": 0.614185,
+        "presentedMediaTime": 0.625,
+        "firstPresentedTime": 0.041667,
+        "framesUploaded": 15,
+        "alpha": 0.26520000000000005,
+        "playing": true,
+        "playbackRate": 1
+      },
+      "domain": {
+        "id": "h03",
+        "phase": "active",
+        "size": [
+          1672,
+          941
+        ],
+        "source": "domain_h03.png",
+        "bounds": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "opacity": 1,
+        "sizing": "cover",
+        "zoom": 1.01557
+      },
+      "shatter": false,
+      "cut": null,
+      "active": [],
+      "hud": {
+        "flags": 12,
+        "float": 0,
+        "total": null,
+        "combo": null,
+        "cards": 6
+      },
+      "filters": [],
+      "procedural": [],
+      "layering": {
+        "stage": true,
+        "beforeFlags": true
+      },
+      "gauges": [
+        {
+          "target": "a3",
+          "x": 281.7942522046318,
+          "y": 216.06085473842236,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e3",
+          "x": 1078.1718522046317,
+          "y": 216.56986460968417,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e0",
+          "x": 754.1974522046318,
+          "y": 222.03147588754283,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a0",
+          "x": 511.57345220463185,
+          "y": 243.0485207689014,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a4",
+          "x": 193.30785220463179,
+          "y": 317.6500590206198,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e4",
+          "x": 1120.9878522046317,
+          "y": 317.39068616038884,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a1",
+          "x": 423.0870522046318,
+          "y": 344.14245902061987,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e1",
+          "x": 925.4614522046318,
+          "y": 263.6184990832429,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a5",
+          "x": 104.82145220463178,
+          "y": 418.74035482906567,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e5",
+          "x": 1192.3478522046316,
+          "y": 418.7602399932632,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a2",
+          "x": 334.6006522046318,
+          "y": 445.1514095415078,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e2",
+          "x": 1013.9478522046318,
+          "y": 445.0659260489143,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        }
+      ],
+      "pixels": {
+        "width": 1280,
+        "height": 720,
+        "step": 3,
+        "colors": {
+          "purple": 0,
+          "red": 0,
+          "cyan": 21,
+          "gold": 0
+        },
+        "sampled": {
+          "black": 65392,
+          "changed": 22045,
+          "edge": 480
+        },
+        "maxDelta": {
+          "black": 0,
+          "edge": 0
+        },
+        "outsideStage": {
+          "left": 0,
+          "right": 0
+        },
+        "crop": [
+          1,
+          1
+        ],
+        "source": [
+          1280,
+          720
+        ],
+        "feather": 1,
+        "canvas": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "stage": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "faces": [
+          {
+            "target": "a3",
+            "samples": 63,
+            "changed": 0,
+            "maxChange": 0,
+            "beforeContrast": 181,
+            "afterContrast": 181
+          },
+          {
+            "target": "a0",
+            "samples": 64,
+            "changed": 44,
+            "maxChange": 33,
+            "beforeContrast": 179,
+            "afterContrast": 150
+          },
+          {
+            "target": "a4",
+            "samples": 81,
+            "changed": 0,
+            "maxChange": 0,
+            "beforeContrast": 201,
+            "afterContrast": 201
+          },
+          {
+            "target": "a1",
+            "samples": 74,
+            "changed": 52,
+            "maxChange": 42,
+            "beforeContrast": 201,
+            "afterContrast": 174
+          },
+          {
+            "target": "a5",
+            "samples": 81,
+            "changed": 0,
+            "maxChange": 0,
+            "beforeContrast": 166,
+            "afterContrast": 166
+          },
+          {
+            "target": "a2",
+            "samples": 77,
+            "changed": 0,
+            "maxChange": 0,
+            "beforeContrast": 153,
+            "afterContrast": 153
+          }
+        ]
+      },
+      "numberField": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "labels": []
+    },
+    "cg-h03-heal-6-targets": {
+      "time": 44221,
+      "supported": true,
+      "fx": null,
+      "media": {
+        "heroId": "h03",
+        "mirror": false,
+        "currentTime": 1.149725,
+        "presentedMediaTime": 1.166667,
+        "firstPresentedTime": 0.041667,
+        "framesUploaded": 28,
+        "alpha": 0.2790913410715371,
+        "playing": true,
+        "playbackRate": 1
+      },
+      "domain": {
+        "id": "h03",
+        "phase": "active",
+        "size": [
+          1672,
+          941
+        ],
+        "source": "domain_h03.png",
+        "bounds": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "opacity": 1,
+        "sizing": "cover",
+        "zoom": 1.02671
+      },
+      "shatter": false,
+      "cut": null,
+      "active": [],
+      "hud": {
+        "flags": 12,
+        "float": 6,
+        "total": "1,590",
+        "combo": "6 次施加",
+        "cards": 6
+      },
+      "filters": [],
+      "procedural": [],
+      "layering": {
+        "stage": true,
+        "beforeFlags": true
+      },
+      "gauges": [
+        {
+          "target": "a3",
+          "x": 281.7942522046318,
+          "y": 216.06085473842236,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e3",
+          "x": 1078.1718522046317,
+          "y": 216.56986460968417,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e0",
+          "x": 754.1974522046318,
+          "y": 222.03147588754283,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a0",
+          "x": 511.57345220463185,
+          "y": 243.0485207689014,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a4",
+          "x": 193.30785220463179,
+          "y": 317.6500590206198,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e4",
+          "x": 1120.9878522046317,
+          "y": 317.39068616038884,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a1",
+          "x": 423.0870522046318,
+          "y": 344.14245902061987,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e1",
+          "x": 925.4614522046318,
+          "y": 263.6184990832429,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a5",
+          "x": 104.82145220463178,
+          "y": 418.74035482906567,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e5",
+          "x": 1192.3478522046316,
+          "y": 418.7602399932632,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a2",
+          "x": 334.6006522046318,
+          "y": 445.1514095415078,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e2",
+          "x": 1013.9478522046318,
+          "y": 445.0659260489143,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        }
+      ],
+      "pixels": {
+        "width": 1280,
+        "height": 720,
+        "step": 3,
+        "colors": {
+          "purple": 0,
+          "red": 0,
+          "cyan": 988,
+          "gold": 5
+        },
+        "sampled": {
+          "black": 34648,
+          "changed": 44507,
+          "edge": 480
+        },
+        "maxDelta": {
+          "black": 0,
+          "edge": 0
+        },
+        "outsideStage": {
+          "left": 0,
+          "right": 0
+        },
+        "crop": [
+          1,
+          1
+        ],
+        "source": [
+          1280,
+          720
+        ],
+        "feather": 1,
+        "canvas": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "stage": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "faces": [
+          {
+            "target": "a3",
+            "samples": 63,
+            "changed": 16,
+            "maxChange": 7,
+            "beforeContrast": 181,
+            "afterContrast": 175
+          },
+          {
+            "target": "a0",
+            "samples": 64,
+            "changed": 29,
+            "maxChange": 43,
+            "beforeContrast": 192,
+            "afterContrast": 176
+          },
+          {
+            "target": "a4",
+            "samples": 81,
+            "changed": 57,
+            "maxChange": 33,
+            "beforeContrast": 202,
+            "afterContrast": 184
+          },
+          {
+            "target": "a1",
+            "samples": 74,
+            "changed": 55,
+            "maxChange": 58,
+            "beforeContrast": 211,
+            "afterContrast": 157
+          },
+          {
+            "target": "a5",
+            "samples": 81,
+            "changed": 54,
+            "maxChange": 36,
+            "beforeContrast": 166,
+            "afterContrast": 124
+          },
+          {
+            "target": "a2",
+            "samples": 77,
+            "changed": 41,
+            "maxChange": 21,
+            "beforeContrast": 119,
+            "afterContrast": 104
+          }
+        ]
+      },
+      "numberField": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "labels": [
+        {
+          "text": "+265",
+          "opacity": 1,
+          "target": "a0",
+          "part": null,
+          "kind": "heal",
+          "bounds": {
+            "x": 473.6706848144531,
+            "y": 180.60516357421875,
+            "width": 75.78359985351562,
+            "height": 31.09796142578125
+          }
+        },
+        {
+          "text": "+265",
+          "opacity": 1,
+          "target": "a1",
+          "part": null,
+          "kind": "heal",
+          "bounds": {
+            "x": 385.1863098144531,
+            "y": 281.69891357421875,
+            "width": 75.78363037109375,
+            "height": 31.09796142578125
+          }
+        },
+        {
+          "text": "+265",
+          "opacity": 1,
+          "target": "a2",
+          "part": null,
+          "kind": "heal",
+          "bounds": {
+            "x": 296.7019348144531,
+            "y": 382.69891357421875,
+            "width": 75.78363037109375,
+            "height": 31.09796142578125
+          }
+        },
+        {
+          "text": "+265",
+          "opacity": 1,
+          "target": "a3",
+          "part": null,
+          "kind": "heal",
+          "bounds": {
+            "x": 243.88943481445312,
+            "y": 153.60516357421875,
+            "width": 75.78363037109375,
+            "height": 31.09796142578125
+          }
+        },
+        {
+          "text": "+265",
+          "opacity": 1,
+          "target": "a4",
+          "part": null,
+          "kind": "heal",
+          "bounds": {
+            "x": 155.40505981445312,
+            "y": 255.19891357421875,
+            "width": 75.78363037109375,
+            "height": 31.09796142578125
+          }
+        },
+        {
+          "text": "+265",
+          "opacity": 1,
+          "target": "a5",
+          "part": null,
+          "kind": "heal",
+          "bounds": {
+            "x": 66.92068481445312,
+            "y": 356.29266357421875,
+            "width": 75.78363037109375,
+            "height": 31.09796142578125
+          }
+        }
+      ]
+    },
+    "cg-h04-shield-wake": {
+      "time": 48647.6,
+      "supported": true,
+      "fx": null,
+      "media": {
+        "heroId": "h04",
+        "mirror": false,
+        "currentTime": 1.082861,
+        "presentedMediaTime": 1.083333,
+        "firstPresentedTime": 0.041667,
+        "framesUploaded": 26,
+        "alpha": 0.28904347445667267,
+        "playing": true,
+        "playbackRate": 1
+      },
+      "domain": {
+        "id": "h04",
+        "phase": "active",
+        "size": [
+          1672,
+          941
+        ],
+        "source": "domain_h04.png",
+        "bounds": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "opacity": 1,
+        "sizing": "cover",
+        "zoom": 1.02564
+      },
+      "shatter": false,
+      "cut": null,
+      "active": [],
+      "hud": {
+        "flags": 12,
+        "float": 0,
+        "total": null,
+        "combo": null,
+        "cards": 6
+      },
+      "filters": [],
+      "procedural": [],
+      "layering": {
+        "stage": true,
+        "beforeFlags": true
+      },
+      "gauges": [
+        {
+          "target": "a3",
+          "x": 281.7942522046318,
+          "y": 206.6208250831698,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e3",
+          "x": 1078.1718522046317,
+          "y": 206.6998646096842,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e0",
+          "x": 754.1974522046318,
+          "y": 212.16147588754285,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a0",
+          "x": 511.57345220463185,
+          "y": 233.17852076890142,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a4",
+          "x": 193.30785220463179,
+          "y": 306.9779958613912,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e4",
+          "x": 1120.9878522046317,
+          "y": 307.52068616038883,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a1",
+          "x": 423.0870522046318,
+          "y": 334.27245902061986,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e1",
+          "x": 925.4614522046318,
+          "y": 253.7484990832429,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a5",
+          "x": 104.82145220463178,
+          "y": 408.87035482906566,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e5",
+          "x": 1192.3478522046316,
+          "y": 408.8902399932632,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a2",
+          "x": 334.6006522046318,
+          "y": 435.2814095415078,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e2",
+          "x": 1013.9478522046318,
+          "y": 435.1959260489143,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        }
+      ],
+      "pixels": {
+        "width": 1280,
+        "height": 720,
+        "step": 3,
+        "colors": {
+          "purple": 0,
+          "red": 0,
+          "cyan": 0,
+          "gold": 359
+        },
+        "sampled": {
+          "black": 52120,
+          "changed": 23171,
+          "edge": 480
+        },
+        "maxDelta": {
+          "black": 0,
+          "edge": 0
+        },
+        "outsideStage": {
+          "left": 0,
+          "right": 0
+        },
+        "crop": [
+          1,
+          1
+        ],
+        "source": [
+          1280,
+          720
+        ],
+        "feather": 1,
+        "canvas": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "stage": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "faces": [
+          {
+            "target": "a3",
+            "samples": 64,
+            "changed": 0,
+            "maxChange": 1,
+            "beforeContrast": 67,
+            "afterContrast": 67
+          },
+          {
+            "target": "a0",
+            "samples": 64,
+            "changed": 58,
+            "maxChange": 51,
+            "beforeContrast": 190,
+            "afterContrast": 134
+          },
+          {
+            "target": "a4",
+            "samples": 80,
+            "changed": 0,
+            "maxChange": 0,
+            "beforeContrast": 149,
+            "afterContrast": 149
+          },
+          {
+            "target": "a1",
+            "samples": 75,
+            "changed": 10,
+            "maxChange": 6,
+            "beforeContrast": 216,
+            "afterContrast": 211
+          },
+          {
+            "target": "a5",
+            "samples": 81,
+            "changed": 0,
+            "maxChange": 0,
+            "beforeContrast": 77,
+            "afterContrast": 77
+          },
+          {
+            "target": "a2",
+            "samples": 78,
+            "changed": 0,
+            "maxChange": 7,
+            "beforeContrast": 109,
+            "afterContrast": 107
+          }
+        ]
+      },
+      "numberField": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "labels": []
+    },
+    "cg-h04-shield-3-targets": {
+      "time": 49647.5,
+      "supported": true,
+      "fx": null,
+      "media": {
+        "heroId": "h04",
+        "mirror": false,
+        "currentTime": 1.77419,
+        "presentedMediaTime": 1.791667,
+        "firstPresentedTime": 0.041667,
+        "framesUploaded": 43,
+        "alpha": 0.2844770477054382,
+        "playing": true,
+        "playbackRate": 1
+      },
+      "domain": {
+        "id": "h04",
+        "phase": "active",
+        "size": [
+          1672,
+          941
+        ],
+        "source": "domain_h04.png",
+        "bounds": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "opacity": 1,
+        "sizing": "cover",
+        "zoom": 1.03771
+      },
+      "shatter": false,
+      "cut": null,
+      "active": [],
+      "hud": {
+        "flags": 12,
+        "float": 3,
+        "total": "834",
+        "combo": "3 次施加",
+        "cards": 6
+      },
+      "filters": [],
+      "procedural": [],
+      "layering": {
+        "stage": true,
+        "beforeFlags": true
+      },
+      "gauges": [
+        {
+          "target": "a3",
+          "x": 281.7942522046318,
+          "y": 206.6208250831698,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e3",
+          "x": 1078.1718522046317,
+          "y": 206.6998646096842,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e0",
+          "x": 754.1974522046318,
+          "y": 212.16147588754285,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a0",
+          "x": 511.57345220463185,
+          "y": 233.17852076890142,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a4",
+          "x": 193.30785220463179,
+          "y": 306.9779958613912,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e4",
+          "x": 1120.9878522046317,
+          "y": 307.52068616038883,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a1",
+          "x": 423.0870522046318,
+          "y": 334.27245902061986,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e1",
+          "x": 925.4614522046318,
+          "y": 253.7484990832429,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a5",
+          "x": 104.82145220463178,
+          "y": 408.87035482906566,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e5",
+          "x": 1192.3478522046316,
+          "y": 408.8902399932632,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a2",
+          "x": 334.6006522046318,
+          "y": 435.2814095415078,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e2",
+          "x": 1013.9478522046318,
+          "y": 435.1959260489143,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        }
+      ],
+      "pixels": {
+        "width": 1280,
+        "height": 720,
+        "step": 3,
+        "colors": {
+          "purple": 0,
+          "red": 6,
+          "cyan": 1,
+          "gold": 8186
+        },
+        "sampled": {
+          "black": 1261,
+          "changed": 80024,
+          "edge": 480
+        },
+        "maxDelta": {
+          "black": 0,
+          "edge": 0
+        },
+        "outsideStage": {
+          "left": 0,
+          "right": 0
+        },
+        "crop": [
+          1,
+          1
+        ],
+        "source": [
+          1280,
+          720
+        ],
+        "feather": 1,
+        "canvas": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "stage": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "faces": [
+          {
+            "target": "a3",
+            "samples": 64,
+            "changed": 64,
+            "maxChange": 67,
+            "beforeContrast": 67,
+            "afterContrast": 49
+          },
+          {
+            "target": "a0",
+            "samples": 64,
+            "changed": 39,
+            "maxChange": 22,
+            "beforeContrast": 179,
+            "afterContrast": 156
+          },
+          {
+            "target": "a4",
+            "samples": 80,
+            "changed": 72,
+            "maxChange": 57,
+            "beforeContrast": 149,
+            "afterContrast": 107
+          },
+          {
+            "target": "a1",
+            "samples": 77,
+            "changed": 70,
+            "maxChange": 27,
+            "beforeContrast": 221,
+            "afterContrast": 197
+          },
+          {
+            "target": "a5",
+            "samples": 81,
+            "changed": 72,
+            "maxChange": 9,
+            "beforeContrast": 75,
+            "afterContrast": 73
+          },
+          {
+            "target": "a2",
+            "samples": 78,
+            "changed": 71,
+            "maxChange": 40,
+            "beforeContrast": 136,
+            "afterContrast": 97
+          }
+        ]
+      },
+      "numberField": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "labels": [
+        {
+          "text": "盾 +278",
+          "opacity": 1,
+          "target": "a0",
+          "part": null,
+          "kind": "shield",
+          "bounds": {
+            "x": 438.9191589355469,
+            "y": 170.4937744140625,
+            "width": 145.28671264648438,
+            "height": 39.9749755859375
+          }
+        },
+        {
+          "text": "盾 +278",
+          "opacity": 1,
+          "target": "a1",
+          "part": null,
+          "kind": "shield",
+          "bounds": {
+            "x": 350.4347839355469,
+            "y": 271.5875244140625,
+            "width": 145.28671264648438,
+            "height": 39.9749755859375
+          }
+        },
+        {
+          "text": "盾 +278",
+          "opacity": 1,
+          "target": "a2",
+          "part": null,
+          "kind": "shield",
+          "bounds": {
+            "x": 261.9504089355469,
+            "y": 372.5875244140625,
+            "width": 145.28671264648438,
+            "height": 39.9749755859375
+          }
+        }
+      ]
+    },
+    "cg-h10-moon-wake": {
+      "time": 53167.4,
+      "supported": true,
+      "fx": null,
+      "media": {
+        "heroId": "h10",
+        "mirror": false,
+        "currentTime": 0.816147,
+        "presentedMediaTime": 0.833333,
+        "firstPresentedTime": 0.041667,
+        "framesUploaded": 20,
+        "alpha": 0.27909134107153705,
+        "playing": true,
+        "playbackRate": 1
+      },
+      "domain": {
+        "id": "h10",
+        "phase": "active",
+        "size": [
+          1672,
+          941
+        ],
+        "source": "domain_h10.png",
+        "bounds": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "opacity": 1,
+        "sizing": "cover",
+        "zoom": 1.02004
+      },
+      "shatter": false,
+      "cut": null,
+      "active": [],
+      "hud": {
+        "flags": 12,
+        "float": 0,
+        "total": null,
+        "combo": null,
+        "cards": 6
+      },
+      "filters": [],
+      "procedural": [],
+      "layering": {
+        "stage": true,
+        "beforeFlags": true
+      },
+      "gauges": [
+        {
+          "target": "a3",
+          "x": 281.7942522046318,
+          "y": 200.47322508316978,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e3",
+          "x": 1078.1718522046317,
+          "y": 200.5522646096842,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e0",
+          "x": 754.1974522046318,
+          "y": 206.01387588754284,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a0",
+          "x": 511.57345220463185,
+          "y": 227.0309207689014,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a4",
+          "x": 193.30785220463179,
+          "y": 301.63245902061976,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e4",
+          "x": 1120.9878522046317,
+          "y": 301.3730861603888,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a1",
+          "x": 423.0870522046318,
+          "y": 328.12485902061985,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e1",
+          "x": 925.4614522046318,
+          "y": 247.6008990832429,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a5",
+          "x": 104.82145220463178,
+          "y": 402.72275482906565,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e5",
+          "x": 1192.3478522046316,
+          "y": 402.7426399932632,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a2",
+          "x": 334.6006522046318,
+          "y": 429.1338095415078,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e2",
+          "x": 1013.9478522046318,
+          "y": 429.0483260489143,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        }
+      ],
+      "pixels": {
+        "width": 1280,
+        "height": 720,
+        "step": 3,
+        "colors": {
+          "purple": 0,
+          "red": 0,
+          "cyan": 8,
+          "gold": 5
+        },
+        "sampled": {
+          "black": 70418,
+          "changed": 10511,
+          "edge": 480
+        },
+        "maxDelta": {
+          "black": 0,
+          "edge": 0
+        },
+        "outsideStage": {
+          "left": 0,
+          "right": 0
+        },
+        "crop": [
+          1,
+          1
+        ],
+        "source": [
+          1280,
+          720
+        ],
+        "feather": 1,
+        "canvas": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "stage": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "faces": [
+          {
+            "target": "a3",
+            "samples": 64,
+            "changed": 0,
+            "maxChange": 0,
+            "beforeContrast": 194,
+            "afterContrast": 194
+          },
+          {
+            "target": "a0",
+            "samples": 64,
+            "changed": 28,
+            "maxChange": 29,
+            "beforeContrast": 180,
+            "afterContrast": 145
+          },
+          {
+            "target": "a4",
+            "samples": 81,
+            "changed": 0,
+            "maxChange": 0,
+            "beforeContrast": 205,
+            "afterContrast": 205
+          },
+          {
+            "target": "a1",
+            "samples": 77,
+            "changed": 14,
+            "maxChange": 8,
+            "beforeContrast": 209,
+            "afterContrast": 203
+          },
+          {
+            "target": "a5",
+            "samples": 81,
+            "changed": 0,
+            "maxChange": 0,
+            "beforeContrast": 167,
+            "afterContrast": 167
+          },
+          {
+            "target": "a2",
+            "samples": 78,
+            "changed": 0,
+            "maxChange": 3,
+            "beforeContrast": 112,
+            "afterContrast": 112
+          }
+        ]
+      },
+      "numberField": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "labels": []
+    },
+    "cg-h10-heal-6-targets": {
+      "time": 54087.4,
+      "supported": true,
+      "fx": null,
+      "media": {
+        "heroId": "h10",
+        "mirror": false,
+        "currentTime": 1.44883,
+        "presentedMediaTime": 1.458333,
+        "firstPresentedTime": 0.041667,
+        "framesUploaded": 35,
+        "alpha": 0.33971255722417465,
+        "playing": true,
+        "playbackRate": 1
+      },
+      "domain": {
+        "id": "h10",
+        "phase": "active",
+        "size": [
+          1672,
+          941
+        ],
+        "source": "domain_h10.png",
+        "bounds": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "opacity": 1,
+        "sizing": "cover",
+        "zoom": 1.03253
+      },
+      "shatter": false,
+      "cut": null,
+      "active": [],
+      "hud": {
+        "flags": 12,
+        "float": 6,
+        "total": "1,080",
+        "combo": "6 次施加",
+        "cards": 6
+      },
+      "filters": [],
+      "procedural": [],
+      "layering": {
+        "stage": true,
+        "beforeFlags": true
+      },
+      "gauges": [
+        {
+          "target": "a3",
+          "x": 281.7942522046318,
+          "y": 200.47322508316978,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e3",
+          "x": 1078.1718522046317,
+          "y": 200.5522646096842,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e0",
+          "x": 754.1974522046318,
+          "y": 206.01387588754284,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a0",
+          "x": 511.57345220463185,
+          "y": 227.0309207689014,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a4",
+          "x": 193.30785220463179,
+          "y": 301.63245902061976,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e4",
+          "x": 1120.9878522046317,
+          "y": 301.3730861603888,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a1",
+          "x": 423.0870522046318,
+          "y": 328.12485902061985,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e1",
+          "x": 925.4614522046318,
+          "y": 247.6008990832429,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a5",
+          "x": 104.82145220463178,
+          "y": 402.72275482906565,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e5",
+          "x": 1192.3478522046316,
+          "y": 402.7426399932632,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a2",
+          "x": 334.6006522046318,
+          "y": 429.1338095415078,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e2",
+          "x": 1013.9478522046318,
+          "y": 429.0483260489143,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        }
+      ],
+      "pixels": {
+        "width": 1280,
+        "height": 720,
+        "step": 3,
+        "colors": {
+          "purple": 0,
+          "red": 0,
+          "cyan": 324,
+          "gold": 4
+        },
+        "sampled": {
+          "black": 55309,
+          "changed": 23689,
+          "edge": 480
+        },
+        "maxDelta": {
+          "black": 0,
+          "edge": 0
+        },
+        "outsideStage": {
+          "left": 0,
+          "right": 0
+        },
+        "crop": [
+          1,
+          1
+        ],
+        "source": [
+          1280,
+          720
+        ],
+        "feather": 1,
+        "canvas": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "stage": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "faces": [
+          {
+            "target": "a3",
+            "samples": 64,
+            "changed": 0,
+            "maxChange": 0,
+            "beforeContrast": 195,
+            "afterContrast": 195
+          },
+          {
+            "target": "a0",
+            "samples": 64,
+            "changed": 48,
+            "maxChange": 54,
+            "beforeContrast": 170,
+            "afterContrast": 124
+          },
+          {
+            "target": "a4",
+            "samples": 81,
+            "changed": 0,
+            "maxChange": 0,
+            "beforeContrast": 203,
+            "afterContrast": 203
+          },
+          {
+            "target": "a1",
+            "samples": 76,
+            "changed": 53,
+            "maxChange": 73,
+            "beforeContrast": 212,
+            "afterContrast": 144
+          },
+          {
+            "target": "a5",
+            "samples": 81,
+            "changed": 0,
+            "maxChange": 0,
+            "beforeContrast": 179,
+            "afterContrast": 179
+          },
+          {
+            "target": "a2",
+            "samples": 77,
+            "changed": 0,
+            "maxChange": 1,
+            "beforeContrast": 166,
+            "afterContrast": 165
+          }
+        ]
+      },
+      "numberField": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "labels": [
+        {
+          "text": "+180",
+          "opacity": 1,
+          "target": "a0",
+          "part": null,
+          "kind": "heal",
+          "bounds": {
+            "x": 366.328125,
+            "y": 138.921875,
+            "width": 75.28125,
+            "height": 30.96875
+          }
+        },
+        {
+          "text": "+180",
+          "opacity": 1,
+          "target": "a1",
+          "part": null,
+          "kind": "heal",
+          "bounds": {
+            "x": 277.84375,
+            "y": 240.015625,
+            "width": 75.28125,
+            "height": 30.96875
+          }
+        },
+        {
+          "text": "+180",
+          "opacity": 1,
+          "target": "a2",
+          "part": null,
+          "kind": "heal",
+          "bounds": {
+            "x": 189.359375,
+            "y": 341.015625,
+            "width": 75.28125,
+            "height": 30.96875
+          }
+        },
+        {
+          "text": "+180",
+          "opacity": 1,
+          "target": "a3",
+          "part": null,
+          "kind": "heal",
+          "bounds": {
+            "x": 136.546875,
+            "y": 112.359375,
+            "width": 75.28125,
+            "height": 30.96875
+          }
+        },
+        {
+          "text": "+180",
+          "opacity": 1,
+          "target": "a4",
+          "part": null,
+          "kind": "heal",
+          "bounds": {
+            "x": 48.0625,
+            "y": 213.515625,
+            "width": 75.28125,
+            "height": 30.96875
+          }
+        },
+        {
+          "text": "+180",
+          "opacity": 1,
+          "target": "a5",
+          "part": null,
+          "kind": "heal",
+          "bounds": {
+            "x": 67.171875,
+            "y": 324.6875,
+            "width": 75.28125,
+            "height": 30.96875
+          }
+        }
+      ]
+    },
+    "cg-h10-rage-beat": {
+      "time": 54980.7,
+      "supported": true,
+      "fx": null,
+      "media": {
+        "heroId": "h10",
+        "mirror": false,
+        "currentTime": 2.069361,
+        "presentedMediaTime": 2.083333,
+        "firstPresentedTime": 0.041667,
+        "framesUploaded": 50,
+        "alpha": 0.31765753561685484,
+        "playing": true,
+        "playbackRate": 1
+      },
+      "domain": {
+        "id": "h10",
+        "phase": "active",
+        "size": [
+          1672,
+          941
+        ],
+        "source": "domain_h10.png",
+        "bounds": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "opacity": 1,
+        "sizing": "cover",
+        "zoom": 1.04201
+      },
+      "shatter": false,
+      "cut": null,
+      "active": [],
+      "hud": {
+        "flags": 12,
+        "float": 0,
+        "total": "1,080",
+        "combo": "6 次施加",
+        "cards": 6
+      },
+      "filters": [],
+      "procedural": [],
+      "layering": {
+        "stage": true,
+        "beforeFlags": true
+      },
+      "gauges": [
+        {
+          "target": "a3",
+          "x": 281.7942522046318,
+          "y": 200.47322508316978,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e3",
+          "x": 1078.1718522046317,
+          "y": 200.5522646096842,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e0",
+          "x": 754.1974522046318,
+          "y": 206.01387588754284,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a0",
+          "x": 511.57345220463185,
+          "y": 227.0309207689014,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a4",
+          "x": 193.30785220463179,
+          "y": 301.63245902061976,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e4",
+          "x": 1120.9878522046317,
+          "y": 301.3730861603888,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a1",
+          "x": 423.0870522046318,
+          "y": 328.12485902061985,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e1",
+          "x": 925.4614522046318,
+          "y": 247.6008990832429,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a5",
+          "x": 104.82145220463178,
+          "y": 402.72275482906565,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e5",
+          "x": 1192.3478522046316,
+          "y": 402.7426399932632,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a2",
+          "x": 334.6006522046318,
+          "y": 429.1338095415078,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e2",
+          "x": 1013.9478522046318,
+          "y": 429.0483260489143,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        }
+      ],
+      "pixels": {
+        "width": 1280,
+        "height": 720,
+        "step": 3,
+        "colors": {
+          "purple": 0,
+          "red": 0,
+          "cyan": 22,
+          "gold": 3
+        },
+        "sampled": {
+          "black": 20955,
+          "changed": 25003,
+          "edge": 480
+        },
+        "maxDelta": {
+          "black": 0,
+          "edge": 0
+        },
+        "outsideStage": {
+          "left": 0,
+          "right": 0
+        },
+        "crop": [
+          1,
+          1
+        ],
+        "source": [
+          1280,
+          720
+        ],
+        "feather": 1,
+        "canvas": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "stage": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "faces": [
+          {
+            "target": "a3",
+            "samples": 64,
+            "changed": 36,
+            "maxChange": 17,
+            "beforeContrast": 194,
+            "afterContrast": 175
+          },
+          {
+            "target": "a0",
+            "samples": 64,
+            "changed": 1,
+            "maxChange": 4,
+            "beforeContrast": 170,
+            "afterContrast": 167
+          },
+          {
+            "target": "a4",
+            "samples": 81,
+            "changed": 14,
+            "maxChange": 7,
+            "beforeContrast": 203,
+            "afterContrast": 198
+          },
+          {
+            "target": "a1",
+            "samples": 77,
+            "changed": 21,
+            "maxChange": 8,
+            "beforeContrast": 209,
+            "afterContrast": 203
+          },
+          {
+            "target": "a5",
+            "samples": 81,
+            "changed": 0,
+            "maxChange": 4,
+            "beforeContrast": 167,
+            "afterContrast": 165
+          },
+          {
+            "target": "a2",
+            "samples": 77,
+            "changed": 23,
+            "maxChange": 12,
+            "beforeContrast": 148,
+            "afterContrast": 136
+          }
+        ]
+      },
+      "numberField": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "labels": []
+    }
+  },
+  "embedded": null,
+  "offlineActorPacks": [],
+  "errors": []
+}

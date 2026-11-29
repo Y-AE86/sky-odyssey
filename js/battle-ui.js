@@ -74,7 +74,7 @@
   function popup(s,n,hit,presentation) {
     const number=document.createElement('span');
     const resisted=hit.kind==='damage' && !hit.amount, critical=hit.crit && !resisted;
-    const part=presentation?.count && !presentation.collapsed ? presentation : null;
+    const part=presentation?.count && !presentation.collapsed && !presentation.support ? presentation : null;
     number.className='battle-float '+hit.kind+(resisted?' resist':'')+(critical?' critical':'')+
       (hit.periodic?' periodic':'');
     number.dataset.target=n.key;
@@ -322,8 +322,14 @@
   function showHit(s,hit,index,due,now,meta,count) {
     const a=s.action,n=s.scene.byKey[hit.target];
     s.scene.hit(a.actor,hit,hit.periodic?'fire':s.hero.element,a.kind==='ultimate',now,s.effectClock,index,due,meta);
-    popup(s,n,hit,meta.presentation);
+    if(!meta.presentation?.stateOnly && (!meta.presentation?.support || hit.amount>0 || hit.kind==='damage'))
+      popup(s,n,hit,meta.presentation);
     if(hit.rage!==undefined)s.rage[hit.target]=hit.rage;
+    if(meta.finisher && s.impactPlan?.videoVfx && s.hero.id==='h07'){
+      const side=s.scene.byKey[a.actor].side;
+      for(const unit of s.battle.units)
+        if(unit.side===side)s.scene.byKey[unit.key].status.encourage=unit.status.encourage;
+    }
     if(hit.kind==='damage' && n.side==='ally' && !s.powerSave) {
       const button=s.cards[n.slot];
       button.classList.add('taking-hit');
@@ -356,7 +362,7 @@
       const hit=amount===original.amount?original:{...original,amount};
       const count=amount>0 && s.primaryHits.includes(index) && !original.periodic;
       const finisher=count && index===s.primaryHits.at(-1);
-      const presentation={index,commit:true,collapsed:true,emphasis:'settle'};
+      const presentation={index,commit:true,collapsed:true,emphasis:'settle',support:s.impactPlan.presentation.support};
       showHit(s,hit,index,s.elapsed,now,{finisher,presentation},count);
     }
   }
@@ -385,10 +391,10 @@
       s.elapsed=Math.max(s.elapsed,mediaTime);
       while(playback.cursor<events.length && events[playback.cursor].due<=s.elapsed+.000001){
         const event=events[playback.cursor++];
-        const {hit,index,due,commit,count,finisher}=event;
+        const {hit,index,due,commit,count,finisher,part=0,parts=1}=event;
         if(count)playback.amounts.set(index,(playback.amounts.get(index) || 0)+hit.amount);
         if(commit)playback.committed.add(index);
-        showHit(s,hit,index,due,now,{finisher,beat:event.part+1,beats:event.parts,presentation:event},count);
+        showHit(s,hit,index,due,now,{finisher,beat:part+1,beats:parts,presentation:event},count);
       }
     }
     if(s.elapsed>=s.duration)finishImpact(s);
@@ -408,8 +414,9 @@
       s.scene.focus=new Set([action.actor,...hits.map(h=>h.target)]);
       s.root.classList.add('spotlight');
       const actor=s.scene.byKey[action.actor];
-      s.countKind=hits.every(h=>h.kind==='heal')?'heal':hits.every(h=>h.kind==='shield')?'shield':'damage';
-      s.primaryHits=hits.map((hit,index)=>hit.kind===s.countKind &&
+      const direct=hits.find(hit=>!hit.periodic);
+      s.countKind=direct?.kind ?? 'damage';
+      s.primaryHits=hits.map((hit,index)=>!hit.periodic && hit.kind===s.countKind &&
         (hit.kind!=='damage'||actor.side!==s.scene.byKey[hit.target].side)?index:-1).filter(i=>i>=0);
       const targets=[...new Set(s.primaryHits.map(i=>s.scene.byKey[hits[i].target]))];
       if(targets.length){

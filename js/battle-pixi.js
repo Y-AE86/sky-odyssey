@@ -761,15 +761,19 @@
       const damage=hit.kind==='damage', plan=ultimate ? this.ultimatePlan : null;
       const finisher=ultimate && !!meta.finisher;
       const presentation=meta.presentation;
-      const split=presentation?.count && !presentation.collapsed;
+      const quietSupport=presentation?.support && !damage;
+      const split=presentation?.count && !presentation.collapsed && !presentation.support;
       const light=split && presentation.emphasis==='light';
       const accent=split && presentation.emphasis==='accent';
-      if(plan?.videoVfx && presentation?.commit!==false)this.vfx.markVideoHit(index);
+      // A deferred rage update keeps its ledger open after the heal has played.
+      const painted=presentation?.support || presentation?.commit!==false;
+      if(plan?.videoVfx && painted)this.vfx.markVideoHit(index);
+      if(presentation?.stateOnly)return;
       const entries=plan?.byHit.get(index);
       const attacker=this.byKey[actor];
       const screenHit=ultimate && damage && n.side!==attacker.side && index===this.impactHit;
       const videoBeat=!!plan?.videoVfx && plan.targets.has(index);
-      if(this.impulses && ultimate && (damage ? n.side!==attacker.side : n.side===attacker.side)) {
+      if(this.impulses && ultimate && !quietSupport && (damage ? n.side!==attacker.side : n.side===attacker.side)) {
         const shock=split ? accent || finisher : this.openingImpact || finisher || screenHit || videoBeat;
         const color=split ? shock : hit.crit || finisher || screenHit || videoBeat ||
           (this.openingImpact && execution.has(attacker.heroId));
@@ -802,8 +806,8 @@
           }
         }
       }else{
-        if(hit.kind==='heal')this.vfx?.healRing(n.key,effectClock);
-        if(finisher && !this.powerSave){
+        if(hit.kind==='heal' && (!quietSupport || hit.amount>0))this.vfx?.healRing(n.key,effectClock);
+        if(finisher && !this.powerSave && !quietSupport){
           this.hitstopRemaining=Math.max(this.hitstopRemaining,65);
           this.camera.strike({x:this.byKey[actor].side==='ally'?.70:-.70,y:-.52},.009,this.feedbackClock);
           this.lastImpact={actor,target:n.key,critical:false,finisher,hold:65,sparks:0,beat:meta.beat,beats:meta.beats};

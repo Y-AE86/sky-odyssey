@@ -5,6 +5,7 @@ const path=require('node:path');
 const {pathToFileURL}=require('node:url');
 
 const formation=['h01','h02','h08','h09','h11','h06'];
+const newFormation=['h05','h06','h07','h03','h04','h10'];
 const weaponNames={
   h07:'星渊浑天星杖',h08:'苍雷弧光太刀',h09:'离火焚天凤枪',h10:'月潮琉璃剑',h11:'暗冕鸦羽棘镰'
 };
@@ -14,23 +15,43 @@ const videoRequest=/\/assets\/videos\/vfx_h\d+\.mp4$/;
 const cinematics={
   h01:{cues:[240,370,880,1020,1160,1300,1760,1900,2060],stagger:0,targets:1,count:9},
   h02:{cues:[900,1200,1500,1950],stagger:25,targets:6,count:24},
+  h05:{cues:[350,850,1350,2150],shot:true,count:12},
+  h06:{cues:[950,1120,1280,1460,1640,1850],stagger:0,targets:1,count:6},
+  h07:{cues:[950,1250,1550,2050],stagger:25,targets:6,count:24},
   h08:{cues:[200,540,960,1180,1560,1880],stagger:35,targets:3,count:18},
   h09:{cues:[950,1280,1600,1980],stagger:25,targets:6,count:24},
   h11:{cues:[900,1120,1340,1560,1780,2050],stagger:35,targets:1,count:6}
+};
+const supports={
+  h03:{kind:'heal',cue:1000,targets:6,opacity:.34},
+  h04:{kind:'shield',cue:1750,targets:3,opacity:.29},
+  h10:{kind:'heal',cue:1000,targets:6,rageCue:2000,opacity:.34}
 };
 const videoShots={
   h01:[{label:'cg-h01-dragon',at:1.05,color:'purple',dark:true},
     {label:'cg-h01-plum-9-hits',at:2.06,color:'red',hits:9}],
   h02:[{label:'cg-h02-ice-wake',at:.52,color:'cyan',dark:true},
     {label:'cg-h02-ice-24-hits',at:2.24,color:'cyan',hits:24}],
+  h03:[{label:'cg-h03-water-wake',at:.63,color:'cyan',dark:true,support:true},
+    {label:'cg-h03-heal-6-targets',at:1.17,color:'cyan',applications:6,support:true}],
+  h04:[{label:'cg-h04-shield-wake',at:1.1,color:'gold',dark:true,support:true},
+    {label:'cg-h04-shield-3-targets',at:1.79,color:'gold',applications:3,support:true}],
+  h05:[{label:'cg-h05-gear-wake',at:.86,color:'cyan',dark:true,wings:true},
+    {label:'cg-h05-gear-12-hits',at:2.2,color:'gold',hits:12,wings:false}],
+  h06:[{label:'cg-h06-blood-wake',at:.56,color:'red',dark:true},
+    {label:'cg-h06-blood-6-hits',at:1.99,color:'red',hits:6,heal:true}],
+  h07:[{label:'cg-h07-star-wake',at:.84,color:'purple',dark:true},
+    {label:'cg-h07-star-24-hits',at:2.2,color:'purple',hits:24}],
   h08:[{label:'cg-h08-crystals',at:1.05,color:'cyan',dark:true},
     {label:'cg-h08-sword-18-hits',at:1.95,color:'cyan',hits:18}],
   h09:[{label:'cg-h09-fire-wake',at:.52,color:'gold',dark:true},
     {label:'cg-h09-fire-24-hits',at:2.11,color:'red',hits:24}],
+  h10:[{label:'cg-h10-moon-wake',at:.83,dark:true,support:true},
+    {label:'cg-h10-heal-6-targets',at:1.46,color:'cyan',applications:6,support:true},
+    {label:'cg-h10-rage-beat',at:2.06,color:'cyan',support:true}],
   h11:[{label:'cg-h11-moon-wake',at:.52,color:'purple',dark:true},
     {label:'cg-h11-moon-6-hits',at:2.06,color:'purple',hits:6}]
 };
-const cgHeroes=Object.keys(cinematics);
 const viewportEqual=(rect,width,height)=>rect && Math.abs(rect[0])<1 && Math.abs(rect[1])<1 &&
   Math.abs(rect[2]-width)<1 && Math.abs(rect[3]-height)<1;
 const closeTo=(actual,expected,tolerance)=>Math.abs(actual-expected)<=tolerance;
@@ -92,7 +113,7 @@ function installSceneProbe(){
   };
   // Take both buffers in one task. No new BattleScene tick can modify the
   // units, video upload, camera or lighting between the paired draws.
-  function renderedPixels(scene,{video,mirror,shader}) {
+  function renderedPixels(scene,{video,mirror,shader},support) {
     const gl=scene.app.renderer.gl, width=gl.drawingBufferWidth,height=gl.drawingBufferHeight;
     const withFx=new Uint8Array(width*height*4), withoutFx=new Uint8Array(withFx.length);
     const capture=data=>gl.readPixels(0,0,width,height,gl.RGBA,gl.UNSIGNED_BYTE,data);
@@ -156,8 +177,39 @@ function installSceneProbe(){
         }
       }
     }
+    const faces=[];
+    if(support){
+      const cam=scene.camera, rate=scene.app.renderer.resolution;
+      for(const unit of scene.nodes){
+        if(unit.side!=='ally' || !unit.pose || unit.hp<=0)continue;
+        const pose=unit.pose;
+        const cx=(pose.x*cam.zoom+cam.x+scene.app.stage.x)*rate;
+        const cy=(pose.y-pose.visualHeight)*cam.zoom+cam.y;
+        const grip=Math.max(4,Math.round(pose.size*.055*rate));
+        let samples=0,changed=0,maxChange=0,beforeMin=256,beforeMax=0,afterMin=256,afterMax=0;
+        for(let dy=-grip;dy<=grip;dy+=2){
+          const y=height-1-Math.round(cy*rate+dy);
+          if(y<0 || y>=height)continue;
+          for(let dx=-grip;dx<=grip;dx+=2){
+            const x=Math.round(cx+dx);
+            if(x<0 || x>=width)continue;
+            const f=(y*width+x)*4;
+            if(withoutFx[f+3]<245)continue;
+            const a=.2126*withoutFx[f]+.7152*withoutFx[f+1]+.0722*withoutFx[f+2];
+            const b=.2126*withFx[f]+.7152*withFx[f+1]+.0722*withFx[f+2];
+            samples++;changed+=Math.abs(a-b)>3?1:0;
+            beforeMin=Math.min(beforeMin,a);beforeMax=Math.max(beforeMax,a);
+            afterMin=Math.min(afterMin,b);afterMax=Math.max(afterMax,b);
+            for(let c=0;c<3;c++)maxChange=Math.max(maxChange,Math.abs(withFx[f+c]-withoutFx[f+c]));
+          }
+        }
+        if(samples>=5)faces.push({target:unit.key,samples,changed,maxChange,
+          beforeContrast:Math.round(beforeMax-beforeMin),afterContrast:Math.round(afterMax-afterMin)});
+      }
+    }
     return {width,height,step,colors,sampled,maxDelta,outsideStage,crop,source:[raw.width,raw.height],
-      feather:shader.uniforms.uEdgeFeather,canvas:bounds(scene.canvas),stage:bounds(scene.host)};
+      feather:shader.uniforms.uEdgeFeather,canvas:bounds(scene.canvas),stage:bounds(scene.host),
+      ...(support ? {faces} : {})};
   }
   proto.hit=function(actor,entry,element,ultimate,time,clock,index,due,meta){
     const before=ultimate ? snapshot(this.byKey[entry.target]) : null;
@@ -221,8 +273,10 @@ function installSceneProbe(){
         width:this.w*.044*scale,height:this.h*.018*scale};
     });
     const wantVideo=request.kind==='video' && media?.heroId===request.hero && media.mirror===!!request.mirror &&
-      media.framesUploaded>0 && media.alpha>=.5 && media.presentedMediaTime>=request.at-.018 &&
-      (!request.hits || frame.hud.combo===request.hits+' HITS');
+      media.framesUploaded>0 && media.alpha>=(request.support ? .15 : .5) && media.presentedMediaTime>=request.at-.018 &&
+      (!request.hits || frame.hud.combo===request.hits+' HITS') &&
+      (!request.applications || frame.hud.combo===request.applications+' 次施加') &&
+      (!request.heal || !!document.querySelector('.battle-float.heal'));
     const wantDomain=request.kind==='domain' && frame.domain?.id===request.hero && frame.domain?.phase==='active' &&
       frame.domain.opacity>=.96 && frame.hud.total && !fx?.visible && frame.active.some(a=>a.hero===request.hero);
     const wantFallback=request.kind==='fallback' && !media && !!frame.hud.total &&
@@ -235,7 +289,7 @@ function installSceneProbe(){
           video.pause();
           pausedSession=session;
         }
-        frame.pixels=renderedPixels(this,session);
+        frame.pixels=renderedPixels(this,session,request.support);
       }
       probe.held=frame;
       probe.request=null;
@@ -348,7 +402,9 @@ function measureDomain(trace,id,spec,minHold){
   const active=frames.filter(frame=>frame.domain?.id===id && frame.domain.phase==='active');
   const fading=frames.filter(frame=>frame.domain?.id===id && frame.domain.phase==='fading');
   const fadesGone=frames.find(frame=>fading.length && frame.time>fading[0].time && !frame.domain);
-  const hit=trace.hits.find(hit=>hit.hero===id && hit.actor[0]==='a' && hit.kind==='damage' && hit.finisher);
+  const support=supports[id];
+  const hit=trace.hits.find(hit=>hit.hero===id && hit.actor[0]==='a' &&
+    (support ? hit.kind===support.kind && hit.event?.count : hit.kind==='damage' && hit.finisher));
   assert(active.length && fading.length && fadesGone, id+' domain lifecycle was painted');
   const hold=fading[0].time-active[0].time;
   const fade=fadesGone.time-fading[0].time;
@@ -391,7 +447,7 @@ function verifyLedger(trace,id,{actor,video=true,collapsed=false,expectedCounts,
     assert.equal(hit.target,base.target);
     assert.equal(hit.entry.source,base.source);
     assert.deepEqual(hit.before,authoritative[hit.target],id+' previous visual state');
-    assert(hit.after.hp>=0 && hit.after.hp<=initial[hit.target].hp,id+' gauge in bounds');
+    assert(hit.after.hp>=0 && hit.after.hp<=hit.before.hp+(hit.kind==='heal'?hit.amount:0),id+' gauge in bounds');
     if(event?.count){
       assert(Number.isInteger(hit.amount) && hit.amount>0);
       assert(positiveOpponent(base,action.actor));
@@ -426,28 +482,43 @@ function verifyLedger(trace,id,{actor,video=true,collapsed=false,expectedCounts,
   const design=cinematics[id];
   const targetOrder=[...new Set(action.hits.filter(hit=>hit.kind==='damage' && !hit.periodic &&
     hit.source===action.actor && hit.target[0]!==action.actor[0]).map(hit=>hit.target))];
+  if(video && !collapsed && design.shot){
+    const shots=action.hits.map((hit,index)=>({hit,index})).filter(({hit})=>
+      hit.kind==='damage' && !hit.periodic && hit.source===action.actor && hit.target[0]!==action.actor[0]);
+    for(const [{hit,index},beat] of shots.map((shot,i)=>[shot,design.cues[i]])){
+      const visible=chunks.filter(part=>part.index===index);
+      const due=hit.amount>=3?[beat-60,beat-30,beat]:hit.amount===2?[beat-60,beat]:[beat];
+      const events=hits.filter(part=>part.index===index);
+      assert.deepEqual(events.map(part=>part.due),due,id+' shot keeps its own authored beat');
+      assert.equal(visible.length,Math.min(3,hit.amount),id+' actual shot bounds its positive parts');
+      assert.equal(events.at(-1).entry.crit,hit.crit,id+' raw shot keeps its critical marker on its main beat');
+    }
+  }
   const enemyAmounts=Object.fromEntries(raw.map(hit=>[hit.target,
     raw.filter(other=>other.target===hit.target).reduce((sum,other)=>sum+other.amount,0)]));
   const targets=Object.entries(enemyAmounts).map(([key,amount])=>{
     const target=chunks.filter(hit=>hit.target===key);
     if(video && !collapsed){
-      assert.equal(target.length,Math.min(design.cues.length,amount),id+' '+key+' hit count');
+      const targetRaw=raw.filter(hit=>hit.target===key);
+      const expected=design.shot?targetRaw.reduce((sum,hit)=>sum+Math.min(3,hit.amount),0):Math.min(design.cues.length,amount);
+      assert.equal(target.length,expected,id+' '+key+' hit count');
       assert.deepEqual(target.map(hit=>hit.event.part),target.map((_,part)=>part));
       assert.deepEqual(target.map(hit=>hit.event.parts),target.map(()=>target.length));
-      const cueSet=design.cues.map(beat=>beat+targetOrder.indexOf(key)*design.stagger);
-      assert(target.every(hit=>cueSet.includes(hit.due)),id+' cue belongs to target sheet');
-      if(target.length===design.cues.length){
-        assert.deepEqual(target.map(hit=>hit.due),cueSet);
-        // On a single real hit, the largest configured weight must remain the
-        // largest visual number after the allocator distributes integer remainders.
-        if(raw.filter(hit=>hit.target===key).length===1)
-          assert.equal(target.at(-1).amount,Math.max(...target.map(hit=>hit.amount)));
+      if(!design.shot){
+        const cueSet=design.cues.map(beat=>beat+targetOrder.indexOf(key)*design.stagger);
+        assert(target.every(hit=>cueSet.includes(hit.due)),id+' cue belongs to target sheet');
+        if(target.length===design.cues.length){
+          assert.deepEqual(target.map(hit=>hit.due),cueSet);
+          // A single real hit preserves the largest weight at the climactic contact.
+          if(targetRaw.length===1)assert.equal(target.at(-1).amount,Math.max(...target.map(hit=>hit.amount)));
+        }
+        assert(target.at(-1).event.targetFinisher);
       }
-      assert(target.at(-1).event.targetFinisher);
       assert.equal(target.reduce((sum,hit)=>sum+hit.amount,0),amount,id+' real total for '+key);
       const crits=target.filter(hit=>hit.entry.crit);
-      assert.equal(crits.length,raw.filter(hit=>hit.target===key && hit.crit).length,id+' real crit marks');
-      assert(crits.every(hit=>hit.event.part>=Math.floor(target.length/2)),id+' crits occur in the second half');
+      assert.equal(crits.length,targetRaw.filter(hit=>hit.crit).length,id+' real crit marks');
+      if(!design.shot)
+        assert(crits.every(hit=>hit.event.part>=Math.floor(target.length/2)),id+' crits occur in the second half');
     }
     return {key,amount,final:authoritative[key],parts:target.map(hit=>({
       index:hit.index,part:hit.event.part,due:hit.due,amount:hit.amount,hp:hit.after.hp,crit:!!hit.entry.crit,
@@ -455,7 +526,16 @@ function verifyLedger(trace,id,{actor,video=true,collapsed=false,expectedCounts,
     }))};
   });
   if(expectedTargets!==undefined)assert.equal(targets.length,expectedTargets,id+' real target count');
-  if(id==='h11')assert(targets.every(target=>Number(target.key.slice(1))>=3),id+' selects an actual back-row target');
+  if(id==='h06' || id==='h11')
+    assert(targets.every(target=>Number(target.key.slice(1))>=3),id+' selects an actual back-row target');
+  const healing=hits.filter(hit=>hit.kind==='heal' && hit.amount>0);
+  if(id==='h06' && video && !collapsed){
+    assert.equal(healing.length,1,'h06 presents one real heal apart from damage');
+    const [heal]=healing;
+    assert.equal(heal.target,action.actor);
+    assert.equal(heal.due,chunks.at(-1).due+108,'h06 heal follows the final hit');
+    assert(!heal.event.count,'h06 heal does not extend damage HITS');
+  }
   const totals=trace.totals.filter(entry=>entry.plan===plan);
   const counter=totals.filter(entry=>entry.kind==='hits' && /^\d+ HITS?$/.test(entry.value)).map(item=>item.value);
   const values=totals.filter(entry=>entry.kind==='amount').map(item=>amountOf(item.value));
@@ -475,10 +555,74 @@ function verifyLedger(trace,id,{actor,video=true,collapsed=false,expectedCounts,
     }
   }
   return {seen:hits.length,engine:action.hits.length,count:chunks.length,counter,values,targets,
+    healing:healing.map(({amount,due,target,before,after})=>({amount,due,target,before,after})),
     committed:hits.filter(hit=>!hit.event || hit.event.commit).map(hit=>({
       index:hit.index,kind:hit.kind,amount:hit.amount,collapsed:!!hit.event?.collapsed,
       target:hit.target,status:hit.entry.status,source:hit.entry.source
     }))};
+}
+
+function timedHits(active,hits,id,rate){
+  return hits.map(hit=>{
+    assert(hit.media?.heroId===id,id+' live video at hit');
+    const ms=hit.media.presentedMediaTime*1000;
+    const previous=active.findLast(row=>row.time<hit.time)?.media.presentedMediaTime ?? 0;
+    assert(previous*1000 < hit.due && ms>=hit.due,id+' hit uses the first presented frame that reaches its cue');
+    assert(ms-hit.due<=Math.max(125,rate*90),id+' media frame offset '+(ms-hit.due));
+    return {index:hit.index,due:hit.due,presented:Math.round(ms),offset:Math.round(ms-hit.due),amount:hit.amount,
+      target:hit.target,finisher:hit.finisher,stateOnly:!!hit.event?.stateOnly};
+  });
+}
+
+function measureSupport(trace,id,rate){
+  const design=supports[id], plan=trace.plans.findIndex(row=>row.action.actor[0]==='a');
+  assert(plan>=0);
+  const {action,initial}=trace.plans[plan];
+  const hits=trace.hits.filter(hit=>hit.plan===plan), live=trace.frames.filter(frame=>frame.media?.heroId===id);
+  const effects=action.hits.map((hit,index)=>({hit,index})).filter(({hit})=>!hit.periodic && hit.kind===design.kind);
+  assert.equal(effects.length,design.targets);
+  const positive=effects.filter(({hit})=>hit.amount>0);
+  assert.equal(positive.length,design.targets,'fixture has positive real support on each intended target');
+  const applications=hits.filter(hit=>hit.event?.count), delayed=hits.filter(hit=>hit.event?.stateOnly);
+  assert.equal(applications.length,positive.length,id+' one number per actual positive application');
+  assert(live.some(frame=>frame.media.framesUploaded>8 && frame.media.alpha>=design.opacity*.85));
+  const peakOpacity=Math.max(...live.map(frame=>frame.media.alpha));
+  assert(peakOpacity<=design.opacity+.001,id+' CG light remains damped');
+  assert(live.every(frame=>!frame.shatter && !frame.fx?.visible && !frame.filters.includes('chromatic')));
+  for(const {hit,index} of effects){
+    const seen=hits.filter(item=>item.index===index);
+    const [first,second]=seen;
+    const changedRage=design.rageCue && hit.target!==action.actor && hit.rage!==initial[hit.target].rage;
+    assert.equal(seen.length,changedRage?2:1);
+    assert.deepEqual(first.before,initial[hit.target]);
+    assert(first.event.support && first.event.count && !first.event.stateOnly);
+    assert.equal(first.due,design.cue);
+    assert.equal(first.amount,hit.amount);
+    assert.equal(first.event.commit,!changedRage);
+    const original=originalHit(hit,first.before);
+    assert.deepEqual(first.after,changedRage ? {...original,rage:first.before.rage} : original);
+    if(changedRage){
+      assert(second.event.commit && second.event.stateOnly && !second.event.count);
+      assert.equal(second.amount,0);
+      assert.equal(second.due,design.rageCue);
+      assert.deepEqual(second.before,first.after);
+      assert.deepEqual(second.after,original);
+    }
+    if(id==='h04')assert(Number(hit.target.slice(1))<3,'h04 shields only the current front row');
+  }
+  if(id==='h10')assert(delayed.length>0,'fixture proves the distinct rage wave');
+  if(id==='h03')assert(applications.some(hit=>hit.before.status.breakArmor && !hit.after.status.breakArmor),
+    'fixture proves h03 restores HP and cleanses on the same beat');
+  const totals=trace.totals.filter(row=>row.plan===plan);
+  let sum=0;
+  assert.deepEqual(totals.filter(row=>row.kind==='amount').map(row=>amountOf(row.value)),
+    applications.map(hit=>sum+=hit.amount));
+  assert.deepEqual(totals.filter(row=>row.kind==='hits').map(row=>row.value),
+    applications.map((_,i)=>i+1+' 次施加'));
+  return {peakOpacity,total:sum,applications:applications.length,delayedRage:delayed.length,
+    targets:applications.map(hit=>({target:hit.target,amount:hit.amount,before:hit.before,after:hit.after})),
+    rage:delayed.map(hit=>({target:hit.target,before:hit.before.rage,after:hit.after.rage})),
+    aligned:timedHits(live,[...applications,...delayed],id,rate)};
 }
 
 function measureVideo(trace,id,rate){
@@ -501,15 +645,7 @@ function measureVideo(trace,id,rate){
   const {count:expectedCounts,targets:expectedTargets}=cinematics[id];
   const ledger=verifyLedger(trace,id,{expectedCounts,expectedTargets});
   const hits=trace.hits.filter(hit=>hit.hero===id && hit.actor[0]==='a' && hit.event?.count);
-  const aligned=hits.map(hit=>{
-    assert(hit.media?.heroId===id,id+' live video at hit');
-    const ms=hit.media.presentedMediaTime*1000;
-    const previous=active.findLast(row=>row.time<hit.time)?.media.presentedMediaTime ?? 0;
-    assert(previous*1000 < hit.due && ms>=hit.due,id+' hit uses the first presented frame that reaches its cue');
-    assert(ms-hit.due<=Math.max(125,rate*90),id+' media frame offset '+(ms-hit.due));
-    return {index:hit.index,due:hit.due,presented:Math.round(ms),offset:Math.round(ms-hit.due),amount:hit.amount,
-      target:hit.target,finisher:hit.finisher};
-  });
+  const aligned=timedHits(active,hits,id,rate);
   assert.equal(hits.at(-1).finisher,true);
   assert(hits.every(hit=>frames.some(row=>row.time===hit.time && row.hud.float>0 && row.hud.total)),
     id+' every visual hit has same-frame text');
@@ -529,13 +665,13 @@ function verifyPixels(frame,request,spec){
   assert(closeTo(frame.media.presentedMediaTime,request.at,.12),request.label+' capture frame');
   const {pixels}=frame;
   assert(pixels.sampled.changed>=100,request.label+' empty Pixi output');
-  assert(pixels.colors[request.color]>=12,
+  if(request.color)assert(pixels.colors[request.color]>=12,
     request.label+' missing '+request.color+' CG pixels: '+JSON.stringify(pixels.colors));
   if(request.dark)assert(pixels.sampled.black>=1000,request.label+' need a dark source sample');
   if(spec.width*9>spec.height*16){
     assert(viewportEqual(pixels.canvas,spec.width,spec.height),request.label+' CG canvas covers viewport');
     assert.equal(pixels.feather,0,request.label+' side feather removed on wide canvas');
-    if(request.hits){
+    if(request.wings ?? !!request.hits){
       assert(pixels.outsideStage.left>=10 && pixels.outsideStage.right>=10,
         request.label+' visible light on both sides of original stage: '+JSON.stringify(pixels));
     }
@@ -549,6 +685,13 @@ function verifyPixels(frame,request,spec){
   const [cw,ch]=pixels.canvas.slice(2),[sw,sh]=pixels.source;
   assert(closeTo(cw/(sw*pixels.crop[0]),ch/(sh*pixels.crop[1]),.002),request.label+' uniform cover scale');
   assert.equal(pixels.maxDelta.black,0,request.label+' source black stays transparent: '+JSON.stringify(pixels));
+  if(request.support){
+    const {opacity}=supports[frame.media.heroId];
+    assert(frame.media.alpha<=opacity+.001,request.label+' limits overlay glow');
+    assert(pixels.faces.length>=5,request.label+' uses opaque face-area sample points');
+    assert(pixels.faces.every(face=>face.maxChange<=Math.ceil(opacity*255)+2),
+      request.label+' softer composite preserves the original face pixels');
+  }
 }
 
 function verifyLabels(frame,request){
@@ -571,7 +714,7 @@ function verifyLabels(frame,request){
   }
 }
 
-async function runDomainCinema(browser,origin,spec,{root,out},helpers){
+async function runDomainCinema(browser,origin,spec,{root,out,newCinema},helpers){
   const {action,panel,battle,geometry,startFullVfxFixture,screenshot,verifyBattleArt}=helpers;
   const context=await browser.newContext({viewport:{width:spec.width,height:spec.height},deviceScaleFactor:spec.dpr,
     isMobile:!!spec.mobile,hasTouch:!!spec.mobile});
@@ -579,6 +722,8 @@ async function runDomainCinema(browser,origin,spec,{root,out},helpers){
   const shot=label=>screenshot(p,spec,label);
   const powerSave=spec.name==='power',canvas=spec.name==='canvas',light=powerSave||canvas;
   const fallback=light||spec.file,rate=spec.speed||1;
+  const mainFormation=newCinema?newFormation:formation;
+  const cgHeroes=newCinema?newFormation:formation.filter(id=>id!=='h06');
   p.setDefaultTimeout(14000);
   p.on('pageerror',e=>issues.push('page: '+e.message));
   p.on('console',m=>{if(m.type()==='error')issues.push('console: '+m.text());});
@@ -592,7 +737,10 @@ async function runDomainCinema(browser,origin,spec,{root,out},helpers){
   const newRequests=()=>requests.filter(url=>domainRequest.test(url)||crackRequest.test(url)||videoRequest.test(url));
   const noLayers=()=>p.waitForFunction(()=>!document.querySelector('.battle-domain,.battle-shatter'));
   const start=async opts=>{
-    await startFullVfxFixture(p,{formation,powerSave,...opts});
+    const unitOverrides=newCinema ? {
+      a0:{status:{freeze:0,curse:0,breakArmor:5,encourage:0,burn:0}}
+    } : {};
+    await startFullVfxFixture(p,{formation:mainFormation,powerSave,unitOverrides,...opts});
     await p.evaluate(installSceneProbe);
     for(let i=1;i<rate;i++)await battle(p,'speed').click();
   };
@@ -602,7 +750,7 @@ async function runDomainCinema(browser,origin,spec,{root,out},helpers){
     const {frames,hits,plans,states,totals,quietHits}=cinemaProbe;
     return {frames,hits,plans,states,totals,quietHits};
   });
-  const cast=id=>p.locator('[data-cast="'+formation.indexOf(id)+'"]:enabled').click();
+  const cast=id=>p.locator('[data-cast="'+mainFormation.indexOf(id)+'"]:enabled').click();
   const shots={};
   async function capture(label,timeout=12000){
     await p.waitForFunction(()=>cinemaProbe.held,null,{timeout});
@@ -614,9 +762,10 @@ async function runDomainCinema(browser,origin,spec,{root,out},helpers){
           return {x,y,width,height};
         };
         return {...frame,numberField:box(document.querySelector('.battle-numbers')),
-          labels:[...document.querySelectorAll('.battle-float.cg-hit')].map(node=>({
+          labels:[...document.querySelectorAll('.battle-float.cg-hit,.battle-float.heal,.battle-float.shield')].map(node=>({
             text:node.textContent,opacity:Number(getComputedStyle(node).opacity),target:node.dataset.target,
-            part:Number(node.dataset.hitPart),bounds:box(node)
+            part:Number(node.dataset.hitPart),kind:node.classList.contains('heal')?'heal':node.classList.contains('shield')?'shield':'damage',
+            bounds:box(node)
           }))};
       });
       await shot(label);
@@ -669,7 +818,7 @@ async function runDomainCinema(browser,origin,spec,{root,out},helpers){
     await p.waitForFunction(()=>document.querySelector('.lobby-video.is-playing'));
     assert.deepEqual(newRequests(),[],'no new art requests at idle lobby startup');
     const lobbyNewRequests=newRequests().length;
-    const weapons=spec.name==='desktop'?await verifyWeapons(p,spec,helpers):null;
+    const weapons=spec.name==='desktop' && !newCinema?await verifyWeapons(p,spec,helpers):null;
     assert.deepEqual(newRequests(),[],'menus keep cinema art off the network');
     const stage=await geometry(p,spec);
     await start();
@@ -679,22 +828,23 @@ async function runDomainCinema(browser,origin,spec,{root,out},helpers){
 
     const rally={};
     if(fallback){
-      await call({kind:'fallback',hero:'h01'});
-      await cast('h01');
-      const {cut}=await readCut(p,'h01',{fallback:light});
+      const hero=newCinema?'h05':'h01';
+      await call({kind:'fallback',hero});
+      await cast(hero);
+      const {cut}=await readCut(p,hero,{fallback:light});
       await cut.locator('.battle-cut-skip').click();
       await capture('cinema-fallback');
-      await p.waitForFunction(()=>cinemaProbe.hits.some(hit=>hit.hero==='h01' && hit.finisher));
+      await p.waitForFunction(hero=>cinemaProbe.hits.some(hit=>hit.hero===hero && hit.finisher),hero);
       const trace=await read();
       assert(trace.frames.every(f=>!f.media && !f.shatter && !f.fx?.visible));
-      assert(trace.frames.some(f=>f.active.some(fx=>fx.hero==='h01')),'the nine-grid fallback is visible');
+      assert(trace.frames.some(f=>f.active.some(fx=>fx.hero===hero)),'the nine-grid fallback is visible');
       if(light)assert.deepEqual(newRequests(),[],'power save and Canvas2D request no heavy cinema art');
       assert(!requests.some(url=>videoRequest.test(url)),'file and light modes avoid the CG decoder');
-      rally.h01={fallback:true,ledger:verifyLedger(trace,'h01',{video:false})};
+      rally[hero]={fallback:true,ledger:verifyLedger(trace,hero,{video:false})};
       await settle();
     }else{
       const readyDomains=new Set(requests.filter(url=>domainRequest.test(url)).map(url=>url.split('/').at(-1)));
-      assert.deepEqual([...readyDomains].sort(),formation.map(id=>'domain_'+id+'.png').sort());
+      assert.deepEqual([...readyDomains].sort(),mainFormation.map(id=>'domain_'+id+'.png').sort());
       await p.waitForFunction(ids=>ids.every(id=>Sky.battlePage.inspect().vfx.vfxVideos?.includes(id)),cgHeroes);
       for(const id of cgHeroes){
         await reset();
@@ -711,7 +861,9 @@ async function runDomainCinema(browser,origin,spec,{root,out},helpers){
         await p.waitForFunction(id=>cinemaProbe.frames.at(-1)?.domain===null &&
           cinemaProbe.frames.some(frame=>frame.domain?.id===id && frame.domain.phase==='fading'),id);
         const trace=await read();
-        rally[id]={cut:actual,domain:measureDomain(trace,id,spec,2850/rate-100),video:measureVideo(trace,id,rate)};
+        const domain=measureDomain(trace,id,spec,2850/rate-100);
+        rally[id]=supports[id] ? {cut:actual,domain,support:measureSupport(trace,id,rate)} :
+          {cut:actual,domain,video:measureVideo(trace,id,rate)};
       }
       await settle();
 
@@ -723,18 +875,80 @@ async function runDomainCinema(browser,origin,spec,{root,out},helpers){
           await cast(id);
           const {cut}=await readCut(p,id);
           await cut.locator('.battle-cut-skip').click();
-          const earlier=videoShots[id][0],later=videoShots[id][1];
-          verifyPixels(await capture(earlier.label),earlier,spec);
-          await call({kind:'video',hero:id,...later});
-          const final=await capture(later.label);
-          verifyPixels(final,later,spec);
-          verifyLabels(final,later);
+          for(const [i,shot] of videoShots[id].entries()){
+            if(i)await call({kind:'video',hero:id,...shot});
+            const frame=await capture(shot.label);
+            verifyPixels(frame,shot,spec);
+            if(shot.hits)verifyLabels({...frame,labels:frame.labels.filter(label=>label.kind==='damage' ||
+              shot.heal && label.kind==='heal')},shot);
+            if(shot.heal)assert(frame.labels.some(label=>label.kind==='heal' && /^\+\d+/.test(label.text)),
+              'h06 shows a separate green healing amount');
+            if(shot.applications){
+              const kind=supports[id].kind;
+              const labels=frame.labels.filter(label=>label.kind===kind && label.opacity>.6);
+              assert.equal(labels.length,shot.applications,'one readable support popup per real target');
+              assert(labels.every(label=>label.bounds.y>=frame.numberField.y && label.bounds.x>=frame.numberField.x-1),
+                'support numbers stay within the visible play area');
+            }
+          }
           await noLayers();
         }
         await settle();
       }
 
-      if(spec.name==='desktop'){
+      if(spec.name==='desktop' && newCinema){
+        const soloEnemy=Object.fromEntries(Array.from({length:6},(_,slot)=>['e'+slot,{hp:slot===5?20:0}]));
+        await start({unitOverrides:soloEnemy});
+        await cast('h05');
+        const shortBurst=await readCut(p,'h05');
+        await shortBurst.cut.locator('.battle-cut-skip').click();
+        await p.locator('.battle-result').waitFor();
+        const shortened=verifyLedger(await read(),'h05',{expectedCounts:3,expectedTargets:1});
+        assert.equal(shortened.engine,1,'terminal kill does not invent three more shots');
+        assert.equal(shortened.values.at(-1),20);
+        rally.shortenedBurst=shortened;
+        await battle(p,'return').click();
+        await action(p,'home').click();
+
+        const lowRage=Object.fromEntries(Array.from({length:5},(_,slot)=>['a'+slot,{rage:25+slot*6}]));
+        await start({unitOverrides:lowRage});
+        await cast('h10');
+        const moonCut=await readCut(p,'h10');
+        await moonCut.cut.locator('.battle-cut-skip').click();
+        await p.waitForFunction(()=>Sky.battlePage.inspect()?.vfx.activeVideo?.presentedMediaTime>=1.25);
+        const partial=await read();
+        assert.equal(partial.hits.filter(hit=>hit.event?.count).length,6);
+        assert(partial.hits.every(hit=>!hit.event?.stateOnly));
+        const result=await settle();
+        assert.equal(result.hitsBefore,result.hitsAfter,'skip does not replay an already shown support number');
+        assert.equal(result.quietHits.length,5,'skip commits remaining actual ally rage snapshots once');
+        assert.deepEqual(result.quietHits,result.expectedQuietHits);
+        rally.supportSkip=result;
+
+        await start({unitOverrides:lowRage});
+        await cast('h10');
+        const recoveringCut=await readCut(p,'h10');
+        await recoveringCut.cut.locator('.battle-cut-skip').click();
+        await p.waitForFunction(()=>Sky.battlePage.inspect()?.vfx.activeVideo?.presentedMediaTime>=1.25);
+        const stopAt=await p.locator('.battle-vfx-decoder[src*="vfx_h10.mp4"]').evaluate(video=>{
+          video.pause();return video.currentTime;
+        });
+        await p.waitForFunction(()=>cinemaProbe.hits.filter(hit=>hit.hero==='h10' && hit.event?.collapsed).length===5);
+        const recovery=await read();
+        const healed=recovery.hits.filter(hit=>hit.event?.count);
+        const restored=recovery.hits.filter(hit=>hit.event?.collapsed);
+        assert.equal(healed.length,6,'interruption never replays HP gains');
+        assert(restored.every(hit=>hit.amount===0 && hit.after.hp===hit.before.hp && hit.after.rage>hit.before.rage));
+        assert(!recovery.frames.some(frame=>frame.active.some(fx=>fx.hero==='h10')),
+          'interruption does not launch a second copy of delivered healing artwork');
+        rally.supportInterrupted={stopAt,healed:healed.length,restored:restored.map(hit=>({
+          target:hit.target,amount:hit.amount,before:hit.before,after:hit.after
+        }))};
+        await settle();
+      }
+
+      if(spec.name==='desktop' && !newCinema){
+        await p.evaluate(()=>{window.cinemaOriginalIds=Sky.vfxVideoIds;Sky.vfxVideoIds=Sky.vfxVideoIds.filter(id=>id!=='h06');});
         await start();
         await call({kind:'domain',hero:'h06'});
         await cast('h06');
@@ -743,6 +957,7 @@ async function runDomainCinema(browser,origin,spec,{root,out},helpers){
         const sample=await capture('cg-h06-atlas-fallback');
         assert(!sample.media && sample.active.some(fx=>fx.hero==='h06'),'unconfigured h06 plays atlas');
         await settle();
+        await p.evaluate(()=>{Sky.vfxVideoIds=window.cinemaOriginalIds;delete window.cinemaOriginalIds;});
 
         await start();
         await p.evaluate(()=>{
@@ -857,7 +1072,7 @@ async function runDomainCinema(browser,origin,spec,{root,out},helpers){
         });
         const mirrorShot={kind:'video',hero:'h08',at:1.05,color:'cyan',mirror:true,label:'cg-h08-enemy-mirror'};
         await call(mirrorShot);
-        const mirrored=await capture(mirrorShot.label,18000);
+        const mirrored=await capture(mirrorShot.label,22000);
         verifyPixels(mirrored,mirrorShot,spec);
         assert.equal(mirrored.media.mirror,true);
         assert(requests.some(url=>url.endsWith('/vfx_h08.mp4')),'arena loads CG for an enemy not in formation');

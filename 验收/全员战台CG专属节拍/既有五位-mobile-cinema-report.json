@@ -1,0 +1,5525 @@
+{
+  "name": "mobile",
+  "stage": {
+    "x": 79.828125,
+    "y": 0,
+    "width": 693.328125,
+    "height": 389.984375,
+    "dpr": 3,
+    "transform": "none",
+    "safeLeft": 44,
+    "safeRight": 35,
+    "vw": 844,
+    "vh": 390
+  },
+  "rate": 1,
+  "renderer": "pixi-webgl",
+  "resolution": 3,
+  "lobbyNewRequests": 0,
+  "requestedDomains": [
+    "domain_h01.png",
+    "domain_h02.png",
+    "domain_h06.png",
+    "domain_h08.png",
+    "domain_h09.png",
+    "domain_h11.png"
+  ],
+  "requestedClips": [
+    "vfx_h01.mp4",
+    "vfx_h02.mp4",
+    "vfx_h06.mp4",
+    "vfx_h08.mp4",
+    "vfx_h09.mp4",
+    "vfx_h11.mp4"
+  ],
+  "crackRequests": 0,
+  "weapons": null,
+  "rally": {
+    "h01": {
+      "cut": {
+        "bounds": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ],
+        "stage": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ],
+        "media": "ultimate",
+        "video": {
+          "name": "ult_h01.mp4",
+          "duration": 3.041995,
+          "muted": false,
+          "resolution": [
+            1280,
+            720
+          ],
+          "audioBytes": 12809
+        },
+        "canvasBackground": "url(\"http://127.0.0.1:58225/assets/scenes/bg_battle_boss.png\")",
+        "sides": [
+          {
+            "matte": true,
+            "mask": "linear-gradient(to right, rgb(0, 0, 0) 79.8281px, rgba(0, 0, 0, 0) 79.8281px, rgba(0, 0, 0, 0) calc(100% - 70.8438px), rgb(0, 0, 0) calc(100% - 70.8438px))"
+          }
+        ]
+      },
+      "domain": {
+        "duration": 2960,
+        "fade": 333.2000000000007,
+        "source": {
+          "id": "h01",
+          "phase": "active",
+          "size": [
+            1672,
+            941
+          ],
+          "source": "domain_h01.png",
+          "bounds": [
+            0,
+            0,
+            844,
+            390
+          ],
+          "opacity": 0,
+          "sizing": "cover",
+          "zoom": 1
+        },
+        "cutinCount": 25
+      },
+      "video": {
+        "rate": 1,
+        "wall": 2893,
+        "aligned": [
+          {
+            "index": 0,
+            "due": 240,
+            "presented": 250,
+            "offset": 10,
+            "amount": 34,
+            "target": "e0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 0,
+            "due": 370,
+            "presented": 375,
+            "offset": 5,
+            "amount": 38,
+            "target": "e0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 0,
+            "due": 880,
+            "presented": 917,
+            "offset": 37,
+            "amount": 43,
+            "target": "e0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 0,
+            "due": 1020,
+            "presented": 1042,
+            "offset": 22,
+            "amount": 48,
+            "target": "e0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 1,
+            "due": 1160,
+            "presented": 1167,
+            "offset": 7,
+            "amount": 56,
+            "target": "e0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 1,
+            "due": 1300,
+            "presented": 1333,
+            "offset": 33,
+            "amount": 56,
+            "target": "e0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 1,
+            "due": 1760,
+            "presented": 1792,
+            "offset": 32,
+            "amount": 62,
+            "target": "e0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 2,
+            "due": 1900,
+            "presented": 1917,
+            "offset": 17,
+            "amount": 70,
+            "target": "e0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 2,
+            "due": 2060,
+            "presented": 2083,
+            "offset": 23,
+            "amount": 90,
+            "target": "e0",
+            "finisher": true,
+            "stateOnly": false
+          }
+        ],
+        "ledger": {
+          "seen": 9,
+          "engine": 3,
+          "count": 9,
+          "counter": [
+            "1 HIT",
+            "2 HITS",
+            "3 HITS",
+            "4 HITS",
+            "5 HITS",
+            "6 HITS",
+            "7 HITS",
+            "8 HITS",
+            "9 HITS"
+          ],
+          "values": [
+            34,
+            72,
+            115,
+            163,
+            219,
+            275,
+            337,
+            407,
+            497
+          ],
+          "targets": [
+            {
+              "key": "e0",
+              "amount": 497,
+              "final": {
+                "hp": 4003,
+                "shield": 0,
+                "rage": 45,
+                "status": {
+                  "freeze": 0,
+                  "curse": 2,
+                  "breakArmor": 0,
+                  "encourage": 0,
+                  "burn": 0
+                }
+              },
+              "parts": [
+                {
+                  "index": 0,
+                  "part": 0,
+                  "due": 240,
+                  "amount": 34,
+                  "hp": 4466,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 0,
+                  "part": 1,
+                  "due": 370,
+                  "amount": 38,
+                  "hp": 4428,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 0,
+                  "part": 2,
+                  "due": 880,
+                  "amount": 43,
+                  "hp": 4385,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 0,
+                  "part": 3,
+                  "due": 1020,
+                  "amount": 48,
+                  "hp": 4337,
+                  "crit": false,
+                  "commit": true,
+                  "emphasis": "accent",
+                  "feedback": {
+                    "wave": true,
+                    "split": true,
+                    "stop": 26
+                  }
+                },
+                {
+                  "index": 1,
+                  "part": 4,
+                  "due": 1160,
+                  "amount": 56,
+                  "hp": 4281,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 1,
+                  "part": 5,
+                  "due": 1300,
+                  "amount": 56,
+                  "hp": 4225,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 1,
+                  "part": 6,
+                  "due": 1760,
+                  "amount": 62,
+                  "hp": 4163,
+                  "crit": false,
+                  "commit": true,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 2,
+                  "part": 7,
+                  "due": 1900,
+                  "amount": 70,
+                  "hp": 4093,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 2,
+                  "part": 8,
+                  "due": 2060,
+                  "amount": 90,
+                  "hp": 4003,
+                  "crit": true,
+                  "commit": true,
+                  "finisher": true,
+                  "emphasis": "final",
+                  "feedback": {
+                    "wave": true,
+                    "split": true,
+                    "stop": 72
+                  }
+                }
+              ]
+            }
+          ],
+          "healing": [],
+          "committed": [
+            {
+              "index": 0,
+              "kind": "damage",
+              "amount": 48,
+              "collapsed": false,
+              "target": "e0",
+              "source": "a0"
+            },
+            {
+              "index": 1,
+              "kind": "damage",
+              "amount": 62,
+              "collapsed": false,
+              "target": "e0",
+              "source": "a0"
+            },
+            {
+              "index": 2,
+              "kind": "damage",
+              "amount": 90,
+              "collapsed": false,
+              "target": "e0",
+              "status": {
+                "freeze": 0,
+                "curse": 2,
+                "breakArmor": 0,
+                "encourage": 0,
+                "burn": 0
+              },
+              "source": "a0"
+            }
+          ]
+        },
+        "firstAlpha": 0.5312381546563947,
+        "lastAlpha": 0.052511433226918536,
+        "framesUploaded": 69,
+        "lastMedia": 2.833333
+      }
+    },
+    "h02": {
+      "cut": {
+        "bounds": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ],
+        "stage": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ],
+        "media": "ultimate",
+        "video": {
+          "name": "ult_h02.mp4",
+          "duration": 3.041995,
+          "muted": false,
+          "resolution": [
+            1280,
+            720
+          ],
+          "audioBytes": 12625
+        },
+        "canvasBackground": "url(\"http://127.0.0.1:58225/assets/scenes/bg_battle_boss.png\")",
+        "sides": [
+          {
+            "matte": true,
+            "mask": "linear-gradient(to right, rgb(0, 0, 0) 79.8281px, rgba(0, 0, 0, 0) 79.8281px, rgba(0, 0, 0, 0) calc(100% - 70.8438px), rgb(0, 0, 0) calc(100% - 70.8438px))"
+          }
+        ]
+      },
+      "domain": {
+        "duration": 2960,
+        "fade": 333.3000000000011,
+        "source": {
+          "id": "h02",
+          "phase": "active",
+          "size": [
+            1672,
+            941
+          ],
+          "source": "domain_h02.png",
+          "bounds": [
+            0,
+            0,
+            844,
+            390
+          ],
+          "opacity": 0,
+          "sizing": "cover",
+          "zoom": 1
+        },
+        "cutinCount": 15
+      },
+      "video": {
+        "rate": 1,
+        "wall": 2920,
+        "aligned": [
+          {
+            "index": 0,
+            "due": 900,
+            "presented": 917,
+            "offset": 17,
+            "amount": 29,
+            "target": "e0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 1,
+            "due": 925,
+            "presented": 958,
+            "offset": 33,
+            "amount": 28,
+            "target": "e1",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 2,
+            "due": 950,
+            "presented": 958,
+            "offset": 8,
+            "amount": 28,
+            "target": "e2",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 3,
+            "due": 975,
+            "presented": 1000,
+            "offset": 25,
+            "amount": 37,
+            "target": "e3",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 4,
+            "due": 1000,
+            "presented": 1000,
+            "offset": 0,
+            "amount": 33,
+            "target": "e4",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 5,
+            "due": 1025,
+            "presented": 1042,
+            "offset": 17,
+            "amount": 37,
+            "target": "e5",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 0,
+            "due": 1200,
+            "presented": 1208,
+            "offset": 8,
+            "amount": 32,
+            "target": "e0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 1,
+            "due": 1225,
+            "presented": 1250,
+            "offset": 25,
+            "amount": 32,
+            "target": "e1",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 2,
+            "due": 1250,
+            "presented": 1250,
+            "offset": 0,
+            "amount": 32,
+            "target": "e2",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 3,
+            "due": 1275,
+            "presented": 1292,
+            "offset": 17,
+            "amount": 41,
+            "target": "e3",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 4,
+            "due": 1300,
+            "presented": 1333,
+            "offset": 33,
+            "amount": 37,
+            "target": "e4",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 5,
+            "due": 1325,
+            "presented": 1333,
+            "offset": 8,
+            "amount": 41,
+            "target": "e5",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 0,
+            "due": 1500,
+            "presented": 1500,
+            "offset": 0,
+            "amount": 39,
+            "target": "e0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 1,
+            "due": 1525,
+            "presented": 1542,
+            "offset": 17,
+            "amount": 38,
+            "target": "e1",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 2,
+            "due": 1550,
+            "presented": 1583,
+            "offset": 33,
+            "amount": 38,
+            "target": "e2",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 3,
+            "due": 1575,
+            "presented": 1583,
+            "offset": 8,
+            "amount": 51,
+            "target": "e3",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 4,
+            "due": 1600,
+            "presented": 1625,
+            "offset": 25,
+            "amount": 45,
+            "target": "e4",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 5,
+            "due": 1625,
+            "presented": 1625,
+            "offset": 0,
+            "amount": 51,
+            "target": "e5",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 0,
+            "due": 1950,
+            "presented": 1958,
+            "offset": 8,
+            "amount": 78,
+            "target": "e0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 1,
+            "due": 1975,
+            "presented": 2000,
+            "offset": 25,
+            "amount": 76,
+            "target": "e1",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 2,
+            "due": 2000,
+            "presented": 2000,
+            "offset": 0,
+            "amount": 75,
+            "target": "e2",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 3,
+            "due": 2025,
+            "presented": 2042,
+            "offset": 17,
+            "amount": 100,
+            "target": "e3",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 4,
+            "due": 2050,
+            "presented": 2083,
+            "offset": 33,
+            "amount": 90,
+            "target": "e4",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 5,
+            "due": 2075,
+            "presented": 2083,
+            "offset": 8,
+            "amount": 100,
+            "target": "e5",
+            "finisher": true,
+            "stateOnly": false
+          }
+        ],
+        "ledger": {
+          "seen": 24,
+          "engine": 6,
+          "count": 24,
+          "counter": [
+            "1 HIT",
+            "2 HITS",
+            "3 HITS",
+            "4 HITS",
+            "5 HITS",
+            "6 HITS",
+            "7 HITS",
+            "8 HITS",
+            "9 HITS",
+            "10 HITS",
+            "11 HITS",
+            "12 HITS",
+            "13 HITS",
+            "14 HITS",
+            "15 HITS",
+            "16 HITS",
+            "17 HITS",
+            "18 HITS",
+            "19 HITS",
+            "20 HITS",
+            "21 HITS",
+            "22 HITS",
+            "23 HITS",
+            "24 HITS"
+          ],
+          "values": [
+            29,
+            57,
+            85,
+            122,
+            155,
+            192,
+            224,
+            256,
+            288,
+            329,
+            366,
+            407,
+            446,
+            484,
+            522,
+            573,
+            618,
+            669,
+            747,
+            823,
+            898,
+            998,
+            1088,
+            1188
+          ],
+          "targets": [
+            {
+              "key": "e0",
+              "amount": 178,
+              "final": {
+                "hp": 3825,
+                "shield": 0,
+                "rage": 54,
+                "status": {
+                  "freeze": 0,
+                  "curse": 2,
+                  "breakArmor": 0,
+                  "encourage": 0,
+                  "burn": 0
+                }
+              },
+              "parts": [
+                {
+                  "index": 0,
+                  "part": 0,
+                  "due": 900,
+                  "amount": 29,
+                  "hp": 3974,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 0,
+                  "part": 1,
+                  "due": 1200,
+                  "amount": 32,
+                  "hp": 3942,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 0,
+                  "part": 2,
+                  "due": 1500,
+                  "amount": 39,
+                  "hp": 3903,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 0,
+                  "part": 3,
+                  "due": 1950,
+                  "amount": 78,
+                  "hp": 3825,
+                  "crit": false,
+                  "commit": true,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                }
+              ]
+            },
+            {
+              "key": "e1",
+              "amount": 174,
+              "final": {
+                "hp": 26478,
+                "shield": 0,
+                "rage": 27,
+                "status": {
+                  "freeze": 0,
+                  "curse": 0,
+                  "breakArmor": 0,
+                  "encourage": 0,
+                  "burn": 0
+                }
+              },
+              "parts": [
+                {
+                  "index": 1,
+                  "part": 0,
+                  "due": 925,
+                  "amount": 28,
+                  "hp": 26624,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 1,
+                  "part": 1,
+                  "due": 1225,
+                  "amount": 32,
+                  "hp": 26592,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 1,
+                  "part": 2,
+                  "due": 1525,
+                  "amount": 38,
+                  "hp": 26554,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 1,
+                  "part": 3,
+                  "due": 1975,
+                  "amount": 76,
+                  "hp": 26478,
+                  "crit": false,
+                  "commit": true,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                }
+              ]
+            },
+            {
+              "key": "e2",
+              "amount": 173,
+              "final": {
+                "hp": 4157,
+                "shield": 0,
+                "rage": 36,
+                "status": {
+                  "freeze": 0,
+                  "curse": 0,
+                  "breakArmor": 0,
+                  "encourage": 0,
+                  "burn": 0
+                }
+              },
+              "parts": [
+                {
+                  "index": 2,
+                  "part": 0,
+                  "due": 950,
+                  "amount": 28,
+                  "hp": 4302,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 2,
+                  "part": 1,
+                  "due": 1250,
+                  "amount": 32,
+                  "hp": 4270,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 2,
+                  "part": 2,
+                  "due": 1550,
+                  "amount": 38,
+                  "hp": 4232,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 2,
+                  "part": 3,
+                  "due": 2000,
+                  "amount": 75,
+                  "hp": 4157,
+                  "crit": false,
+                  "commit": true,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                }
+              ]
+            },
+            {
+              "key": "e3",
+              "amount": 229,
+              "final": {
+                "hp": 4271,
+                "shield": 0,
+                "rage": 27,
+                "status": {
+                  "freeze": 1,
+                  "curse": 0,
+                  "breakArmor": 0,
+                  "encourage": 0,
+                  "burn": 0
+                }
+              },
+              "parts": [
+                {
+                  "index": 3,
+                  "part": 0,
+                  "due": 975,
+                  "amount": 37,
+                  "hp": 4463,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 3,
+                  "part": 1,
+                  "due": 1275,
+                  "amount": 41,
+                  "hp": 4422,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 3,
+                  "part": 2,
+                  "due": 1575,
+                  "amount": 51,
+                  "hp": 4371,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 3,
+                  "part": 3,
+                  "due": 2025,
+                  "amount": 100,
+                  "hp": 4271,
+                  "crit": false,
+                  "commit": true,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                }
+              ]
+            },
+            {
+              "key": "e4",
+              "amount": 205,
+              "final": {
+                "hp": 4295,
+                "shield": 0,
+                "rage": 27,
+                "status": {
+                  "freeze": 0,
+                  "curse": 0,
+                  "breakArmor": 0,
+                  "encourage": 0,
+                  "burn": 0
+                }
+              },
+              "parts": [
+                {
+                  "index": 4,
+                  "part": 0,
+                  "due": 1000,
+                  "amount": 33,
+                  "hp": 4467,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 4,
+                  "part": 1,
+                  "due": 1300,
+                  "amount": 37,
+                  "hp": 4430,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 4,
+                  "part": 2,
+                  "due": 1600,
+                  "amount": 45,
+                  "hp": 4385,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 4,
+                  "part": 3,
+                  "due": 2050,
+                  "amount": 90,
+                  "hp": 4295,
+                  "crit": true,
+                  "commit": true,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                }
+              ]
+            },
+            {
+              "key": "e5",
+              "amount": 229,
+              "final": {
+                "hp": 4271,
+                "shield": 0,
+                "rage": 27,
+                "status": {
+                  "freeze": 1,
+                  "curse": 0,
+                  "breakArmor": 0,
+                  "encourage": 0,
+                  "burn": 0
+                }
+              },
+              "parts": [
+                {
+                  "index": 5,
+                  "part": 0,
+                  "due": 1025,
+                  "amount": 37,
+                  "hp": 4463,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 5,
+                  "part": 1,
+                  "due": 1325,
+                  "amount": 41,
+                  "hp": 4422,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 5,
+                  "part": 2,
+                  "due": 1625,
+                  "amount": 51,
+                  "hp": 4371,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 5,
+                  "part": 3,
+                  "due": 2075,
+                  "amount": 100,
+                  "hp": 4271,
+                  "crit": false,
+                  "commit": true,
+                  "finisher": true,
+                  "emphasis": "final",
+                  "feedback": {
+                    "wave": true,
+                    "split": true,
+                    "stop": 72
+                  }
+                }
+              ]
+            }
+          ],
+          "healing": [],
+          "committed": [
+            {
+              "index": 0,
+              "kind": "damage",
+              "amount": 78,
+              "collapsed": false,
+              "target": "e0",
+              "status": {
+                "freeze": 0,
+                "curse": 2,
+                "breakArmor": 0,
+                "encourage": 0,
+                "burn": 0
+              },
+              "source": "a1"
+            },
+            {
+              "index": 1,
+              "kind": "damage",
+              "amount": 76,
+              "collapsed": false,
+              "target": "e1",
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 0,
+                "burn": 0
+              },
+              "source": "a1"
+            },
+            {
+              "index": 2,
+              "kind": "damage",
+              "amount": 75,
+              "collapsed": false,
+              "target": "e2",
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 0,
+                "burn": 0
+              },
+              "source": "a1"
+            },
+            {
+              "index": 3,
+              "kind": "damage",
+              "amount": 100,
+              "collapsed": false,
+              "target": "e3",
+              "status": {
+                "freeze": 1,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 0,
+                "burn": 0
+              },
+              "source": "a1"
+            },
+            {
+              "index": 4,
+              "kind": "damage",
+              "amount": 90,
+              "collapsed": false,
+              "target": "e4",
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 0,
+                "burn": 0
+              },
+              "source": "a1"
+            },
+            {
+              "index": 5,
+              "kind": "damage",
+              "amount": 100,
+              "collapsed": false,
+              "target": "e5",
+              "status": {
+                "freeze": 1,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 0,
+                "burn": 0
+              },
+              "source": "a1"
+            }
+          ]
+        },
+        "firstAlpha": 0.5312381546563947,
+        "lastAlpha": 0.052511433226918536,
+        "framesUploaded": 69,
+        "lastMedia": 2.833333
+      }
+    },
+    "h08": {
+      "cut": {
+        "bounds": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ],
+        "stage": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ],
+        "media": "ultimate",
+        "video": {
+          "name": "ult_h08.mp4",
+          "duration": 5.041667,
+          "muted": false,
+          "resolution": [
+            1280,
+            720
+          ],
+          "audioBytes": 12447
+        },
+        "canvasBackground": "url(\"http://127.0.0.1:58225/assets/scenes/bg_battle_boss.png\")",
+        "sides": [
+          {
+            "matte": true,
+            "mask": "linear-gradient(to right, rgb(0, 0, 0) 79.8281px, rgba(0, 0, 0, 0) 79.8281px, rgba(0, 0, 0, 0) calc(100% - 70.8438px), rgb(0, 0, 0) calc(100% - 70.8438px))"
+          }
+        ]
+      },
+      "domain": {
+        "duration": 2946.5999999999985,
+        "fade": 333.3000000000011,
+        "source": {
+          "id": "h08",
+          "phase": "active",
+          "size": [
+            1672,
+            941
+          ],
+          "source": "domain_h08.png",
+          "bounds": [
+            0,
+            0,
+            844,
+            390
+          ],
+          "opacity": 0,
+          "sizing": "cover",
+          "zoom": 1
+        },
+        "cutinCount": 11
+      },
+      "video": {
+        "rate": 1,
+        "wall": 2907,
+        "aligned": [
+          {
+            "index": 0,
+            "due": 200,
+            "presented": 208,
+            "offset": 8,
+            "amount": 16,
+            "target": "e0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 1,
+            "due": 235,
+            "presented": 250,
+            "offset": 15,
+            "amount": 16,
+            "target": "e1",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 2,
+            "due": 270,
+            "presented": 292,
+            "offset": 22,
+            "amount": 16,
+            "target": "e2",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 0,
+            "due": 540,
+            "presented": 542,
+            "offset": 2,
+            "amount": 17,
+            "target": "e0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 1,
+            "due": 575,
+            "presented": 583,
+            "offset": 8,
+            "amount": 18,
+            "target": "e1",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 2,
+            "due": 610,
+            "presented": 625,
+            "offset": 15,
+            "amount": 17,
+            "target": "e2",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 0,
+            "due": 960,
+            "presented": 1000,
+            "offset": 40,
+            "amount": 20,
+            "target": "e0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 1,
+            "due": 995,
+            "presented": 1000,
+            "offset": 5,
+            "amount": 20,
+            "target": "e1",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 2,
+            "due": 1030,
+            "presented": 1042,
+            "offset": 12,
+            "amount": 20,
+            "target": "e2",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 0,
+            "due": 1180,
+            "presented": 1208,
+            "offset": 28,
+            "amount": 21,
+            "target": "e0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 1,
+            "due": 1215,
+            "presented": 1250,
+            "offset": 35,
+            "amount": 22,
+            "target": "e1",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 2,
+            "due": 1250,
+            "presented": 1250,
+            "offset": 0,
+            "amount": 21,
+            "target": "e2",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 0,
+            "due": 1560,
+            "presented": 1583,
+            "offset": 23,
+            "amount": 22,
+            "target": "e0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 1,
+            "due": 1595,
+            "presented": 1625,
+            "offset": 30,
+            "amount": 23,
+            "target": "e1",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 2,
+            "due": 1630,
+            "presented": 1667,
+            "offset": 37,
+            "amount": 23,
+            "target": "e2",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 0,
+            "due": 1880,
+            "presented": 1917,
+            "offset": 37,
+            "amount": 43,
+            "target": "e0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 1,
+            "due": 1915,
+            "presented": 1917,
+            "offset": 2,
+            "amount": 45,
+            "target": "e1",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 2,
+            "due": 1950,
+            "presented": 1958,
+            "offset": 8,
+            "amount": 44,
+            "target": "e2",
+            "finisher": true,
+            "stateOnly": false
+          }
+        ],
+        "ledger": {
+          "seen": 18,
+          "engine": 3,
+          "count": 18,
+          "counter": [
+            "1 HIT",
+            "2 HITS",
+            "3 HITS",
+            "4 HITS",
+            "5 HITS",
+            "6 HITS",
+            "7 HITS",
+            "8 HITS",
+            "9 HITS",
+            "10 HITS",
+            "11 HITS",
+            "12 HITS",
+            "13 HITS",
+            "14 HITS",
+            "15 HITS",
+            "16 HITS",
+            "17 HITS",
+            "18 HITS"
+          ],
+          "values": [
+            16,
+            32,
+            48,
+            65,
+            83,
+            100,
+            120,
+            140,
+            160,
+            181,
+            203,
+            224,
+            246,
+            269,
+            292,
+            335,
+            380,
+            424
+          ],
+          "targets": [
+            {
+              "key": "e0",
+              "amount": 139,
+              "final": {
+                "hp": 3686,
+                "shield": 0,
+                "rage": 63,
+                "status": {
+                  "freeze": 0,
+                  "curse": 2,
+                  "breakArmor": 2,
+                  "encourage": 0,
+                  "burn": 0
+                }
+              },
+              "parts": [
+                {
+                  "index": 0,
+                  "part": 0,
+                  "due": 200,
+                  "amount": 16,
+                  "hp": 3809,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 0,
+                  "part": 1,
+                  "due": 540,
+                  "amount": 17,
+                  "hp": 3792,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 0,
+                  "part": 2,
+                  "due": 960,
+                  "amount": 20,
+                  "hp": 3772,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 0,
+                  "part": 3,
+                  "due": 1180,
+                  "amount": 21,
+                  "hp": 3751,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 0,
+                  "part": 4,
+                  "due": 1560,
+                  "amount": 22,
+                  "hp": 3729,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 0,
+                  "part": 5,
+                  "due": 1880,
+                  "amount": 43,
+                  "hp": 3686,
+                  "crit": false,
+                  "commit": true,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                }
+              ]
+            },
+            {
+              "key": "e1",
+              "amount": 144,
+              "final": {
+                "hp": 26186,
+                "shield": 0,
+                "rage": 45,
+                "status": {
+                  "freeze": 0,
+                  "curse": 0,
+                  "breakArmor": 2,
+                  "encourage": 0,
+                  "burn": 0
+                }
+              },
+              "parts": [
+                {
+                  "index": 1,
+                  "part": 0,
+                  "due": 235,
+                  "amount": 16,
+                  "hp": 26314,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 1,
+                  "part": 1,
+                  "due": 575,
+                  "amount": 18,
+                  "hp": 26296,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 1,
+                  "part": 2,
+                  "due": 995,
+                  "amount": 20,
+                  "hp": 26276,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 1,
+                  "part": 3,
+                  "due": 1215,
+                  "amount": 22,
+                  "hp": 26254,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 1,
+                  "part": 4,
+                  "due": 1595,
+                  "amount": 23,
+                  "hp": 26231,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 1,
+                  "part": 5,
+                  "due": 1915,
+                  "amount": 45,
+                  "hp": 26186,
+                  "crit": true,
+                  "commit": true,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                }
+              ]
+            },
+            {
+              "key": "e2",
+              "amount": 141,
+              "final": {
+                "hp": 4016,
+                "shield": 0,
+                "rage": 45,
+                "status": {
+                  "freeze": 1,
+                  "curse": 0,
+                  "breakArmor": 2,
+                  "encourage": 0,
+                  "burn": 0
+                }
+              },
+              "parts": [
+                {
+                  "index": 2,
+                  "part": 0,
+                  "due": 270,
+                  "amount": 16,
+                  "hp": 4141,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 2,
+                  "part": 1,
+                  "due": 610,
+                  "amount": 17,
+                  "hp": 4124,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 2,
+                  "part": 2,
+                  "due": 1030,
+                  "amount": 20,
+                  "hp": 4104,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 2,
+                  "part": 3,
+                  "due": 1250,
+                  "amount": 21,
+                  "hp": 4083,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 2,
+                  "part": 4,
+                  "due": 1630,
+                  "amount": 23,
+                  "hp": 4060,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 2,
+                  "part": 5,
+                  "due": 1950,
+                  "amount": 44,
+                  "hp": 4016,
+                  "crit": false,
+                  "commit": true,
+                  "finisher": true,
+                  "emphasis": "final",
+                  "feedback": {
+                    "wave": true,
+                    "split": true,
+                    "stop": 72
+                  }
+                }
+              ]
+            }
+          ],
+          "healing": [],
+          "committed": [
+            {
+              "index": 0,
+              "kind": "damage",
+              "amount": 43,
+              "collapsed": false,
+              "target": "e0",
+              "status": {
+                "freeze": 0,
+                "curse": 2,
+                "breakArmor": 2,
+                "encourage": 0,
+                "burn": 0
+              },
+              "source": "a2"
+            },
+            {
+              "index": 1,
+              "kind": "damage",
+              "amount": 45,
+              "collapsed": false,
+              "target": "e1",
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 2,
+                "encourage": 0,
+                "burn": 0
+              },
+              "source": "a2"
+            },
+            {
+              "index": 2,
+              "kind": "damage",
+              "amount": 44,
+              "collapsed": false,
+              "target": "e2",
+              "status": {
+                "freeze": 1,
+                "curse": 0,
+                "breakArmor": 2,
+                "encourage": 0,
+                "burn": 0
+              },
+              "source": "a2"
+            }
+          ]
+        },
+        "firstAlpha": 0.5312381546563947,
+        "lastAlpha": 0.052511433226918536,
+        "framesUploaded": 69,
+        "lastMedia": 2.833333
+      }
+    },
+    "h09": {
+      "cut": {
+        "bounds": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ],
+        "stage": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ],
+        "media": "ultimate",
+        "video": {
+          "name": "ult_h09.mp4",
+          "duration": 4.041667,
+          "muted": false,
+          "resolution": [
+            1280,
+            720
+          ],
+          "audioBytes": 12659
+        },
+        "canvasBackground": "url(\"http://127.0.0.1:58225/assets/scenes/bg_battle_boss.png\")",
+        "sides": [
+          {
+            "matte": true,
+            "mask": "linear-gradient(to right, rgb(0, 0, 0) 79.8281px, rgba(0, 0, 0, 0) 79.8281px, rgba(0, 0, 0, 0) calc(100% - 70.8438px), rgb(0, 0, 0) calc(100% - 70.8438px))"
+          }
+        ]
+      },
+      "domain": {
+        "duration": 2973.300000000001,
+        "fade": 333.2999999999993,
+        "source": {
+          "id": "h09",
+          "phase": "active",
+          "size": [
+            1672,
+            941
+          ],
+          "source": "domain_h09.png",
+          "bounds": [
+            0,
+            0,
+            844,
+            390
+          ],
+          "opacity": 0,
+          "sizing": "cover",
+          "zoom": 1
+        },
+        "cutinCount": 12
+      },
+      "video": {
+        "rate": 1,
+        "wall": 2907,
+        "aligned": [
+          {
+            "index": 0,
+            "due": 950,
+            "presented": 958,
+            "offset": 8,
+            "amount": 27,
+            "target": "e0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 1,
+            "due": 975,
+            "presented": 1000,
+            "offset": 25,
+            "amount": 28,
+            "target": "e1",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 2,
+            "due": 1000,
+            "presented": 1000,
+            "offset": 0,
+            "amount": 28,
+            "target": "e2",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 3,
+            "due": 1025,
+            "presented": 1042,
+            "offset": 17,
+            "amount": 34,
+            "target": "e3",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 4,
+            "due": 1050,
+            "presented": 1083,
+            "offset": 33,
+            "amount": 27,
+            "target": "e4",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 5,
+            "due": 1075,
+            "presented": 1083,
+            "offset": 8,
+            "amount": 33,
+            "target": "e5",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 0,
+            "due": 1280,
+            "presented": 1292,
+            "offset": 12,
+            "amount": 30,
+            "target": "e0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 1,
+            "due": 1305,
+            "presented": 1333,
+            "offset": 28,
+            "amount": 32,
+            "target": "e1",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 2,
+            "due": 1330,
+            "presented": 1333,
+            "offset": 3,
+            "amount": 31,
+            "target": "e2",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 3,
+            "due": 1355,
+            "presented": 1375,
+            "offset": 20,
+            "amount": 38,
+            "target": "e3",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 4,
+            "due": 1380,
+            "presented": 1417,
+            "offset": 37,
+            "amount": 31,
+            "target": "e4",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 5,
+            "due": 1405,
+            "presented": 1417,
+            "offset": 12,
+            "amount": 37,
+            "target": "e5",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 0,
+            "due": 1600,
+            "presented": 1625,
+            "offset": 25,
+            "amount": 36,
+            "target": "e0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 1,
+            "due": 1625,
+            "presented": 1625,
+            "offset": 0,
+            "amount": 38,
+            "target": "e1",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 2,
+            "due": 1650,
+            "presented": 1667,
+            "offset": 17,
+            "amount": 38,
+            "target": "e2",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 3,
+            "due": 1675,
+            "presented": 1708,
+            "offset": 33,
+            "amount": 46,
+            "target": "e3",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 4,
+            "due": 1700,
+            "presented": 1708,
+            "offset": 8,
+            "amount": 37,
+            "target": "e4",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 5,
+            "due": 1725,
+            "presented": 1750,
+            "offset": 25,
+            "amount": 44,
+            "target": "e5",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 0,
+            "due": 1980,
+            "presented": 2000,
+            "offset": 20,
+            "amount": 71,
+            "target": "e0",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 1,
+            "due": 2005,
+            "presented": 2042,
+            "offset": 37,
+            "amount": 75,
+            "target": "e1",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 2,
+            "due": 2030,
+            "presented": 2042,
+            "offset": 12,
+            "amount": 74,
+            "target": "e2",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 3,
+            "due": 2055,
+            "presented": 2083,
+            "offset": 28,
+            "amount": 92,
+            "target": "e3",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 4,
+            "due": 2080,
+            "presented": 2083,
+            "offset": 3,
+            "amount": 74,
+            "target": "e4",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 5,
+            "due": 2105,
+            "presented": 2125,
+            "offset": 20,
+            "amount": 88,
+            "target": "e5",
+            "finisher": true,
+            "stateOnly": false
+          }
+        ],
+        "ledger": {
+          "seen": 24,
+          "engine": 6,
+          "count": 24,
+          "counter": [
+            "1 HIT",
+            "2 HITS",
+            "3 HITS",
+            "4 HITS",
+            "5 HITS",
+            "6 HITS",
+            "7 HITS",
+            "8 HITS",
+            "9 HITS",
+            "10 HITS",
+            "11 HITS",
+            "12 HITS",
+            "13 HITS",
+            "14 HITS",
+            "15 HITS",
+            "16 HITS",
+            "17 HITS",
+            "18 HITS",
+            "19 HITS",
+            "20 HITS",
+            "21 HITS",
+            "22 HITS",
+            "23 HITS",
+            "24 HITS"
+          ],
+          "values": [
+            27,
+            55,
+            83,
+            117,
+            144,
+            177,
+            207,
+            239,
+            270,
+            308,
+            339,
+            376,
+            412,
+            450,
+            488,
+            534,
+            571,
+            615,
+            686,
+            761,
+            835,
+            927,
+            1001,
+            1089
+          ],
+          "targets": [
+            {
+              "key": "e0",
+              "amount": 164,
+              "final": {
+                "hp": 3359,
+                "shield": 0,
+                "rage": 81,
+                "status": {
+                  "freeze": 0,
+                  "curse": 2,
+                  "breakArmor": 2,
+                  "encourage": 0,
+                  "burn": 2
+                }
+              },
+              "parts": [
+                {
+                  "index": 0,
+                  "part": 0,
+                  "due": 950,
+                  "amount": 27,
+                  "hp": 3496,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 0,
+                  "part": 1,
+                  "due": 1280,
+                  "amount": 30,
+                  "hp": 3466,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 0,
+                  "part": 2,
+                  "due": 1600,
+                  "amount": 36,
+                  "hp": 3430,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 0,
+                  "part": 3,
+                  "due": 1980,
+                  "amount": 71,
+                  "hp": 3359,
+                  "crit": false,
+                  "commit": true,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                }
+              ]
+            },
+            {
+              "key": "e1",
+              "amount": 173,
+              "final": {
+                "hp": 26013,
+                "shield": 0,
+                "rage": 54,
+                "status": {
+                  "freeze": 0,
+                  "curse": 0,
+                  "breakArmor": 2,
+                  "encourage": 0,
+                  "burn": 2
+                }
+              },
+              "parts": [
+                {
+                  "index": 1,
+                  "part": 0,
+                  "due": 975,
+                  "amount": 28,
+                  "hp": 26158,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 1,
+                  "part": 1,
+                  "due": 1305,
+                  "amount": 32,
+                  "hp": 26126,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 1,
+                  "part": 2,
+                  "due": 1625,
+                  "amount": 38,
+                  "hp": 26088,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 1,
+                  "part": 3,
+                  "due": 2005,
+                  "amount": 75,
+                  "hp": 26013,
+                  "crit": false,
+                  "commit": true,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                }
+              ]
+            },
+            {
+              "key": "e2",
+              "amount": 171,
+              "final": {
+                "hp": 3845,
+                "shield": 0,
+                "rage": 54,
+                "status": {
+                  "freeze": 1,
+                  "curse": 0,
+                  "breakArmor": 2,
+                  "encourage": 0,
+                  "burn": 2
+                }
+              },
+              "parts": [
+                {
+                  "index": 2,
+                  "part": 0,
+                  "due": 1000,
+                  "amount": 28,
+                  "hp": 3988,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 2,
+                  "part": 1,
+                  "due": 1330,
+                  "amount": 31,
+                  "hp": 3957,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 2,
+                  "part": 2,
+                  "due": 1650,
+                  "amount": 38,
+                  "hp": 3919,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 2,
+                  "part": 3,
+                  "due": 2030,
+                  "amount": 74,
+                  "hp": 3845,
+                  "crit": false,
+                  "commit": true,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                }
+              ]
+            },
+            {
+              "key": "e3",
+              "amount": 210,
+              "final": {
+                "hp": 4061,
+                "shield": 0,
+                "rage": 36,
+                "status": {
+                  "freeze": 1,
+                  "curse": 0,
+                  "breakArmor": 0,
+                  "encourage": 0,
+                  "burn": 2
+                }
+              },
+              "parts": [
+                {
+                  "index": 3,
+                  "part": 0,
+                  "due": 1025,
+                  "amount": 34,
+                  "hp": 4237,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 3,
+                  "part": 1,
+                  "due": 1355,
+                  "amount": 38,
+                  "hp": 4199,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 3,
+                  "part": 2,
+                  "due": 1675,
+                  "amount": 46,
+                  "hp": 4153,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 3,
+                  "part": 3,
+                  "due": 2055,
+                  "amount": 92,
+                  "hp": 4061,
+                  "crit": false,
+                  "commit": true,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                }
+              ]
+            },
+            {
+              "key": "e4",
+              "amount": 169,
+              "final": {
+                "hp": 4126,
+                "shield": 0,
+                "rage": 36,
+                "status": {
+                  "freeze": 0,
+                  "curse": 0,
+                  "breakArmor": 0,
+                  "encourage": 0,
+                  "burn": 2
+                }
+              },
+              "parts": [
+                {
+                  "index": 4,
+                  "part": 0,
+                  "due": 1050,
+                  "amount": 27,
+                  "hp": 4268,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 4,
+                  "part": 1,
+                  "due": 1380,
+                  "amount": 31,
+                  "hp": 4237,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 4,
+                  "part": 2,
+                  "due": 1700,
+                  "amount": 37,
+                  "hp": 4200,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 4,
+                  "part": 3,
+                  "due": 2080,
+                  "amount": 74,
+                  "hp": 4126,
+                  "crit": false,
+                  "commit": true,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                }
+              ]
+            },
+            {
+              "key": "e5",
+              "amount": 202,
+              "final": {
+                "hp": 4069,
+                "shield": 0,
+                "rage": 36,
+                "status": {
+                  "freeze": 1,
+                  "curse": 0,
+                  "breakArmor": 0,
+                  "encourage": 0,
+                  "burn": 2
+                }
+              },
+              "parts": [
+                {
+                  "index": 5,
+                  "part": 0,
+                  "due": 1075,
+                  "amount": 33,
+                  "hp": 4238,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 5,
+                  "part": 1,
+                  "due": 1405,
+                  "amount": 37,
+                  "hp": 4201,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 5,
+                  "part": 2,
+                  "due": 1725,
+                  "amount": 44,
+                  "hp": 4157,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 5,
+                  "part": 3,
+                  "due": 2105,
+                  "amount": 88,
+                  "hp": 4069,
+                  "crit": false,
+                  "commit": true,
+                  "finisher": true,
+                  "emphasis": "final",
+                  "feedback": {
+                    "wave": true,
+                    "split": true,
+                    "stop": 72
+                  }
+                }
+              ]
+            }
+          ],
+          "healing": [],
+          "committed": [
+            {
+              "index": 0,
+              "kind": "damage",
+              "amount": 71,
+              "collapsed": false,
+              "target": "e0",
+              "status": {
+                "freeze": 0,
+                "curse": 2,
+                "breakArmor": 2,
+                "encourage": 0,
+                "burn": 2
+              },
+              "source": "a3"
+            },
+            {
+              "index": 1,
+              "kind": "damage",
+              "amount": 75,
+              "collapsed": false,
+              "target": "e1",
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 2,
+                "encourage": 0,
+                "burn": 2
+              },
+              "source": "a3"
+            },
+            {
+              "index": 2,
+              "kind": "damage",
+              "amount": 74,
+              "collapsed": false,
+              "target": "e2",
+              "status": {
+                "freeze": 1,
+                "curse": 0,
+                "breakArmor": 2,
+                "encourage": 0,
+                "burn": 2
+              },
+              "source": "a3"
+            },
+            {
+              "index": 3,
+              "kind": "damage",
+              "amount": 92,
+              "collapsed": false,
+              "target": "e3",
+              "status": {
+                "freeze": 1,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 0,
+                "burn": 2
+              },
+              "source": "a3"
+            },
+            {
+              "index": 4,
+              "kind": "damage",
+              "amount": 74,
+              "collapsed": false,
+              "target": "e4",
+              "status": {
+                "freeze": 0,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 0,
+                "burn": 2
+              },
+              "source": "a3"
+            },
+            {
+              "index": 5,
+              "kind": "damage",
+              "amount": 88,
+              "collapsed": false,
+              "target": "e5",
+              "status": {
+                "freeze": 1,
+                "curse": 0,
+                "breakArmor": 0,
+                "encourage": 0,
+                "burn": 2
+              },
+              "source": "a3"
+            }
+          ]
+        },
+        "firstAlpha": 0.5312381546563947,
+        "lastAlpha": 0.052511433226918536,
+        "framesUploaded": 69,
+        "lastMedia": 2.833333
+      }
+    },
+    "h11": {
+      "cut": {
+        "bounds": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ],
+        "stage": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ],
+        "media": "ultimate",
+        "video": {
+          "name": "ult_h11.mp4",
+          "duration": 4.041667,
+          "muted": false,
+          "resolution": [
+            1284,
+            724
+          ],
+          "audioBytes": 12855
+        },
+        "canvasBackground": "url(\"http://127.0.0.1:58225/assets/scenes/bg_battle_boss.png\")",
+        "sides": [
+          {
+            "matte": true,
+            "mask": "linear-gradient(to right, rgb(0, 0, 0) 79.8281px, rgba(0, 0, 0, 0) 79.8281px, rgba(0, 0, 0, 0) calc(100% - 70.8438px), rgb(0, 0, 0) calc(100% - 70.8438px))"
+          }
+        ]
+      },
+      "domain": {
+        "duration": 2928.5,
+        "fade": 333.2000000000007,
+        "source": {
+          "id": "h11",
+          "phase": "active",
+          "size": [
+            1671,
+            941
+          ],
+          "source": "domain_h11.png",
+          "bounds": [
+            0,
+            0,
+            844,
+            390
+          ],
+          "opacity": 0,
+          "sizing": "cover",
+          "zoom": 1
+        },
+        "cutinCount": 11
+      },
+      "video": {
+        "rate": 1,
+        "wall": 2902,
+        "aligned": [
+          {
+            "index": 0,
+            "due": 900,
+            "presented": 917,
+            "offset": 17,
+            "amount": 37,
+            "target": "e3",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 0,
+            "due": 1120,
+            "presented": 1125,
+            "offset": 5,
+            "amount": 41,
+            "target": "e3",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 0,
+            "due": 1340,
+            "presented": 1375,
+            "offset": 35,
+            "amount": 44,
+            "target": "e3",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 0,
+            "due": 1560,
+            "presented": 1583,
+            "offset": 23,
+            "amount": 50,
+            "target": "e3",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 0,
+            "due": 1780,
+            "presented": 1792,
+            "offset": 12,
+            "amount": 57,
+            "target": "e3",
+            "finisher": false,
+            "stateOnly": false
+          },
+          {
+            "index": 0,
+            "due": 2050,
+            "presented": 2083,
+            "offset": 33,
+            "amount": 107,
+            "target": "e3",
+            "finisher": true,
+            "stateOnly": false
+          }
+        ],
+        "ledger": {
+          "seen": 6,
+          "engine": 1,
+          "count": 6,
+          "counter": [
+            "1 HIT",
+            "2 HITS",
+            "3 HITS",
+            "4 HITS",
+            "5 HITS",
+            "6 HITS"
+          ],
+          "values": [
+            37,
+            78,
+            122,
+            172,
+            229,
+            336
+          ],
+          "targets": [
+            {
+              "key": "e3",
+              "amount": 336,
+              "final": {
+                "hp": 3725,
+                "shield": 0,
+                "rage": 45,
+                "status": {
+                  "freeze": 1,
+                  "curse": 2,
+                  "breakArmor": 0,
+                  "encourage": 0,
+                  "burn": 2
+                }
+              },
+              "parts": [
+                {
+                  "index": 0,
+                  "part": 0,
+                  "due": 900,
+                  "amount": 37,
+                  "hp": 4024,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 0,
+                  "part": 1,
+                  "due": 1120,
+                  "amount": 41,
+                  "hp": 3983,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 0,
+                  "part": 2,
+                  "due": 1340,
+                  "amount": 44,
+                  "hp": 3939,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 0,
+                  "part": 3,
+                  "due": 1560,
+                  "amount": 50,
+                  "hp": 3889,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 0,
+                  "part": 4,
+                  "due": 1780,
+                  "amount": 57,
+                  "hp": 3832,
+                  "crit": false,
+                  "commit": false,
+                  "emphasis": "light",
+                  "feedback": {
+                    "wave": false,
+                    "split": false,
+                    "stop": 0
+                  }
+                },
+                {
+                  "index": 0,
+                  "part": 5,
+                  "due": 2050,
+                  "amount": 107,
+                  "hp": 3725,
+                  "crit": true,
+                  "commit": true,
+                  "finisher": true,
+                  "emphasis": "final",
+                  "feedback": {
+                    "wave": true,
+                    "split": true,
+                    "stop": 72
+                  }
+                }
+              ]
+            }
+          ],
+          "healing": [],
+          "committed": [
+            {
+              "index": 0,
+              "kind": "damage",
+              "amount": 107,
+              "collapsed": false,
+              "target": "e3",
+              "status": {
+                "freeze": 1,
+                "curse": 2,
+                "breakArmor": 0,
+                "encourage": 0,
+                "burn": 2
+              },
+              "source": "a4"
+            }
+          ]
+        },
+        "firstAlpha": 0.5312381546563947,
+        "lastAlpha": 0.052511433226918536,
+        "framesUploaded": 69,
+        "lastMedia": 2.833333
+      }
+    }
+  },
+  "shots": {
+    "cg-h01-dragon": {
+      "time": 26083.3,
+      "supported": true,
+      "fx": null,
+      "media": {
+        "heroId": "h01",
+        "mirror": false,
+        "currentTime": 1.034603,
+        "presentedMediaTime": 1.041667,
+        "firstPresentedTime": 0,
+        "framesUploaded": 26,
+        "alpha": 1,
+        "playing": true,
+        "playbackRate": 1
+      },
+      "domain": {
+        "id": "h01",
+        "phase": "active",
+        "size": [
+          1672,
+          941
+        ],
+        "source": "domain_h01.png",
+        "bounds": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "opacity": 1,
+        "sizing": "cover",
+        "zoom": 1.02537
+      },
+      "shatter": false,
+      "cut": null,
+      "active": [],
+      "hud": {
+        "flags": 12,
+        "float": 2,
+        "total": "163",
+        "combo": "4 HITS",
+        "cards": 6
+      },
+      "filters": [
+        "shockwave",
+        "chromatic"
+      ],
+      "procedural": [],
+      "layering": {
+        "stage": true,
+        "beforeFlags": true
+      },
+      "gauges": [
+        {
+          "target": "a3",
+          "x": 230.75528202199362,
+          "y": 125.99025181717408,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e3",
+          "x": 662.5581074369375,
+          "y": 125.99438014357209,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e0",
+          "x": 500.77419812733837,
+          "y": 127.76266303290842,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a0",
+          "x": 355.3435524374165,
+          "y": 130.79162872077026,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a4",
+          "x": 182.77719030922208,
+          "y": 180.80595102038401,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e4",
+          "x": 685.7733131044075,
+          "y": 180.68659627998386,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a1",
+          "x": 307.365460724645,
+          "y": 195.1550759064127,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e1",
+          "x": 579.7572072229607,
+          "y": 151.51682725294017,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a5",
+          "x": 134.79909859645056,
+          "y": 235.66767173856783,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e5",
+          "x": 724.4653225501911,
+          "y": 235.6764829185386,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a2",
+          "x": 259.38736901187343,
+          "y": 250.07067188306237,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e2",
+          "x": 627.7352989357323,
+          "y": 249.94651410102315,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        }
+      ],
+      "pixels": {
+        "width": 2532,
+        "height": 1170,
+        "step": 5,
+        "colors": {
+          "purple": 73916,
+          "red": 432,
+          "cyan": 594,
+          "gold": 170
+        },
+        "sampled": {
+          "black": 5139,
+          "changed": 94743,
+          "edge": 468
+        },
+        "maxDelta": {
+          "black": 0,
+          "edge": 208
+        },
+        "outsideStage": {
+          "left": 2390,
+          "right": 8504
+        },
+        "crop": [
+          1,
+          0.8214849829673767
+        ],
+        "source": [
+          1280,
+          720
+        ],
+        "feather": 0,
+        "canvas": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "stage": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ]
+      },
+      "numberField": {
+        "x": 79.828125,
+        "y": 0,
+        "width": 693.328125,
+        "height": 389.984375
+      },
+      "labels": [
+        {
+          "text": "−43",
+          "opacity": 1,
+          "target": "e0",
+          "part": 2,
+          "kind": "damage",
+          "bounds": {
+            "x": 529.4691772460938,
+            "y": 88.44225311279297,
+            "width": 23.71783447265625,
+            "height": 12.667121887207031
+          }
+        },
+        {
+          "text": "−48",
+          "opacity": 1,
+          "target": "e0",
+          "part": 3,
+          "kind": "damage",
+          "bounds": {
+            "x": 473.0375061035156,
+            "y": 109.98124694824219,
+            "width": 9.23748779296875,
+            "height": 4.8000030517578125
+          }
+        }
+      ]
+    },
+    "cg-h01-plum-9-hits": {
+      "time": 28683.3,
+      "supported": true,
+      "fx": null,
+      "media": {
+        "heroId": "h01",
+        "mirror": false,
+        "currentTime": 2.078696,
+        "presentedMediaTime": 2.083333,
+        "firstPresentedTime": 0,
+        "framesUploaded": 51,
+        "alpha": 1,
+        "playing": true,
+        "playbackRate": 1
+      },
+      "domain": {
+        "id": "h01",
+        "phase": "active",
+        "size": [
+          1672,
+          941
+        ],
+        "source": "domain_h01.png",
+        "bounds": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "opacity": 1,
+        "sizing": "cover",
+        "zoom": 1.04237
+      },
+      "shatter": false,
+      "cut": null,
+      "active": [],
+      "hud": {
+        "flags": 12,
+        "float": 3,
+        "total": "497",
+        "combo": "9 HITS",
+        "cards": 6
+      },
+      "filters": [
+        "shockwave",
+        "chromatic"
+      ],
+      "procedural": [],
+      "layering": {
+        "stage": true,
+        "beforeFlags": true
+      },
+      "gauges": [
+        {
+          "target": "a3",
+          "x": 230.75528202199362,
+          "y": 126.14726342752076,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e3",
+          "x": 662.5581074369375,
+          "y": 126.15139175391876,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e0",
+          "x": 500.77419812733837,
+          "y": 127.91967464325509,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a0",
+          "x": 355.3435524374165,
+          "y": 130.94864033111693,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a4",
+          "x": 182.77719030922208,
+          "y": 180.96296263073071,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e4",
+          "x": 685.7733131044075,
+          "y": 180.84360789033053,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a1",
+          "x": 307.365460724645,
+          "y": 195.31208751675936,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e1",
+          "x": 579.7572072229607,
+          "y": 151.67383886328685,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a5",
+          "x": 134.79909859645056,
+          "y": 235.82468334891453,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e5",
+          "x": 724.4653225501911,
+          "y": 235.83349452888527,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a2",
+          "x": 259.38736901187343,
+          "y": 250.22768349340905,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e2",
+          "x": 627.7352989357323,
+          "y": 250.10352571136983,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        }
+      ],
+      "pixels": {
+        "width": 2532,
+        "height": 1170,
+        "step": 5,
+        "colors": {
+          "purple": 93606,
+          "red": 8209,
+          "cyan": 317,
+          "gold": 419
+        },
+        "sampled": {
+          "black": 4416,
+          "changed": 104042,
+          "edge": 468
+        },
+        "maxDelta": {
+          "black": 0,
+          "edge": 255
+        },
+        "outsideStage": {
+          "left": 3285,
+          "right": 9594
+        },
+        "crop": [
+          1,
+          0.8214849829673767
+        ],
+        "source": [
+          1280,
+          720
+        ],
+        "feather": 0,
+        "canvas": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "stage": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ]
+      },
+      "numberField": {
+        "x": 79.828125,
+        "y": 0,
+        "width": 693.328125,
+        "height": 389.984375
+      },
+      "labels": [
+        {
+          "text": "−62",
+          "opacity": 0.0258191,
+          "target": "e0",
+          "part": 6,
+          "kind": "damage",
+          "bounds": {
+            "x": 445.8984375,
+            "y": 65.40625,
+            "width": 22.484375,
+            "height": 12
+          }
+        },
+        {
+          "text": "−70",
+          "opacity": 1,
+          "target": "e0",
+          "part": 7,
+          "kind": "damage",
+          "bounds": {
+            "x": 531.5234375,
+            "y": 76.765625,
+            "width": 22.390625,
+            "height": 12
+          }
+        },
+        {
+          "text": "暴击−90",
+          "opacity": 1,
+          "target": "e0",
+          "part": 8,
+          "kind": "damage",
+          "bounds": {
+            "x": 442.4501953125,
+            "y": 84.82801818847656,
+            "width": 69.568359375,
+            "height": 23.453231811523438
+          }
+        }
+      ]
+    },
+    "cg-h02-ice-wake": {
+      "time": 32896.4,
+      "supported": true,
+      "fx": null,
+      "media": {
+        "heroId": "h02",
+        "mirror": false,
+        "currentTime": 0.539018,
+        "presentedMediaTime": 0.541667,
+        "firstPresentedTime": 0,
+        "framesUploaded": 14,
+        "alpha": 1,
+        "playing": true,
+        "playbackRate": 1
+      },
+      "domain": {
+        "id": "h02",
+        "phase": "active",
+        "size": [
+          1672,
+          941
+        ],
+        "source": "domain_h02.png",
+        "bounds": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "opacity": 1,
+        "sizing": "cover",
+        "zoom": 1.01434
+      },
+      "shatter": false,
+      "cut": null,
+      "active": [],
+      "hud": {
+        "flags": 12,
+        "float": 0,
+        "total": null,
+        "combo": null,
+        "cards": 6
+      },
+      "filters": [],
+      "procedural": [],
+      "layering": {
+        "stage": true,
+        "beforeFlags": true
+      },
+      "gauges": [
+        {
+          "target": "a3",
+          "x": 230.6093296634499,
+          "y": 112.27620703708877,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e3",
+          "x": 661.9772891947,
+          "y": 112.28033120587551,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e0",
+          "x": 486.4924741165748,
+          "y": 115.24010472606763,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a0",
+          "x": 355.07212802282487,
+          "y": 126.47815580901855,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a4",
+          "x": 182.6795563821999,
+          "y": 167.03670169768975,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e4",
+          "x": 685.1691149759498,
+          "y": 166.9174671586908,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a1",
+          "x": 307.1423547415749,
+          "y": 180.58604754243143,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e1",
+          "x": 579.259777241575,
+          "y": 137.77707482081746,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a5",
+          "x": 134.74978310094988,
+          "y": 221.8431715252891,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e5",
+          "x": 723.8221579446999,
+          "y": 221.85197383157643,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a2",
+          "x": 259.2125814603249,
+          "y": 236.23166649979163,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e2",
+          "x": 627.1895505228248,
+          "y": 236.1076337562663,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        }
+      ],
+      "pixels": {
+        "width": 2532,
+        "height": 1170,
+        "step": 5,
+        "colors": {
+          "purple": 8,
+          "red": 137,
+          "cyan": 27384,
+          "gold": 114
+        },
+        "sampled": {
+          "black": 60330,
+          "changed": 44957,
+          "edge": 468
+        },
+        "maxDelta": {
+          "black": 0,
+          "edge": 0
+        },
+        "outsideStage": {
+          "left": 0,
+          "right": 0
+        },
+        "crop": [
+          1,
+          0.8214849829673767
+        ],
+        "source": [
+          1280,
+          720
+        ],
+        "feather": 0,
+        "canvas": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "stage": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ]
+      },
+      "numberField": {
+        "x": 79.828125,
+        "y": 0,
+        "width": 693.328125,
+        "height": 389.984375
+      },
+      "labels": []
+    },
+    "cg-h02-ice-24-hits": {
+      "time": 36123.1,
+      "supported": true,
+      "fx": null,
+      "media": {
+        "heroId": "h02",
+        "mirror": false,
+        "currentTime": 2.240492,
+        "presentedMediaTime": 2.25,
+        "firstPresentedTime": 0,
+        "framesUploaded": 55,
+        "alpha": 1,
+        "playing": true,
+        "playbackRate": 1
+      },
+      "domain": {
+        "id": "h02",
+        "phase": "active",
+        "size": [
+          1672,
+          941
+        ],
+        "source": "domain_h02.png",
+        "bounds": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "opacity": 1,
+        "sizing": "cover",
+        "zoom": 1.04467
+      },
+      "shatter": false,
+      "cut": null,
+      "active": [],
+      "hud": {
+        "flags": 12,
+        "float": 6,
+        "total": "1,188",
+        "combo": "24 HITS",
+        "cards": 6
+      },
+      "filters": [
+        "shockwave"
+      ],
+      "procedural": [],
+      "layering": {
+        "stage": true,
+        "beforeFlags": true
+      },
+      "gauges": [
+        {
+          "target": "a3",
+          "x": 230.6093296634499,
+          "y": 112.28161413204933,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e3",
+          "x": 661.9772891947,
+          "y": 112.28573830083606,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e0",
+          "x": 486.4924741165748,
+          "y": 115.24551182102817,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a0",
+          "x": 355.07212802282487,
+          "y": 126.48356290397909,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a4",
+          "x": 182.6795563821999,
+          "y": 167.0421087926503,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e4",
+          "x": 685.1352121724052,
+          "y": 166.72563729468186,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a1",
+          "x": 307.1423547415749,
+          "y": 180.59145463739196,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e1",
+          "x": 579.259777241575,
+          "y": 137.78248191577802,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a5",
+          "x": 134.74978310094988,
+          "y": 221.84857862024964,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e5",
+          "x": 721.2996888261288,
+          "y": 215.77504490499052,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a2",
+          "x": 259.2125814603249,
+          "y": 236.23707359475216,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e2",
+          "x": 627.1895505228248,
+          "y": 236.11304085122686,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        }
+      ],
+      "pixels": {
+        "width": 2532,
+        "height": 1170,
+        "step": 5,
+        "colors": {
+          "purple": 36,
+          "red": 268,
+          "cyan": 66757,
+          "gold": 527
+        },
+        "sampled": {
+          "black": 244,
+          "changed": 112468,
+          "edge": 468
+        },
+        "maxDelta": {
+          "black": 0,
+          "edge": 255
+        },
+        "outsideStage": {
+          "left": 8161,
+          "right": 8976
+        },
+        "crop": [
+          1,
+          0.8214849829673767
+        ],
+        "source": [
+          1280,
+          720
+        ],
+        "feather": 0,
+        "canvas": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "stage": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ]
+      },
+      "numberField": {
+        "x": 79.828125,
+        "y": 0,
+        "width": 693.328125,
+        "height": 389.984375
+      },
+      "labels": [
+        {
+          "text": "终结−78",
+          "opacity": 1,
+          "target": "e0",
+          "part": 3,
+          "kind": "damage",
+          "bounds": {
+            "x": 431.2578125,
+            "y": 64.96875,
+            "width": 62.234375,
+            "height": 21.765625
+          }
+        },
+        {
+          "text": "终结−76",
+          "opacity": 1,
+          "target": "e1",
+          "part": 3,
+          "kind": "damage",
+          "bounds": {
+            "x": 524.4375,
+            "y": 89.71875,
+            "width": 61.625,
+            "height": 21.765625
+          }
+        },
+        {
+          "text": "终结−75",
+          "opacity": 1,
+          "target": "e2",
+          "part": 3,
+          "kind": "damage",
+          "bounds": {
+            "x": 572.875,
+            "y": 188,
+            "width": 60.5625,
+            "height": 21.765625
+          }
+        },
+        {
+          "text": "终结−100",
+          "opacity": 1,
+          "target": "e3",
+          "part": 3,
+          "kind": "damage",
+          "bounds": {
+            "x": 600.2342529296875,
+            "y": 66.4395523071289,
+            "width": 75.656494140625,
+            "height": 21.779197692871094
+          }
+        },
+        {
+          "text": "暴击−90",
+          "opacity": 1,
+          "target": "e4",
+          "part": 3,
+          "kind": "damage",
+          "bounds": {
+            "x": 628.3382568359375,
+            "y": 122.57925415039062,
+            "width": 66.04229736328125,
+            "height": 22.264495849609375
+          }
+        },
+        {
+          "text": "终结−100",
+          "opacity": 1,
+          "target": "e5",
+          "part": 3,
+          "kind": "damage",
+          "bounds": {
+            "x": 634.0944213867188,
+            "y": 41.204254150390625,
+            "width": 77.34234619140625,
+            "height": 22.264495849609375
+          }
+        }
+      ]
+    },
+    "cg-h08-crystals": {
+      "time": 40642.9,
+      "supported": true,
+      "fx": null,
+      "media": {
+        "heroId": "h08",
+        "mirror": false,
+        "currentTime": 1.027646,
+        "presentedMediaTime": 1.041667,
+        "firstPresentedTime": 0,
+        "framesUploaded": 26,
+        "alpha": 1,
+        "playing": true,
+        "playbackRate": 1
+      },
+      "domain": {
+        "id": "h08",
+        "phase": "active",
+        "size": [
+          1672,
+          941
+        ],
+        "source": "domain_h08.png",
+        "bounds": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "opacity": 1,
+        "sizing": "cover",
+        "zoom": 1.02537
+      },
+      "shatter": false,
+      "cut": null,
+      "active": [],
+      "hud": {
+        "flags": 12,
+        "float": 4,
+        "total": "160",
+        "combo": "9 HITS",
+        "cards": 6
+      },
+      "filters": [],
+      "procedural": [],
+      "layering": {
+        "stage": true,
+        "beforeFlags": true
+      },
+      "gauges": [
+        {
+          "target": "a3",
+          "x": 230.75528202199362,
+          "y": 107.26704221520451,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e3",
+          "x": 662.5581074369375,
+          "y": 107.27117054160253,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e0",
+          "x": 487.6485141180121,
+          "y": 107.30176867897887,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a0",
+          "x": 355.3435524374165,
+          "y": 121.48330809823726,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a4",
+          "x": 182.77719030922208,
+          "y": 162.08274141841449,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e4",
+          "x": 685.7733131044075,
+          "y": 161.9633866780143,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a1",
+          "x": 307.365460724645,
+          "y": 176.43186630444313,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e1",
+          "x": 580.615937229181,
+          "y": 130.142011743107,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a5",
+          "x": 134.79909859645056,
+          "y": 216.9444621365983,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e5",
+          "x": 724.4653225501911,
+          "y": 216.95327331656904,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a2",
+          "x": 259.38736901187343,
+          "y": 230.8388752183692,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e2",
+          "x": 633.5855307639347,
+          "y": 231.22330449905363,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        }
+      ],
+      "pixels": {
+        "width": 2532,
+        "height": 1170,
+        "step": 5,
+        "colors": {
+          "purple": 958,
+          "red": 7443,
+          "cyan": 25093,
+          "gold": 6984
+        },
+        "sampled": {
+          "black": 26549,
+          "changed": 70751,
+          "edge": 468
+        },
+        "maxDelta": {
+          "black": 0,
+          "edge": 255
+        },
+        "outsideStage": {
+          "left": 0,
+          "right": 9594
+        },
+        "crop": [
+          1,
+          0.8214849829673767
+        ],
+        "source": [
+          1280,
+          720
+        ],
+        "feather": 0,
+        "canvas": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "stage": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ]
+      },
+      "numberField": {
+        "x": 79.828125,
+        "y": 0,
+        "width": 693.328125,
+        "height": 389.984375
+      },
+      "labels": [
+        {
+          "text": "−20",
+          "opacity": 1,
+          "target": "e0",
+          "part": 2,
+          "kind": "damage",
+          "bounds": {
+            "x": 516.0182495117188,
+            "y": 68.00116729736328,
+            "width": 24.4010009765625,
+            "height": 12.670707702636719
+          }
+        },
+        {
+          "text": "−20",
+          "opacity": 1,
+          "target": "e1",
+          "part": 2,
+          "kind": "damage",
+          "bounds": {
+            "x": 608.9401245117188,
+            "y": 90.82929229736328,
+            "width": 24.4010009765625,
+            "height": 12.670707702636719
+          }
+        },
+        {
+          "text": "−20",
+          "opacity": 1,
+          "target": "e2",
+          "part": 2,
+          "kind": "damage",
+          "bounds": {
+            "x": 661.0889892578125,
+            "y": 193.56675720214844,
+            "width": 25.47833251953125,
+            "height": 13.230117797851562
+          }
+        }
+      ]
+    },
+    "cg-h08-sword-18-hits": {
+      "time": 42882.8,
+      "supported": true,
+      "fx": null,
+      "media": {
+        "heroId": "h08",
+        "mirror": false,
+        "currentTime": 1.950115,
+        "presentedMediaTime": 1.958333,
+        "firstPresentedTime": 0,
+        "framesUploaded": 48,
+        "alpha": 1,
+        "playing": true,
+        "playbackRate": 1
+      },
+      "domain": {
+        "id": "h08",
+        "phase": "active",
+        "size": [
+          1672,
+          941
+        ],
+        "source": "domain_h08.png",
+        "bounds": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "opacity": 1,
+        "sizing": "cover",
+        "zoom": 1.0411
+      },
+      "shatter": false,
+      "cut": null,
+      "active": [],
+      "hud": {
+        "flags": 12,
+        "float": 6,
+        "total": "424",
+        "combo": "18 HITS",
+        "cards": 6
+      },
+      "filters": [
+        "shockwave",
+        "chromatic"
+      ],
+      "procedural": [],
+      "layering": {
+        "stage": true,
+        "beforeFlags": true
+      },
+      "gauges": [
+        {
+          "target": "a3",
+          "x": 230.75528202199362,
+          "y": 107.94011075213635,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e3",
+          "x": 662.5581074369375,
+          "y": 107.94423907853435,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e0",
+          "x": 486.22963514051503,
+          "y": 108.69331070011258,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a0",
+          "x": 355.3435524374165,
+          "y": 122.15637663516908,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a4",
+          "x": 182.77719030922208,
+          "y": 162.7558099553463,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e4",
+          "x": 685.7733131044075,
+          "y": 162.63645521494612,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a1",
+          "x": 307.365460724645,
+          "y": 177.10493484137498,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e1",
+          "x": 578.9959584250207,
+          "y": 131.00429507577778,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a5",
+          "x": 134.79909859645056,
+          "y": 217.61753067353013,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e5",
+          "x": 724.4653225501911,
+          "y": 217.6263418535009,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a2",
+          "x": 259.38736901187343,
+          "y": 231.51194375530102,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e2",
+          "x": 641.6644223362144,
+          "y": 231.89637303598545,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        }
+      ],
+      "pixels": {
+        "width": 2532,
+        "height": 1170,
+        "step": 5,
+        "colors": {
+          "purple": 1425,
+          "red": 1208,
+          "cyan": 54177,
+          "gold": 1794
+        },
+        "sampled": {
+          "black": 0,
+          "changed": 117854,
+          "edge": 468
+        },
+        "maxDelta": {
+          "black": 0,
+          "edge": 255
+        },
+        "outsideStage": {
+          "left": 10715,
+          "right": 9594
+        },
+        "crop": [
+          1,
+          0.8214849829673767
+        ],
+        "source": [
+          1280,
+          720
+        ],
+        "feather": 0,
+        "canvas": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "stage": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ]
+      },
+      "numberField": {
+        "x": 79.828125,
+        "y": 0,
+        "width": 693.328125,
+        "height": 389.984375
+      },
+      "labels": [
+        {
+          "text": "−22",
+          "opacity": 0.380164,
+          "target": "e0",
+          "part": 4,
+          "kind": "damage",
+          "bounds": {
+            "x": 499.890625,
+            "y": 51.875,
+            "width": 22.21875,
+            "height": 12
+          }
+        },
+        {
+          "text": "−23",
+          "opacity": 0.855591,
+          "target": "e1",
+          "part": 4,
+          "kind": "damage",
+          "bounds": {
+            "x": 592.3203125,
+            "y": 78.71875,
+            "width": 22.203125,
+            "height": 12
+          }
+        },
+        {
+          "text": "−23",
+          "opacity": 1,
+          "target": "e2",
+          "part": 4,
+          "kind": "damage",
+          "bounds": {
+            "x": 654.8203125,
+            "y": 181.84375,
+            "width": 22.203125,
+            "height": 12
+          }
+        },
+        {
+          "text": "终结−43",
+          "opacity": 1,
+          "target": "e0",
+          "part": 5,
+          "kind": "damage",
+          "bounds": {
+            "x": 448.6096496582031,
+            "y": 70.78248596191406,
+            "width": 74.84323120117188,
+            "height": 25.889389038085938
+          }
+        },
+        {
+          "text": "暴击−45",
+          "opacity": 1,
+          "target": "e1",
+          "part": 5,
+          "kind": "damage",
+          "bounds": {
+            "x": 541.6629638671875,
+            "y": 93.07936096191406,
+            "width": 74.174072265625,
+            "height": 25.889389038085938
+          }
+        },
+        {
+          "text": "终结−44",
+          "opacity": 1,
+          "target": "e2",
+          "part": 5,
+          "kind": "damage",
+          "bounds": {
+            "x": 628.7000122070312,
+            "y": 213.3249969482422,
+            "width": 25.3812255859375,
+            "height": 8.706253051757812
+          }
+        }
+      ]
+    },
+    "cg-h09-fire-wake": {
+      "time": 47082.7,
+      "supported": true,
+      "fx": null,
+      "media": {
+        "heroId": "h09",
+        "mirror": false,
+        "currentTime": 0.547008,
+        "presentedMediaTime": 0.541667,
+        "firstPresentedTime": 0,
+        "framesUploaded": 14,
+        "alpha": 1,
+        "playing": true,
+        "playbackRate": 1
+      },
+      "domain": {
+        "id": "h09",
+        "phase": "active",
+        "size": [
+          1672,
+          941
+        ],
+        "source": "domain_h09.png",
+        "bounds": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "opacity": 1,
+        "sizing": "cover",
+        "zoom": 1.01434
+      },
+      "shatter": false,
+      "cut": null,
+      "active": [],
+      "hud": {
+        "flags": 12,
+        "float": 0,
+        "total": null,
+        "combo": null,
+        "cards": 6
+      },
+      "filters": [],
+      "procedural": [],
+      "layering": {
+        "stage": true,
+        "beforeFlags": true
+      },
+      "gauges": [
+        {
+          "target": "a3",
+          "x": 230.6093296634499,
+          "y": 117.62498840545999,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e3",
+          "x": 661.9772891947,
+          "y": 117.62911257424672,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e0",
+          "x": 486.4924741165748,
+          "y": 120.58888609443883,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a0",
+          "x": 355.07212802282487,
+          "y": 131.82693717738974,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a4",
+          "x": 182.6795563821999,
+          "y": 172.38548306606097,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e4",
+          "x": 685.1691149759498,
+          "y": 172.26624852706203,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a1",
+          "x": 307.1423547415749,
+          "y": 186.72015703952835,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e1",
+          "x": 579.259777241575,
+          "y": 143.12585618918868,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a5",
+          "x": 134.74978310094988,
+          "y": 227.1919528936603,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e5",
+          "x": 723.8221579446999,
+          "y": 227.20075519994765,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a2",
+          "x": 259.2125814603249,
+          "y": 241.58044786816282,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e2",
+          "x": 627.1895505228248,
+          "y": 241.45641512463752,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        }
+      ],
+      "pixels": {
+        "width": 2532,
+        "height": 1170,
+        "step": 5,
+        "colors": {
+          "purple": 0,
+          "red": 9157,
+          "cyan": 20,
+          "gold": 6035
+        },
+        "sampled": {
+          "black": 99711,
+          "changed": 13466,
+          "edge": 468
+        },
+        "maxDelta": {
+          "black": 0,
+          "edge": 0
+        },
+        "outsideStage": {
+          "left": 0,
+          "right": 0
+        },
+        "crop": [
+          1,
+          0.8214849829673767
+        ],
+        "source": [
+          1280,
+          720
+        ],
+        "feather": 0,
+        "canvas": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "stage": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ]
+      },
+      "numberField": {
+        "x": 79.828125,
+        "y": 0,
+        "width": 693.328125,
+        "height": 389.984375
+      },
+      "labels": []
+    },
+    "cg-h09-fire-24-hits": {
+      "time": 50029.3,
+      "supported": true,
+      "fx": null,
+      "media": {
+        "heroId": "h09",
+        "mirror": false,
+        "currentTime": 2.107684,
+        "presentedMediaTime": 2.125,
+        "firstPresentedTime": 0,
+        "framesUploaded": 52,
+        "alpha": 1,
+        "playing": true,
+        "playbackRate": 1
+      },
+      "domain": {
+        "id": "h09",
+        "phase": "active",
+        "size": [
+          1672,
+          941
+        ],
+        "source": "domain_h09.png",
+        "bounds": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "opacity": 1,
+        "sizing": "cover",
+        "zoom": 1.04289
+      },
+      "shatter": false,
+      "cut": null,
+      "active": [],
+      "hud": {
+        "flags": 12,
+        "float": 9,
+        "total": "1,089",
+        "combo": "24 HITS",
+        "cards": 6
+      },
+      "filters": [
+        "shockwave",
+        "chromatic"
+      ],
+      "procedural": [],
+      "layering": {
+        "stage": true,
+        "beforeFlags": true
+      },
+      "gauges": [
+        {
+          "target": "a3",
+          "x": 226.44989315513834,
+          "y": 121.64244466227878,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e3",
+          "x": 644.6725194063357,
+          "y": 119.11463487592192,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e0",
+          "x": 474.98159596118325,
+          "y": 124.52119050995516,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a0",
+          "x": 347.33691476170407,
+          "y": 135.43637594679333,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a4",
+          "x": 179.89712707062233,
+          "y": 174.8296876656711,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e4",
+          "x": 667.2049040823736,
+          "y": 172.08075586991578,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a1",
+          "x": 300.78414867718806,
+          "y": 188.7525309987456,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e1",
+          "x": 564.9220168097567,
+          "y": 145.85378596281865,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a5",
+          "x": 133.34436098610638,
+          "y": 228.06158498408408,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e5",
+          "x": 718.6030769248661,
+          "y": 231.35440153934167,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a2",
+          "x": 254.23138259267205,
+          "y": 242.03670305789063,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e2",
+          "x": 611.4801555672504,
+          "y": 241.34028501524045,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        }
+      ],
+      "pixels": {
+        "width": 2532,
+        "height": 1170,
+        "step": 5,
+        "colors": {
+          "purple": 144,
+          "red": 93757,
+          "cyan": 94,
+          "gold": 37117
+        },
+        "sampled": {
+          "black": 258,
+          "changed": 110637,
+          "edge": 468
+        },
+        "maxDelta": {
+          "black": 0,
+          "edge": 255
+        },
+        "outsideStage": {
+          "left": 6926,
+          "right": 8689
+        },
+        "crop": [
+          1,
+          0.8214849829673767
+        ],
+        "source": [
+          1280,
+          720
+        ],
+        "feather": 0,
+        "canvas": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "stage": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ]
+      },
+      "numberField": {
+        "x": 79.828125,
+        "y": 0,
+        "width": 693.328125,
+        "height": 389.984375
+      },
+      "labels": [
+        {
+          "text": "−46",
+          "opacity": 0.0231481,
+          "target": "e3",
+          "part": 2,
+          "kind": "damage",
+          "bounds": {
+            "x": 676.453125,
+            "y": 56.578125,
+            "width": 22.75,
+            "height": 12
+          }
+        },
+        {
+          "text": "−37",
+          "opacity": 0.0231481,
+          "target": "e4",
+          "part": 2,
+          "kind": "damage",
+          "bounds": {
+            "x": 699.609375,
+            "y": 109.515625,
+            "width": 21.46875,
+            "height": 12
+          }
+        },
+        {
+          "text": "−44",
+          "opacity": 0.380164,
+          "target": "e5",
+          "part": 2,
+          "kind": "damage",
+          "bounds": {
+            "x": 727.9140625,
+            "y": 172.1875,
+            "width": 22.765625,
+            "height": 12
+          }
+        },
+        {
+          "text": "终结−71",
+          "opacity": 1,
+          "target": "e0",
+          "part": 3,
+          "kind": "damage",
+          "bounds": {
+            "x": 420.11712646484375,
+            "y": 81.44122314453125,
+            "width": 62.672027587890625,
+            "height": 23.44940185546875
+          }
+        },
+        {
+          "text": "终结−75",
+          "opacity": 1,
+          "target": "e1",
+          "part": 3,
+          "kind": "damage",
+          "bounds": {
+            "x": 506.24700927734375,
+            "y": 103.09387969970703,
+            "width": 70.4747314453125,
+            "height": 25.32799530029297
+          }
+        },
+        {
+          "text": "终结−74",
+          "opacity": 1,
+          "target": "e2",
+          "part": 3,
+          "kind": "damage",
+          "bounds": {
+            "x": 552.157470703125,
+            "y": 198.53138732910156,
+            "width": 71.74755859375,
+            "height": 25.327987670898438
+          }
+        },
+        {
+          "text": "终结−92",
+          "opacity": 1,
+          "target": "e3",
+          "part": 3,
+          "kind": "damage",
+          "bounds": {
+            "x": 583.922119140625,
+            "y": 78.03248596191406,
+            "width": 74.84326171875,
+            "height": 25.889389038085938
+          }
+        },
+        {
+          "text": "终结−74",
+          "opacity": 1,
+          "target": "e4",
+          "part": 3,
+          "kind": "damage",
+          "bounds": {
+            "x": 607.1904907226562,
+            "y": 130.96998596191406,
+            "width": 73.3377685546875,
+            "height": 25.889389038085938
+          }
+        },
+        {
+          "text": "终结−88",
+          "opacity": 1,
+          "target": "e5",
+          "part": 3,
+          "kind": "damage",
+          "bounds": {
+            "x": 660.4031372070312,
+            "y": 209.6062469482422,
+            "width": 25.8499755859375,
+            "height": 8.706253051757812
+          }
+        }
+      ]
+    },
+    "cg-h11-moon-wake": {
+      "time": 54149.2,
+      "supported": true,
+      "fx": null,
+      "media": {
+        "heroId": "h11",
+        "mirror": false,
+        "currentTime": 0.533175,
+        "presentedMediaTime": 0.541667,
+        "firstPresentedTime": 0,
+        "framesUploaded": 14,
+        "alpha": 1,
+        "playing": true,
+        "playbackRate": 1
+      },
+      "domain": {
+        "id": "h11",
+        "phase": "active",
+        "size": [
+          1671,
+          941
+        ],
+        "source": "domain_h11.png",
+        "bounds": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "opacity": 1,
+        "sizing": "cover",
+        "zoom": 1.01434
+      },
+      "shatter": false,
+      "cut": null,
+      "active": [],
+      "hud": {
+        "flags": 12,
+        "float": 0,
+        "total": null,
+        "combo": null,
+        "cards": 6
+      },
+      "filters": [],
+      "procedural": [],
+      "layering": {
+        "stage": true,
+        "beforeFlags": true
+      },
+      "gauges": [
+        {
+          "target": "a3",
+          "x": 230.6093296634499,
+          "y": 122.70887774415947,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e3",
+          "x": 661.9772891947,
+          "y": 122.7130019129462,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e0",
+          "x": 486.4924741165748,
+          "y": 125.67277543313833,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a0",
+          "x": 355.07212802282487,
+          "y": 136.91082651608923,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a4",
+          "x": 182.6795563821999,
+          "y": 177.46937240476043,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e4",
+          "x": 685.1691149759498,
+          "y": 177.3501378657615,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a1",
+          "x": 307.1423547415749,
+          "y": 191.80404637822784,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e1",
+          "x": 579.259777241575,
+          "y": 148.20974552788817,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a5",
+          "x": 134.74978310094988,
+          "y": 232.2758422323598,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e5",
+          "x": 723.8221579446999,
+          "y": 232.28464453864714,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a2",
+          "x": 259.2125814603249,
+          "y": 246.6643372068623,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e2",
+          "x": 627.1895505228248,
+          "y": 246.54030446333698,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        }
+      ],
+      "pixels": {
+        "width": 2532,
+        "height": 1170,
+        "step": 5,
+        "colors": {
+          "purple": 33248,
+          "red": 11197,
+          "cyan": 127,
+          "gold": 9303
+        },
+        "sampled": {
+          "black": 61134,
+          "changed": 50788,
+          "edge": 468
+        },
+        "maxDelta": {
+          "black": 0,
+          "edge": 0
+        },
+        "outsideStage": {
+          "left": 0,
+          "right": 0
+        },
+        "crop": [
+          1,
+          0.8214849829673767
+        ],
+        "source": [
+          1280,
+          720
+        ],
+        "feather": 0,
+        "canvas": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "stage": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ]
+      },
+      "numberField": {
+        "x": 79.828125,
+        "y": 0,
+        "width": 693.328125,
+        "height": 389.984375
+      },
+      "labels": []
+    },
+    "cg-h11-moon-6-hits": {
+      "time": 57175.7,
+      "supported": true,
+      "fx": null,
+      "media": {
+        "heroId": "h11",
+        "mirror": false,
+        "currentTime": 2.074995,
+        "presentedMediaTime": 2.083333,
+        "firstPresentedTime": 0,
+        "framesUploaded": 51,
+        "alpha": 1,
+        "playing": true,
+        "playbackRate": 1
+      },
+      "domain": {
+        "id": "h11",
+        "phase": "active",
+        "size": [
+          1671,
+          941
+        ],
+        "source": "domain_h11.png",
+        "bounds": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "opacity": 1,
+        "sizing": "cover",
+        "zoom": 1.04272
+      },
+      "shatter": false,
+      "cut": null,
+      "active": [],
+      "hud": {
+        "flags": 12,
+        "float": 2,
+        "total": "336",
+        "combo": "6 HITS",
+        "cards": 6
+      },
+      "filters": [
+        "shockwave",
+        "chromatic"
+      ],
+      "procedural": [],
+      "layering": {
+        "stage": true,
+        "beforeFlags": true
+      },
+      "gauges": [
+        {
+          "target": "a3",
+          "x": 230.75528202199362,
+          "y": 123.0819752385243,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e3",
+          "x": 676.3729484463889,
+          "y": 121.30547261230065,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e0",
+          "x": 486.89638455308034,
+          "y": 126.04886085917309,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a0",
+          "x": 355.3435524374165,
+          "y": 137.29824112155703,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a4",
+          "x": 182.77719030922208,
+          "y": 177.89767444173424,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e4",
+          "x": 685.7733131044075,
+          "y": 177.7783197013341,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a1",
+          "x": 307.365460724645,
+          "y": 192.24679932776294,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e1",
+          "x": 579.7572072229607,
+          "y": 148.60855067429043,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a5",
+          "x": 134.79909859645056,
+          "y": 232.75939515991809,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e5",
+          "x": 724.4653225501911,
+          "y": 232.76820633988882,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "a2",
+          "x": 259.38736901187343,
+          "y": 247.16239530441263,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        },
+        {
+          "target": "e2",
+          "x": 627.7352989357323,
+          "y": 247.0382375223734,
+          "width": 30.506437499999997,
+          "height": 7.023323863636364
+        }
+      ],
+      "pixels": {
+        "width": 2532,
+        "height": 1170,
+        "step": 5,
+        "colors": {
+          "purple": 107552,
+          "red": 7572,
+          "cyan": 327,
+          "gold": 2293
+        },
+        "sampled": {
+          "black": 0,
+          "changed": 117915,
+          "edge": 468
+        },
+        "maxDelta": {
+          "black": 0,
+          "edge": 255
+        },
+        "outsideStage": {
+          "left": 10764,
+          "right": 9006
+        },
+        "crop": [
+          1,
+          0.8214849829673767
+        ],
+        "source": [
+          1280,
+          720
+        ],
+        "feather": 0,
+        "canvas": [
+          0,
+          0,
+          844,
+          390
+        ],
+        "stage": [
+          79.828125,
+          0,
+          693.328125,
+          389.984375
+        ]
+      },
+      "numberField": {
+        "x": 79.828125,
+        "y": 0,
+        "width": 693.328125,
+        "height": 389.984375
+      },
+      "labels": [
+        {
+          "text": "−57",
+          "opacity": 1,
+          "target": "e3",
+          "part": 4,
+          "kind": "damage",
+          "bounds": {
+            "x": 690.0234375,
+            "y": 71.296875,
+            "width": 21.171875,
+            "height": 12
+          }
+        },
+        {
+          "text": "暴击−107",
+          "opacity": 1,
+          "target": "e3",
+          "part": 5,
+          "kind": "damage",
+          "bounds": {
+            "x": 661.5406494140625,
+            "y": 102.77812194824219,
+            "width": 29.07501220703125,
+            "height": 8.706253051757812
+          }
+        }
+      ]
+    }
+  },
+  "embedded": null,
+  "offlineActorPacks": [],
+  "errors": []
+}

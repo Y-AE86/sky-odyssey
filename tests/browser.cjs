@@ -16,7 +16,8 @@ const vfxOnly=args.includes('--vfx-only');
 const hudOnly=args.includes('--hud-only');
 const wave6Only=args.includes('--wave6-only');
 const actorUpgrade=args.includes('--actor-upgrade');
-const domainCinema=args.includes('--domain-cinema');
+const newCinema=args.includes('--cinema-new');
+const domainCinema=args.includes('--domain-cinema') || newCinema;
 const upgradeBaseline=args.includes('--vfx-upgrade-baseline');
 const effectsUpgrade=upgradeBaseline || args.includes('--vfx-upgrade');
 const {exerciseHud,checkPowerHud}=require('./battle-hud.cjs');
@@ -1878,7 +1879,7 @@ async function replacementCheck(browser) {
         browser=await chromium.launch(disableWebgl ? {...config,args:[...config.args,'--disable-webgl']} : config);
         webglDisabled=disableWebgl;
       }
-      const result=domainCinema ? await runDomainCinema(browser,origin,spec,{root,out},
+      const result=domainCinema ? await runDomainCinema(browser,origin,spec,{root,out,newCinema},
         {action,panel,battle,geometry,startFullVfxFixture,screenshot,importProgress,
           verifyBattleArt:p=>verifyVfxPack(p,'offlineBattleArt',battleArtPaths)}) : actorUpgrade ?
         await runActorUpgrade(browser,origin,spec,{root,out},

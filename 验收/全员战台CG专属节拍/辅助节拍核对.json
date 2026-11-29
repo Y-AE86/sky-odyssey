@@ -1,0 +1,26 @@
+{
+  "h03": {
+    "applyAt": 1000,
+    "realHits": 6,
+    "supportHits": 6,
+    "positive": 1,
+    "delayedRage": 0
+  },
+  "h04": {
+    "applyAt": 1750,
+    "realHits": 4,
+    "supportHits": 3,
+    "positive": 2,
+    "delayedRage": 0,
+    "periodicAt": 1786
+  },
+  "h10": {
+    "applyAt": 1000,
+    "realHits": 6,
+    "supportHits": 6,
+    "positive": 1,
+    "delayedRage": 4,
+    "rageAt": 2000,
+    "zeroHealCleanseCappedRage": 100
+  }
+}

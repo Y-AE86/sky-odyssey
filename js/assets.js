@@ -86,6 +86,18 @@
   }
   art.loadOfflineTextures = offlinePack('js/offline-textures.js','offlineChibi');
   art.loadOfflinePoses = offlinePack('js/offline-poses.js','offlinePoses');
+  art.rig = (id,part) => {
+    const key=id+'_'+part;
+    if(!Sky.chibiRigParts?.includes(key))return null;
+    return part==='weapon' ? art(id,'weapon') : 'assets/chibi/rig/'+key+'.png';
+  };
+  const loadOfflineRig = offlinePack('js/offline-rig.js','offlineRig');
+  art.loadRig = async (id,part) => {
+    await art.loadPoses();
+    const src=art.rig(id,part);
+    if(!src || location.protocol!=='file:')return src;
+    return (await loadOfflineRig())?.[id+'_'+part] || null;
+  };
   const loadVfx = offlinePack('js/offline-vfx.js','offlineVfx');
   art.loadOfflineVfx = async key => art.battleVfx(key) ? (await loadVfx())?.[key] || null : null;
   const loadBattleArt = offlinePack('js/offline-battle-art.js','offlineBattleArt');

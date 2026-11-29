@@ -29,13 +29,109 @@
     h02_hurt:[605,733,.521,.978,.286]
   };
   const actionStates=['windup','atk','hurt'];
-  const poseWindupMs=90, hurtPoseMs=240, landingMs=265;
+  const poseWindupMs=90, hurtPoseMs=240, landingMs=265, hitFlashMs=65, contactMs=235;
   const sceneLights={
     battle:{rim:0x8cc8ff,direction:[-.65,-.76],shade:0x101b38,dust:0xa8d3ff},
     battle_ch2:{rim:0xffcc84,direction:[-.82,-.57],shade:0x312039,dust:0xffd59b},
     battle_boss:{rim:0xcbadff,direction:[-.48,-.87],shade:0x1c1537,dust:0xd5beff}
   };
   const clamp = n => Math.max(0, Math.min(1, n));
+  const ultimateStyles={
+    h01:'melee',h06:'melee',h08:'melee',h11:'melee',
+    h02:'ranged',h05:'ranged',h07:'ranged',h09:'ranged',
+    h04:'shield',h03:'support',h10:'support'
+  };
+  const ultimateStyle=id=>ultimateStyles[id];
+  const ease=(from,to,value)=>{
+    const x=clamp((value-from)/Math.max(1,to-from));
+    return x*x*(3-2*x);
+  };
+  function sampleUltimate(motion,time){
+    const {style,dir,targetDX,targetDY,first,last,duration,contactAt,contactIndex=0}=motion;
+    const t=Math.max(0,Math.min(time,duration));
+    const firstHit=Math.max(1,Math.min(first,duration));
+    const lastHit=Math.max(firstHit,Math.min(last,duration));
+    const recoverAt=lastHit+Math.min(100,(duration-lastHit)*.25);
+    const landAt=lastHit+Math.min(310,(duration-lastHit)*.70);
+    const retreat=ease(recoverAt,duration,t), land=ease(recoverAt,landAt,t);
+    const launch=ease(firstHit*.29,firstHit*.94,t);
+    const crouch=ease(0,firstHit*.30,t)*(1-ease(firstHit*.32,firstHit*.62,t));
+    const advance=launch*(1-retreat), airborne=launch*(1-land);
+    const age=contactAt===undefined ? Infinity : Math.max(0,t-contactAt);
+    const recoil=Math.exp(-age/62), parity=contactIndex%2 ? -1 : 1;
+    const landingAge=t-landAt;
+    const landing=landingAge>=0 ? Math.sin(landingAge*.053)*Math.exp(-landingAge/69)*(1-retreat) : 0;
+    const alpha=ease(0,Math.min(120,firstHit*.52),t)*(1-ease(landAt,duration,t));
+    const phase=t<firstHit*.29?'windup':t<firstHit?'launch':t<=recoverAt?'strike':t<landAt?'land':'return';
+    const pose={dx:0,dy:0,lift:0,tilt:0,sx:1,sy:1,weaponAngle:0,weaponScale:1.45,
+      weaponAlpha:alpha,weaponX:.26,weaponY:-.65,trail:0,groundWave:null,phase};
+    if(style==='melee'){
+      const span=(contactIndex%3===2 ? 220 : contactIndex%2===1 ? 198 : 164)*Math.PI/180;
+      const stroke=Number.isFinite(age) ? parity*span*(ease(-38,98,age)-.5) : -.82-.56*crouch;
+      pose.dx=targetDX*.83*advance-dir*.022*crouch+dir*.012*recoil*airborne;
+      pose.dy=targetDY*.83*advance;
+      pose.lift=airborne*(.135+.012*Math.sin(t/145));
+      pose.tilt=dir*(.32*advance-.15*crouch+.19*parity*recoil*airborne);
+      pose.sx=1+.115*crouch-.08*airborne+.09*landing;
+      pose.sy=1-.16*crouch+.10*airborne-.12*landing;
+      pose.weaponX=.30+.11*airborne;
+      pose.weaponY=-.62-.15*airborne;
+      pose.weaponAngle=stroke*(1-retreat);
+      pose.weaponScale=1.44+.16*airborne+.04*recoil;
+      pose.trail=Math.max(crouch*.30,airborne*(.42+.58*recoil));
+    }else if(style==='ranged'){
+      const charge=ease(firstHit*.17,firstHit*.89,t);
+      const aim=Number.isFinite(age)?1-ease(42,205,age):0;
+      pose.dx=-dir*(.051*advance+.015*recoil*airborne);
+      pose.dy=-.013*advance;
+      pose.lift=airborne*(.085+.010*Math.sin(t/158));
+      pose.tilt=dir*(-.22*advance-.18*recoil*airborne+.23*aim*airborne);
+      pose.sx=1+.055*crouch-.04*airborne+.08*landing;
+      pose.sy=1-.075*crouch+.075*airborne-.115*landing;
+      pose.weaponX=.23+.25*aim;
+      pose.weaponY=-.62-.37*charge*(1-aim);
+      pose.weaponAngle=(-1.20*charge-1.42*Math.sin(charge*Math.PI)+1.32*aim)*(1-retreat);
+      pose.weaponScale=1.40+.14*charge+.10*recoil;
+      pose.trail=airborne*(.28+.72*Math.max(aim,recoil));
+    }else if(style==='shield'){
+      const jump=ease(firstHit*.38,firstHit*.72,t)*(1-ease(firstHit*.80,firstHit,t));
+      const impact=Number.isFinite(age)?1-ease(60,340,age):0;
+      pose.dx=targetDX*advance-dir*.009*impact;
+      pose.dy=targetDY*advance;
+      pose.lift=.154*jump;
+      pose.tilt=dir*(.27*impact+.10*advance-.19*jump);
+      pose.sx=1+.08*crouch+.16*recoil;
+      pose.sy=1-.12*crouch+.08*jump-.19*recoil;
+      pose.weaponX=.34+.11*impact;
+      pose.weaponY=-.63-.48*jump+.27*impact;
+      pose.weaponAngle=-1.16*jump+.35*impact;
+      pose.weaponScale=1.45+.20*Math.max(jump,impact);
+      pose.trail=.65*jump+.35*impact;
+      if(age<410)pose.groundWave=age/410;
+    }else{
+      const orbit=t*Math.PI*2/Math.max(480,Math.min(850,firstHit));
+      pose.dx=dir*.019*Math.sin(orbit)*airborne;
+      pose.dy=-.012*advance;
+      pose.lift=airborne*(.09+.022*Math.sin(orbit*.60));
+      pose.tilt=dir*.22*Math.sin(orbit)*airborne;
+      pose.sx=1+.072*Math.sin(orbit+.3)*airborne+.06*landing;
+      pose.sy=1-.055*Math.sin(orbit+.3)*airborne-.09*landing;
+      pose.weaponX=.20+.45*Math.cos(orbit)*airborne;
+      pose.weaponY=-.68+.28*Math.sin(orbit)*airborne;
+      pose.weaponAngle=(orbit-1.15)*(1-retreat);
+      pose.weaponScale=1.43+.15*airborne+.05*recoil;
+      pose.trail=airborne*(.62+.38*recoil);
+    }
+    if(t>=duration)return {...pose,dx:0,dy:0,lift:0,tilt:0,sx:1,sy:1,weaponAlpha:0,trail:0,groundWave:null};
+    return pose;
+  }
+  // Normalized grip, relative size and a neutral rotation for the original PNG.
+  const weaponGrips={
+    h01:[.36,.58,.78,0], h02:[.30,.66,.72,.18], h03:[.50,.51,.72,.05], h04:[.47,.45,.70,0],
+    h05:[.50,.63,.68,-.12], h06:[.50,.49,.72,0], h07:[.32,.66,.73,.12], h08:[.22,.73,.75,0],
+    h09:[.37,.61,.79,.13], h10:[.78,.17,.74,Math.PI], h11:[.33,.64,.78,0]
+  };
+  const bodyTrailMs=210, weaponTrailCount=4, atlasHitDelay=80;
   const shockwaveMs=260, chromaticMs=100;
   // Filter coordinates describe the captured rectangle in CSS pixels. inputSize
   // and inputClamp are supplied by Pixi for the actual DPR and pooled texture.
@@ -243,8 +339,9 @@
               base.rgb=mix(base.rgb,uRim*base.a,edge*solid*.29*(1.0-.79*contact));
             }
             if(vColor.r >= vColor.a*.02){gl_FragColor=base*vColor;return;}
-            float flash=vColor.b < vColor.a*.75 ? .38 : .71;
-            gl_FragColor=vec4(mix(base.rgb,vec3(1.,.98,.94)*base.a,flash),base.a)*vColor.a;
+            vec2 hit=vColor.gb/max(vColor.a,.001);
+            vec3 gleam=hit.y<.25 ? vec3(1.0) : hit.y<.75 ? vec3(1.0,.97,.86) : vec3(1.0,.91,1.0);
+            gl_FragColor=vec4(mix(base.rgb,gleam*base.a,hit.x),base.a)*vColor.a;
           }`);
       }
       contextChange() {
@@ -412,6 +509,7 @@
       this.effects = [];
       this.textures = new Map();
       this.actionTextures = new Map();
+      this.rigTextures = new Set();
       this.ratio = window.devicePixelRatio || 1;
       this.canvas = document.createElement('canvas');
       this.canvas.setAttribute('aria-label','星盘战台，左方我队六个阵位，右方敌队六个阵位');
@@ -432,9 +530,9 @@
           backgroundAlpha:0, autoDensity:true, antialias:true, powerPreference:'high-performance',
           autoStart:false, sharedTicker:false, eventMode:'none'});
         this.battleCamera = new P.Container();
-        this.shadows = new P.Container();
         this.groundFxLayer = new P.Container();
         this.unitLayer = new P.Container();
+        this.unitLayer.sortableChildren=true;
         this.overFxLayer = new P.Container();
         this.flags = new P.Container();
         this.groundRings=new P.Graphics();
@@ -445,13 +543,17 @@
         this.sparkInk=new Paint(this.sparks,null);
         this.overlay = new P.Graphics();
         this.overFxLayer.addChild(this.overlay,this.sparks);
-        this.battleCamera.addChild(this.shadows,this.groundFxLayer,this.unitLayer,this.overFxLayer);
+        this.battleCamera.addChild(this.groundFxLayer,this.unitLayer,this.overFxLayer);
         this.app.stage.addChild(this.battleCamera);
         if(!powerSave){
           this.screenFxLayer = new P.Container();
           this.screenFxLayer.eventMode='none';
           this.screenFxLayer.visible=false;
-          this.app.stage.addChild(this.screenFxLayer);
+          this.contactFxLayer=new P.Container();
+          this.contactFxLayer.eventMode='none';
+          this.performerLayer=new P.Container();
+          this.contactFxLayer.addChild(this.performerLayer,this.sparks);
+          this.app.stage.addChild(this.screenFxLayer,this.contactFxLayer);
         }
         this.vfx=new Sky.BattleVfx(this.overFxLayer,this.app.renderer,this.byKey,this.groundFxLayer,this.screenFxLayer,host);
         this.app.stage.addChild(this.flags);
@@ -515,7 +617,7 @@
         }
         this.stageClip.clear().beginFill(0xffffff).drawRect(0,0,this.w,this.h).endFill();
       }
-      this.battleCamera.mask=this.flags.mask=wide?this.stageClip:null;
+      this.battleCamera.mask=this.contactFxLayer.mask=this.flags.mask=wide?this.stageClip:null;
       if(this.stageClip)this.stageClip.renderable=false;
     }
     footMark(ink,enemy) {
@@ -558,6 +660,69 @@
       const heightFactor=padded ? .972/(1-32/h) : 1;
       return {id,key,state,image,w,h,footX,footY,eye,heightFactor,direct:location.protocol==='file:' && image===raw};
     }
+    async rigImages(id) {
+      const parts=await Promise.all(['body','back','weapon'].map(async part=>{
+        const url=await Sky.art.loadRig(id,part);
+        if(!url)return null;
+        const image=await getImage(url).catch(()=>null);
+        return image ? {image,path:Sky.art.rig(id,part)} : null;
+      }));
+      return {body:parts[0],back:parts[1],weapon:parts[2]};
+    }
+    rigTexture(image) {
+      const base=new P.BaseTexture(image,{mipmap:P.MIPMAP_MODES.ON,scaleMode:P.SCALE_MODES.LINEAR,anisotropicLevel:8});
+      const texture=new P.Texture(base);
+      this.rigTextures.add(texture);
+      this.app.renderer.texture.bind(base);
+      return texture;
+    }
+    createRig(n,model,art) {
+      const root=new P.Container(),bodyPivot=new P.Container(),backLayer=new P.Container(),weaponPivot=new P.Container();
+      root.eventMode='none';
+      const bodySprite=new P.Sprite(model.texture);
+      bodySprite.anchor.set(model.footX,model.footY);
+      bodySprite.pluginName='skyBattleActors';
+      bodySprite.actorOptics=new Float32Array(4);
+      let backSprite=null,weaponSprite=null,weaponArc=null,weaponTrails=[];
+      if(art.back?.texture){
+        backSprite=new P.Sprite(art.back.texture);
+        backLayer.addChild(backSprite);
+      }
+      if(art.weapon?.texture && n.grip){
+        const [gx,gy]=n.grip;
+        weaponSprite=new P.Sprite(art.weapon.texture);
+        weaponSprite.anchor.set(gx,gy);
+        if(!this.powerSave){
+          const color=n.weaponColor;
+          weaponArc=new P.Graphics();
+          weaponArc.blendMode=P.BLEND_MODES.ADD;
+          weaponPivot.addChild(weaponArc);
+          weaponTrails=Array.from({length:weaponTrailCount},()=>{
+            const trail=new P.Sprite(art.weapon.texture);
+            trail.anchor.set(gx,gy);
+            trail.tint=color;
+            trail.blendMode=P.BLEND_MODES.ADD;
+            trail.visible=false;
+            return trail;
+          });
+        }
+        weaponPivot.addChild(...weaponTrails,weaponSprite);
+      }
+      weaponPivot.visible=false;
+      this.shadowShapes ||= {};
+      if(!this.shadowShapes[n.side]){
+        const shape=new P.Graphics();
+        this.footMark(new Paint(shape,null),n.side==='enemy');
+        this.shadowShapes[n.side]=shape;
+      }
+      n.shadow=this.shadowShapes[n.side].clone();
+      n.sprite=bodySprite;
+      n.rig={root,bodyPivot,backLayer,backSprite,bodySprite,weaponPivot,weaponSprite,weaponTrails,weaponArc};
+      bodyPivot.addChild(backLayer,bodySprite,weaponPivot);
+      root.addChild(n.shadow,bodyPivot);
+      root.zIndex=n.y*this.h;
+      this.unitLayer.addChild(root);
+    }
     async load() {
       const heroes=[...new Set(this.nodes.map(n=>n.heroId))];
       const offlineTextures=this.app ? Sky.art.loadOfflineTextures() : null;
@@ -566,6 +731,7 @@
       const catalog=Sky.art.loadPoses();
       const sources=await Promise.all(heroes.map(async id=>{
         const idleReady=this.actorImage(id,'idle',Sky.art(id,'chibi'),offlineTextures);
+        const rigReady=this.rigImages(id);
         await catalog;
         const models=await Promise.all(actionStates.map(state=>{
           const url=Sky.art.pose(id,state);
@@ -573,10 +739,10 @@
           if(this.app)offlinePoses??=Sky.art.loadOfflinePoses();
           return this.actorImage(id,state,url,offlinePoses).catch(()=>null);
         }));
-        return [await idleReady,...models.filter(Boolean)];
+        return {models:[await idleReady,...models.filter(Boolean)],art:await rigReady};
       }));
       if (this.disposed) return;
-      for(const models of sources) {
+      for(const {models,art} of sources) {
         const idle=models[0],id=idle.id;
         for(const model of models){
           if(this.app && !model.direct){
@@ -591,39 +757,38 @@
             model.heightFactor=idle.heightFactor*(idle.footY-idle.eye)/(model.footY-model.eye);
           }
         }
+        if(this.app)for(const part of Object.values(art))if(part)part.texture=this.rigTexture(part.image);
         const poses=Object.fromEntries(models.map(model=>[model.state,model]));
+        let rigBody=null;
+        if(art.body){
+          const {image,texture}=art.body,w=image.naturalWidth,h=image.naturalHeight;
+          const footY=h>64?1-16/h:.985;
+          rigBody={...idle,key:id+'_body',image,texture,w,h,footX:.5,footY,direct:false,
+            heightFactor:idle.heightFactor*(idle.footY-idle.eye)/Math.max(.5,footY-idle.eye)};
+        }
         for(const n of this.nodes.filter(n=>n.heroId===id)) {
           n.poses=poses;
-          n.model=idle;
-          if(idle.texture) {
-            n.sprite=new P.Sprite(idle.texture);
-            n.sprite.anchor.set(idle.footX,idle.footY);
-            n.sprite.eventMode = 'none';
-            n.sprite.pluginName = 'skyBattleActors';
-            n.sprite.actorOptics=new Float32Array(4);
-            // Store the ally and enemy ground geometry once, then move each instance.
-            this.shadowShapes ||= {};
-            if(!this.shadowShapes[n.side]) {
-              const shape=new P.Graphics();
-              this.footMark(new Paint(shape,null),n.side==='enemy');
-              this.shadowShapes[n.side]=shape;
-            }
-            n.shadow=this.shadowShapes[n.side].clone();
-            this.shadows.addChild(n.shadow);
-          } else if (this.app && idle.direct) {
-            const body = document.createElement('div');
+          n.rigArt=art;
+          n.rigBody=rigBody;
+          n.grip=weaponGrips[id];
+          n.weaponColor=palette[Sky.D.hero(id).element] || palette.light;
+          n.model=rigBody || idle;
+          if(n.model.texture)this.createRig(n,n.model,art);
+          else if(this.app && idle.direct){
+            const body=document.createElement('div');
             body.className='battle-file-unit '+n.side;
-            const shadow = document.createElement('i');
-            const portrait = idle.image.cloneNode();
-            portrait.alt = '';
+            const shadow=document.createElement('i');
+            const portrait=idle.image.cloneNode();
+            const weapon=art.weapon?.image.cloneNode();
+            portrait.alt='';
             body.append(shadow,portrait);
+            if(weapon){weapon.alt='';weapon.hidden=true;body.append(weapon);}
             this.domLayer.append(body);
-            n.dom = {body,shadow,portrait};
+            n.dom={body,shadow,portrait,weapon};
           }
         }
       }
       for(const n of this.nodes) {
-        if(n.sprite) this.unitLayer.addChild(n.sprite);
         if(this.app) {
           n.flag=new P.Graphics();
           n.flagInk=new Paint(n.flag,null);
@@ -645,15 +810,14 @@
       for(const u of units) Object.assign(this.byKey[u.key],{hp:u.hp,shield:u.shield,rage:u.rage,status:{...u.status}});
     }
     attackSound(key) {return melee.has(this.byKey[key].heroId)?'slash':'cast';}
-    advanceClock(delta) {
-      // Freeze only the battle timeline. Camera impulses, hit colours, buttons and
-      // the next presentation frame continue on the live render ticker.
-      this.feedbackClock+=delta;
+    advanceClock(delta,wallDelta=delta) {
+      // Contact glints and camera feedback use real time at every battle speed.
+      this.feedbackClock+=wallDelta;
       const held=Math.min(delta,this.hitstopRemaining);
       this.hitstopRemaining-=held;
       return delta-held;
     }
-    beginAction(action,clock) {
+    beginAction(action,clock,duration) {
       this.actionStart=clock; this.trailIndex=0;
       this.action=action;
       this.openingImpact=true;
@@ -662,6 +826,17 @@
       this.impactHit=this.hasCinema && action.kind==='ultimate' ?
         action.hits.findLastIndex(hit=>hit.kind==='damage' && hit.amount>0 && !hit.auxiliary && !hit.periodic &&
           this.byKey[hit.target]?.side!==n.side) : -1;
+      const style=action.kind==='ultimate' && ultimateStyle(n.heroId);
+      if(style){
+        const target=this.byKey[primary[0]?.target], dir=n.side==='ally'?1:-1;
+        const x=style==='shield'?.5-dir*.05:target?.x ?? n.x+dir*.14;
+        const y=style==='shield'?.644:target?.y ?? n.y;
+        this.ultimateMotion={node:n,style,dir,target,targetDX:x-n.x,targetDY:y-n.y,elapsed:0,
+          contactIndex:-1,plan:this.ultimatePlan};
+        // The live rig shares the battle camera above the CG, below the hit sparks and HUD.
+        if(n.rig && this.performerLayer)this.performerLayer.addChild(n.rig.root);
+        this.moveUltimate(0,duration || this.ultimatePlan?.duration || 610,clock);
+      }
       if(!primary.length)return;
       if(action.kind==='basic')this.vfx?.launchBasic(action,clock,this.basicHitMs);
       if(action.kind==='ultimate' && !this.powerSave){
@@ -671,49 +846,129 @@
         this.camera.frame({x:(n.x+cx*2)/3,y:(n.y+cy*2)/3-.11},this.feedbackClock);
       }
     }
+    setUltimateCues(motion,duration) {
+      const plan=motion.plan, events=plan?.presentation?.events;
+      const primary=hit=>!hit.auxiliary && !hit.periodic && hit.timing!=='before' && hit.kind!=='state';
+      const cues=events ? events.filter(event=>primary(event.hit)).map(event=>event.due) :
+        this.action.hits.flatMap((hit,i)=>primary(hit)?[plan?.due[i] ?? atlasHitDelay+108*i]:[]);
+      motion.events=events;
+      motion.duration=duration;
+      motion.first=cues[0] ?? Math.min(170,duration*.36);
+      motion.last=cues.at(-1) ?? duration*.58;
+    }
+    moveUltimate(elapsed,duration,clock) {
+      const motion=this.ultimateMotion;
+      if(!motion)return;
+      const {node,plan}=motion;
+      let pose;
+      if(plan?.presentation?.interrupted){
+        motion.recovery ||= {start:elapsed,pose:node.rigPose || sampleUltimate(motion,motion.elapsed)};
+        const {start,pose:from}=motion.recovery;
+        const rest=1-ease(start,duration,elapsed);
+        pose={...from,dx:from.dx*rest,dy:from.dy*rest,lift:from.lift*rest,tilt:from.tilt*rest,
+          sx:1+(from.sx-1)*rest,sy:1+(from.sy-1)*rest,weaponAlpha:from.weaponAlpha*rest,
+          trail:from.trail*rest,groundWave:null,phase:'return'};
+      }else{
+        if(duration!==motion.duration || motion.events!==plan?.presentation?.events)this.setUltimateCues(motion,duration);
+        if(motion.turn){
+          const {start,dx,dy,target}=motion.turn;
+          const progress=ease(start,start+142,elapsed);
+          motion.targetDX=dx+(target.x-node.x-dx)*progress;
+          motion.targetDY=dy+(target.y-node.y-dy)*progress;
+          if(progress===1)motion.turn=null;
+        }
+        pose=sampleUltimate(motion,elapsed);
+      }
+      motion.elapsed=elapsed;
+      motion.clock=clock;
+      if(this.powerSave){
+        pose={...pose,dx:pose.dx*.42,dy:pose.dy*.42,lift:pose.lift*.38,tilt:pose.tilt*.54,trail:0,groundWave:null};
+      }else if(motion.style==='melee' && node.rig && !motion.recovery){
+        const gap=Math.min(38,motion.first*.13);
+        while(this.trailIndex<4){
+          const at=motion.first*.68-(3-this.trailIndex)*gap;
+          if(elapsed<at)break;
+          this.trailIndex++;
+          if(elapsed-at<bodyTrailMs)this.bodyGhost(node,sampleUltimate(motion,at),clock-(elapsed-at));
+        }
+      }
+      node.dx=pose.dx;
+      node.dy=pose.dy-pose.lift;
+      node.actionLift=pose.lift;
+      node.rigPose=pose;
+    }
+    rigContact(actor,target,hit,due,meta) {
+      const motion=this.ultimateMotion,event=meta.presentation;
+      if(motion?.node.key!==actor || hit.source!==actor || hit.auxiliary || hit.periodic ||
+        event?.stateOnly || event?.collapsed || hit.kind==='state')return;
+      const beat=event?.beatAt ?? due;
+      if(beat===motion.lastBeat)return;
+      motion.lastBeat=beat;
+      motion.contactAt=motion.elapsed;
+      motion.contactIndex++;
+      if(motion.style==='melee' && motion.target!==target){
+        motion.target=target;
+        motion.turn={start:motion.elapsed,dx:motion.targetDX,dy:motion.targetDY,target};
+      }
+      this.moveUltimate(motion.elapsed,motion.duration,motion.clock);
+    }
     elapsedAction(actor,target,progress,dash,elapsed=progress*430) {
       const n=this.byKey[actor],dest=this.byKey[target];
       if(!n || !dest || !dash)return;
       const dir=n.side==='ally'?1:-1, close=melee.has(n.heroId);
       const windup=this.basicWindupMs;
       const pull=Math.sin(clamp(elapsed/windup)*Math.PI*.5)*.013;
-      if(elapsed<windup){n.dx=-dir*pull; n.dy=n.actionLift=0; return;}
+      if(elapsed<windup){
+        const load=clamp(elapsed/windup);
+        n.dx=-dir*pull; n.dy=n.actionLift=0;
+        n.basicPose={phase:'windup',tilt:-dir*.16*load,sx:1+.06*load,sy:1-.08*load,weaponAngle:-.85*load};
+        return;
+      }
       const lunge=clamp((elapsed-windup)/135);
       const reach=1-2**(-9*lunge);
       const back=clamp((elapsed-this.basicHitMs)/(430-this.basicHitMs));
       const settle=(1-back)**2*(1-2*back);
+      const stretch=reach*(1-back);
+      n.basicPose={phase:elapsed<this.basicHitMs?'launch':'return',tilt:dir*.23*stretch,
+        sx:1-.05*stretch,sy:1+.085*stretch,weaponAngle:-.85+1.58*stretch};
       if(close){
         const step=reach*settle;
         n.dx=((dest.x-n.x)*.82*step)-dir*pull*(1-reach);
         n.actionLift=Math.sin(lunge*Math.PI)*.035;
         n.dy=(dest.y-n.y)*.78*step-n.actionLift;
-        while(n.sprite && !this.powerSave && this.trailIndex<4){
-          const at=Math.max(windup+8,poseWindupMs)+this.trailIndex*23;
-          if(elapsed<at)break;
-          this.trailIndex++;
-          if(elapsed-at<180)this.afterimage(n,dest,at);
-        }
       }else{
-        const recoil=clamp((elapsed-windup)/120);
-        n.dx=dir*(.009*Math.sin(recoil*Math.PI*2)*(1-recoil)-pull*(1-recoil));
-        n.actionLift=.003*Math.sin(recoil*Math.PI);
+        const recoil=clamp((elapsed-windup)/130);
+        n.dx=dir*(.024*Math.sin(recoil*Math.PI)-pull*(1-recoil));
+        n.actionLift=.009*Math.sin(recoil*Math.PI);
         n.dy=-n.actionLift;
       }
+      while(n.rig && !this.powerSave && this.trailIndex<2){
+        const at=Math.max(windup+8,poseWindupMs)+this.trailIndex*32;
+        if(elapsed<at)break;
+        this.trailIndex++;
+        if(elapsed-at>=bodyTrailMs)continue;
+        const t=(at-windup)/135, launch=1-2**(-9*t);
+        const drift=Math.sin(t*Math.PI);
+        this.bodyGhost(n,{dx:close?(dest.x-n.x)*.82*launch-dir*.013*(1-launch):dir*.024*drift,
+          dy:close?(dest.y-n.y)*.78*launch:0,lift:drift*(close?.035:.009),tilt:dir*.19*launch,sx:.96,sy:1.07},
+          this.actionStart+at);
+      }
     }
-    afterimage(n,dest,at) {
-      const model=n.poses.atk?.texture ? n.poses.atk : n.poses.idle;
-      const ghost=new P.Sprite(model.texture), t=(at-this.basicWindupMs)/135, reach=1-2**(-9*t);
+    bodyGhost(n,pose,start) {
+      const model=n.rigBody || (n.poses.atk?.texture ? n.poses.atk : n.poses.idle);
+      const ghost=new P.Sprite(model.texture);
       const scale=this.h*.204*n.magnification*n.depth*model.heightFactor/model.h;
       ghost.eventMode='none';
       ghost.anchor.set(model.footX,model.footY);
-      ghost.scale.set(n.mirror ? -scale : scale,scale);
+      ghost.scale.set((n.mirror?-1:1)*pose.sx*scale,pose.sy*scale);
       ghost.blendMode=P.BLEND_MODES.ADD;
-      ghost.tint=palette[Sky.D.hero(n.heroId).element];
-      const dir=n.side==='ally'?1:-1;
-      ghost.position.set((n.x+(dest.x-n.x)*.82*reach-dir*.013*(1-reach))*this.w,
-        (n.y+(dest.y-n.y)*.78*reach-Math.sin(t*Math.PI)*.035)*this.h);
-      this.unitLayer.addChildAt(ghost,this.unitLayer.getChildIndex(n.sprite));
-      this.trails.push({sprite:ghost,start:this.actionStart+at});
+      ghost.tint=palette[Sky.D.hero(n.heroId).element] || palette.light;
+      ghost.rotation=pose.tilt;
+      ghost.position.set((n.x+pose.dx)*this.w,(n.y+pose.dy-pose.lift)*this.h);
+      ghost.zIndex=(n.y+pose.dy)*this.h-1;
+      const parent=n.rig.root.parent;
+      parent.addChildAt(ghost,parent.getChildIndex(n.rig.root));
+      this.trails.push({sprite:ghost,start,node:n});
     }
     resetMotion(clearEffects=false) {
       if(this.focus && !this.powerSave){
@@ -722,6 +977,14 @@
       }
       this.focus=null;
       this.action=null;
+      const performer=this.ultimateMotion?.node;
+      if(performer){
+        if(performer.rig && this.performerLayer)this.unitLayer.addChild(performer.rig.root);
+        performer.shadowFlight=performer.shadowReturn=performer.lastGround=null;
+      }
+      this.ultimateMotion=null;
+      for(const trail of this.trails)trail.sprite.destroy();
+      this.trails.length=0;
       this.ultimatePlan=null;
       this.vfx?.stopVideoFx();
       if(clearEffects){
@@ -730,8 +993,6 @@
         this.bursts.length=0; this.lastImpact=null; this.hitstopRemaining=0;
         this.camera.reset(); this.previousFocus=null;
         this.rim.style.opacity=0; this.rimStart=null;
-        for(const t of this.trails)t.sprite.destroy();
-        this.trails.length=0;
         this.groundRings?.clear(); this.sparks?.clear();
         this.overlay?.clear();
         this.vfx?.destroy();
@@ -740,6 +1001,8 @@
       }
       for(const n of this.nodes){
         n.dx=n.dy=n.actionLift=0;
+        n.rigPose=n.basicPose=null;
+        if(n.rig)n.rig.weaponPivot.visible=!!n.rigBody && !!n.rig.weaponSprite;
         if(clearEffects)n.reaction=n.shadowFlight=n.shadowReturn=n.landing=null;
       }
     }
@@ -753,16 +1016,16 @@
       return n;
     }
     hit(actor,hit,element,ultimate,clock,effectClock,index,due,meta={}) {
+      const previousShield=this.byKey[hit.target]?.shield || 0;
       const n=this.applyHitState(hit);
       if(!n)return;
+      if(ultimate)this.rigContact(actor,n,hit,due,meta);
       if(hit.kind==='state'){
         if(ultimate && meta.presentation?.commit!==false)this.vfx?.markVideoHit(index);
         return;
       }
-      if(hit.periodic){
+      if(hit.periodic)
         this.effects.push({actor:hit.source || actor,target:n.key,element:'fire',periodic:true,start:clock,duration:330});
-        return;
-      }
       const damage=hit.kind==='damage', plan=ultimate ? this.ultimatePlan : null;
       const finisher=ultimate && !!meta.finisher;
       const presentation=meta.presentation;
@@ -770,6 +1033,9 @@
       const split=presentation?.count && !presentation.collapsed && !presentation.support;
       const light=split && presentation.emphasis==='light';
       const accent=split && presentation.emphasis==='accent';
+      const guardBreak=damage && previousShield>0 && hit.shield===0;
+      const heavy=damage && !hit.periodic && !presentation?.collapsed && (finisher || accent || hit.crit || guardBreak);
+      const allowHold=!this.powerSave && !hit.periodic && !presentation?.collapsed && !meta.sharedBeat;
       // A deferred rage update keeps its ledger open after the heal has played.
       const painted=presentation?.support || presentation?.commit!==false;
       if(plan?.videoVfx && painted)this.vfx.markVideoHit(index);
@@ -778,9 +1044,10 @@
       const attacker=this.byKey[actor];
       const screenHit=ultimate && damage && n.side!==attacker.side && index===this.impactHit;
       const videoBeat=!!plan?.videoVfx && plan.targets.has(index);
-      if(this.impulses && ultimate && !quietSupport && !hit.auxiliary && (damage ? n.side!==attacker.side : n.side===attacker.side)) {
-        const shock=split ? accent || finisher : this.openingImpact || finisher || screenHit || videoBeat;
-        const color=split ? shock : hit.crit || finisher || screenHit || videoBeat ||
+      if(this.impulses && ultimate && !quietSupport && !hit.periodic && !hit.auxiliary &&
+        !presentation?.collapsed && (damage ? n.side!==attacker.side : n.side===attacker.side)) {
+        const shock=split ? heavy : this.openingImpact || heavy || screenHit || videoBeat;
+        const color=split ? shock : heavy || screenHit || videoBeat ||
           (this.openingImpact && execution.has(attacker.heroId));
         if(shock) {
           const group=entries?.find(entry=>entry.info.role==='group');
@@ -792,41 +1059,53 @@
       }
       const progression=meta.beats>1?clamp((meta.beat-1)/(meta.beats-1)):0;
       if(damage){
-        const source=this.byKey[hit.source || actor];
+        const source=this.byKey[hit.source] || attacker;
         const dx=(n.x-source.x)*this.w,dy=(n.y-source.y)*this.h,dist=Math.hypot(dx,dy)||1;
         const dir={x:dx/dist,y:dy/dist};
-        const heavy=finisher || (!split && hit.crit && !hit.auxiliary);
-        const hold=this.powerSave?0:heavy?72:split?(accent?26:0):!ultimate || videoBeat?43:0;
+        const requested=finisher?90:guardBreak?80:hit.crit?74:accent?68:
+          split?32+Math.round(10*progression):24+Math.round(4*progression);
+        const hold=allowHold?Math.min(requested,meta.holdLimit ?? Infinity):0;
         this.hitstopRemaining=Math.max(this.hitstopRemaining,hold);
-        n.reaction={dir,start:this.feedbackClock,motionStart:effectClock,light};
-        const sparks=this.powerSave?0:heavy?14:light?4:ultimate?9+Math.round(4*progression):8;
-        this.lastImpact={actor,target:n.key,critical:!!hit.crit,finisher,hold,sparks,beat:meta.beat,beats:meta.beats};
+        const strength=hit.periodic?.34:heavy?1:light?.69:.82;
+        const hue=hit.crit || guardBreak ? 'gold' : ['h01','h11'].includes(source.heroId) ? 'plum' : 'white';
+        n.reaction={dir,start:this.feedbackClock,motionStart:effectClock,strength,hue};
+        const sparks=this.powerSave?0:heavy?14:hit.periodic?3:light?5:8;
+        this.lastImpact={actor,target:n.key,critical:!!hit.crit,finisher,guardBreak,heavy,hold,sparks,
+          localSpark:!this.powerSave,beat:meta.beat,beats:meta.beats};
         if(!this.powerSave){
-          const power=heavy?.009:light?.0021:ultimate?.0058+.002*progression:.0045;
-          this.camera.strike(dir,power,this.feedbackClock,!!presentation);
-          this.bursts.push({start:effectClock,x:n.x+n.dx,y:n.y+n.dy,dir,color:palette[element],count:sparks,heavy});
-          if(heavy || (ultimate && !light)){
+          const strong=finisher || hit.crit;
+          const power=strong?.012:heavy?.0085:light?.0023:ultimate?.0048:.0035;
+          if(!hit.periodic && (!meta.sharedBeat || strong) && !presentation?.collapsed)
+            this.camera.strike(dir,power,this.feedbackClock,!!presentation);
+          const size=n.pose?.size ?? this.h*.204*n.depth*n.magnification;
+          const x=n.pose?.x ?? (n.x+n.dx)*this.w,y=n.pose?.y ?? (n.y+n.dy)*this.h;
+          const color=palette[element] || palette.light;
+          this.bursts.push({start:this.feedbackClock,x:x/this.w,y:y/this.h,chest:size*.49/this.h,dir,color,
+            count:sparks,heavy,periodic:!!hit.periodic});
+          if(heavy && !meta.sharedBeat){
             this.rimStart=this.feedbackClock;
-            this.rim.style.boxShadow='inset 0 0 '+(heavy?3.2:1.9)+'cqw #'+palette[element].toString(16).padStart(6,'0');
+            this.rim.style.boxShadow='inset 0 0 '+(strong?3.2:1.9)+'cqw #'+color.toString(16).padStart(6,'0');
           }
         }
       }else{
         if(hit.kind==='heal' && (!quietSupport || hit.amount>0))this.vfx?.healRing(n.key,effectClock);
-        if(finisher && !this.powerSave && !quietSupport){
-          this.hitstopRemaining=Math.max(this.hitstopRemaining,65);
+        if(finisher && allowHold && !quietSupport){
+          const hold=Math.min(65,meta.holdLimit ?? Infinity);
+          this.hitstopRemaining=Math.max(this.hitstopRemaining,hold);
           this.camera.strike({x:this.byKey[actor].side==='ally'?.70:-.70,y:-.52},.009,this.feedbackClock);
-          this.lastImpact={actor,target:n.key,critical:false,finisher,hold:65,sparks:0,beat:meta.beat,beats:meta.beats};
+          this.lastImpact={actor,target:n.key,critical:false,finisher,hold,sparks:0,beat:meta.beat,beats:meta.beats};
         }
       }
       if(plan)this.vfx.impact(entries,effectClock,clock);
       const covered=plan && (plan.targets.has(index) || !damage);
       const effectActor=hit.source || actor;
-      if(!covered){
-        const spark=damage && (!ultimate || plan || hit.auxiliary) && this.vfx?.spark(effectActor,n.key,index,due,effectClock,clock);
-        if(!spark){
-          const fallbackUltimate=ultimate && !plan;
-          this.effects.push({actor:effectActor,target:n.key,element,ultimate:fallbackUltimate,start:clock,duration:fallbackUltimate?625:325});
-        }
+      const screenContact=!!plan?.videoVfx;
+      const spark=damage && !hit.periodic && (!covered || screenContact) && (!ultimate || plan || hit.auxiliary) &&
+        this.vfx?.spark(effectActor,n.key,index,due,effectClock,clock,{heavy,covered:screenContact,
+          layer:screenContact?this.contactFxLayer:undefined,feedbackClock:this.feedbackClock});
+      if(!covered && !spark && !hit.periodic){
+        const fallbackUltimate=ultimate && !plan;
+        this.effects.push({actor:effectActor,target:n.key,element,ultimate:fallbackUltimate,start:clock,duration:fallbackUltimate?625:325});
       }
     }
     effect(p,e,time) {
@@ -965,25 +1244,35 @@
       const y=n.pinY ?? (n.y-.22)*this.h;
       return {x:x*cam.zoom+cam.x,y:(y-this.h*2.4/720)*cam.zoom+cam.y};
     }
-    drawBursts(clock,ground) {
+    drawBursts(ground) {
       const ink=ground?(this.groundInk || this.ink):(this.sparkInk || this.ink),w=this.w,h=this.h;
       for(const b of this.bursts){
-        const t=clamp((clock-b.start)/270),fade=1-t;
+        const t=clamp((this.feedbackClock-b.start)/contactMs),fade=1-t;
         const x=b.x*w,y=b.y*h,k=1-Math.exp(-3.5*t);
         if(ground){
-          const r=(b.heavy?.075:.044)*h*(.19+k);
-          ink.ellipse(x,y,r,r*.28,b.color,.64*fade,Math.max(.55,h*.0023*fade));
+          if(b.periodic)continue;
+          const r=(b.heavy?.075:.036)*h*(.19+k);
+          ink.ellipse(x,y,r,r*.28,b.color,.48*fade,Math.max(.55,h*.0021*fade));
           continue;
         }
-        const aim=Math.atan2(b.dir.y,b.dir.x), cy=y-.10*h;
+        const aim=Math.atan2(b.dir.y,b.dir.x), cy=y-b.chest*h;
+        const glint=(1-clamp(t/.48))**1.8;
+        if(glint>0 && !b.periodic){
+          const dir=b.dir.x<0?-1:1;
+          const r=h*(b.heavy?.056:.034)*(.73+.34*k);
+          const cut=[x-dir*r*.9,cy+r*.39,x-dir*r*.22,cy+r*.11,x+dir*r*.86,cy-r*.44];
+          ink.path(cut,b.color,.70*glint,Math.max(1.1,h*.008*glint));
+          ink.path(cut,0xfffcf7,.98*glint,Math.max(.8,h*.0030*glint));
+          ink.ellipse(x,cy,r*.20,r*.17,0xfffcf7,.94*glint);
+        }
         for(let i=0;i<b.count;i++){
-          const a=aim+Math.sin(i*2.4+1.12)*1.12;
+          const a=aim+Math.sin(i*2.4+1.12)*1.20;
           const vx=Math.cos(a),vy=Math.sin(a);
-          const length=h*(.046+(i%5)*.014)*(b.heavy?1.28:1);
+          const length=h*(.025+(i%5)*.010)*(b.heavy?1.40:1);
           const d=length*(.12+.88*k);
-          const xx=x+vx*d, yy=cy+vy*d+.038*h*t*t;
-          const tail=h*(.005+(i%3)*.003)*fade;
-          ink.path([xx,yy,xx-vx*tail,yy-vy*tail],i%3===0?0xfff0d2:b.color,fade*.9,Math.max(.5,h*.0023*fade));
+          const xx=x+vx*d, yy=cy+vy*d+.029*h*t*t;
+          const tail=h*(.004+(i%3)*.0026)*fade;
+          ink.path([xx,yy,xx-vx*tail,yy-vy*tail],i%3===0?0xfff0d2:b.color,fade*.90,Math.max(.5,h*.0021*fade));
         }
       }
     }
@@ -1003,6 +1292,7 @@
       }
     }
     actorModel(n,clock,hurtAge) {
+      if(n.rigBody)return n.rigBody;
       const action=this.action?.actor===n.key ? this.action : null;
       const state=hurtAge<hurtPoseMs ? 'hurt' : action?.kind==='basic' ?
         (clock-this.actionStart<poseWindupMs ? 'windup' : 'atk') : action?.kind==='ultimate' ? 'atk' : 'idle';
@@ -1010,9 +1300,10 @@
       // A missing or damaged pose must never hide its standing sprite.
       return model && (!n.sprite || model.texture) ? model : n.poses.idle;
     }
-    shadowPose(n,ground,lift) {
+    shadowPose(n,ground,lift,clock) {
       const h=this.h,time=this.feedbackClock;
-      if(!this.lighting)return {x:ground.x,y:(n.y+n.dy*.60)*h-1,scale:1,alpha:1};
+      const height=clamp(lift/(h*.12));
+      if(!this.lighting)return {x:ground.x,y:ground.y-1,scale:1-.26*height,alpha:1-.46*height};
       const threshold=Math.max(.7,.0015*h);
       if(lift>threshold){
         n.shadowFlight ||= n.lastGround || ground;
@@ -1020,7 +1311,7 @@
       }else if(n.shadowFlight){
         n.shadowReturn={...n.shadowFlight,start:time};
         n.shadowFlight=null;
-        n.landing={x:ground.x/this.w,y:ground.y/h,start:time,scale:n.depth*n.magnification};
+        n.landing={x:ground.x/this.w,y:ground.y/h,start:time,motionClock:clock,scale:n.depth*n.magnification};
         this.landings.push(n.landing);
       }
       let x=ground.x,y=ground.y;
@@ -1033,38 +1324,149 @@
         if(p===1)n.shadowReturn=null;
       }
       n.lastGround=ground;
-      const height=clamp(lift/(h*.043));
-      return {x,y:y-1,scale:1-.29*height,alpha:1-.44*height};
+      return {x,y:y-1,scale:1-.34*height,alpha:1-.52*height};
     }
     actorPose(n,clock) {
       const age=n.reaction?this.feedbackClock-n.reaction.start:Infinity;
       const poseAge=n.reaction?clock-n.reaction.motionStart:Infinity;
       if(n.hp<=0 && poseAge>=190)return null;
       const model=this.actorModel(n,clock,age);
-      const light=n.reaction?.light;
-      const flash=light?27:50;
-      const w=this.w,h=this.h,t=clamp(poseAge/(light && n.hp>0?100:190));
+      const force=n.reaction?.strength ?? 0;
+      const white=age<hitFlashMs;
+      const flash=white?.94*Math.sqrt(1-age/hitFlashMs)*(.88+.12*Math.cos(age*.34))*(.61+.39*force):0;
+      const w=this.w,h=this.h,t=clamp(poseAge/(force<.8 && n.hp>0?112:190));
       const push=(1-t)**2*Math.cos(t*Math.PI*1.55);
-      const force=light?.42:1;
-      const recoil=push*w*(this.powerSave?.004:.018)*force;
+      const recoil=push*w*(this.powerSave?.004:.016)*force;
       const rx=n.reaction?.dir.x ?? 0,ry=n.reaction?.dir.y ?? 0;
       const hop=this.lighting ? Math.sin(t*Math.PI)*(1-t)*.025*force : 0;
       const lift=(n.actionLift+hop)*h;
       const ground={x:(n.x+n.dx)*w+rx*recoil,y:(n.y+n.dy+n.actionLift)*h+ry*recoil};
-      const x=ground.x,y=ground.y-lift;
-      const tilt=this.powerSave?0:rx*.085*push*force;
+      // Recoil holds its frame while the contact ripples continue on the wall clock.
+      const response=!this.powerSave && age<145 ? force : 0;
+      const spring=response ? response*(-Math.exp(-age/21)+.54*Math.sin(age*.118)*Math.exp(-age/50)) : 0;
+      const jitter=response ? response*(1-age/145)*Math.exp(-age/58) : 0;
+      const shakeX=jitter ? Math.sin(age*.247+.46)*w*.0033*jitter : 0;
+      const shakeY=jitter ? Math.cos(age*.29)*h*.0020*jitter : 0;
+      const x=ground.x+shakeX,y=ground.y-lift+shakeY;
+      const actionPose=n.rigPose || n.basicPose;
+      const quiet=!actionPose && model.state==='idle';
+      const breath=quiet ? Math.sin(clock/410+n.slot*1.67+(n.side==='enemy'?.85:0)) : 0;
+      const landingAge=n.landing ? clock-n.landing.motionClock : Infinity;
+      const bounce=landingAge>=0 && landingAge<165 ? Math.exp(-landingAge/47)*Math.cos(landingAge*.062) : 0;
+      const tilt=(actionPose?.tilt || 0)+(this.powerSave?0:rx*.085*push*force);
       const size=h*.204*n.magnification*n.depth*model.heightFactor;
       const width=size*model.w/model.h;
-      const sign=n.mirror ? -1 : 1,sx=sign,sy=1;
+      const sign=n.mirror ? -1 : 1;
+      const sx=sign*(actionPose?.sx ?? 1)*(1+.126*spring-.012*breath+.075*bounce);
+      const sy=(actionPose?.sy ?? 1)*(1-.092*spring+.022*breath-.105*bounce);
       const horizontal=width*Math.abs(sx)*Math.cos(tilt);
       const anchor=sign<0?1-model.footX:model.footX;
       const slant=-Math.sin(tilt)*size*sy;
       const upper=-model.footY*slant,lower=(1-model.footY)*slant;
-      const shadow=this.shadowPose(n,ground,lift);
+      const shadow=this.shadowPose(n,ground,lift,clock);
       const visualHeight=size*(model.footY-model.eye);
       return {x,y,body:{x,y},ground,lift,shadow,model,visualHeight,size,width,sx,sy,tilt,
-        white:age<flash,light,red:!light && age>=flash && age<115,
+        weapon:this.weaponPose(n,size),white,flash,hue:n.reaction?.hue,shakeX,shakeY,age,
         left:x-horizontal*anchor+Math.min(upper,lower),right:x+horizontal*(1-anchor)+Math.max(upper,lower)};
+    }
+    weaponPose(n,size) {
+      if(!n.grip || !n.rigArt.weapon)return null;
+      const pose=n.rigPose, basic=n.basicPose;
+      const summon=pose?.weaponAlpha ?? 0;
+      if(!n.rigBody && summon<=.005)return null;
+      const blend=n.rigBody && pose ? summon : 1;
+      const [gx,gy,relative,neutral]=n.grip;
+      const factor=1+((pose?.weaponScale ?? 1)-1)*blend;
+      const {image,path}=n.rigArt.weapon;
+      const pixels=size*relative*factor/Math.max(image.naturalWidth,image.naturalHeight);
+      const sweep=(pose?.trail || 0)*blend;
+      const direction=this.ultimateMotion?.node===n && this.ultimateMotion.contactIndex%2===1?-1:1;
+      const gunClearance=n.heroId==='h05' && pose ? .14 : 0;
+      const x=.29+((pose?.weaponX ?? .29)+gunClearance-.29)*blend;
+      const y=-.55+((pose?.weaponY ?? -.55)+gunClearance*.3+.55)*blend;
+      const rest=basic?.weaponAngle ?? -.20;
+      const angle=rest+((pose?.weaponAngle ?? rest)-rest)*blend;
+      return {x:size*x,y:size*y,angle:neutral+angle,scale:factor,pixels,
+        alpha:n.rigBody?1:summon,trail:sweep,direction,
+        step:direction*(.18+sweep*.24),gx,gy,path};
+    }
+    drawRigWeapon(n) {
+      const {weaponPivot,weaponSprite,weaponTrails,weaponArc}=n.rig;
+      const p=n.pose.weapon;
+      weaponPivot.visible=!!(p && weaponSprite);
+      if(!weaponPivot.visible)return;
+      weaponPivot.position.set(p.x,p.y);
+      weaponPivot.rotation=p.angle;
+      weaponPivot.alpha=p.alpha;
+      weaponSprite.scale.set(p.pixels);
+      for(const [i,trail] of weaponTrails.entries()){
+        const lag=i+1;
+        trail.visible=p.trail>.04;
+        if(!trail.visible)continue;
+        trail.rotation=-p.step*lag;
+        trail.position.set(-p.direction*lag*n.pose.size*.013,lag*n.pose.size*.007);
+        trail.scale.set(p.pixels*(1+lag*.027));
+        trail.alpha=p.trail*.21*(1-i/(weaponTrails.length+1));
+      }
+      if(weaponArc){
+        weaponArc.clear();
+        if(p.trail>.08){
+          const radius=n.pose.size*(.43+.16*p.scale),tip=-Math.PI*.28;
+          const end=tip-p.step*3.9;
+          weaponArc.lineStyle(Math.max(1,n.pose.size*.014),n.weaponColor,p.trail*.43)
+            .arc(0,0,radius,Math.min(tip,end),Math.max(tip,end));
+          weaponArc.lineStyle(Math.max(.65,n.pose.size*.006),0xfffbeb,p.trail*.55)
+            .arc(0,0,radius*.98,Math.min(tip,tip-p.step*1.6),Math.max(tip,tip-p.step*1.6));
+        }
+      }
+    }
+    drawDomWeapon(n) {
+      const img=n.dom.weapon,p=n.pose.weapon;
+      if(!img)return;
+      img.hidden=!p;
+      if(!p)return;
+      const {tilt,sx,sy}=n.pose, dx=p.x*sx,dy=p.y*sy,cos=Math.cos(tilt),sin=Math.sin(tilt);
+      const width=img.naturalWidth*p.pixels,height=img.naturalHeight*p.pixels;
+      img.style.cssText='width:'+width+'px;height:'+height+'px;left:'+(dx*cos-dy*sin-width*p.gx)+'px;top:'+
+        (dx*sin+dy*cos-height*p.gy)+'px;transform-origin:'+p.gx*100+'% '+p.gy*100+'%;transform:rotate('+tilt+
+        'rad) scale('+sx+','+sy+') rotate('+p.angle+'rad);opacity:'+p.alpha;
+    }
+    drawCanvasWeapon(n) {
+      const p=n.pose.weapon;
+      if(!p)return;
+      const {x,y,tilt,sx,sy}=n.pose,c=this.ctx,image=n.rigArt.weapon.image;
+      const width=image.naturalWidth*p.pixels,height=image.naturalHeight*p.pixels;
+      c.save();
+      c.translate(x,y);c.rotate(tilt);c.scale(sx,sy);c.translate(p.x,p.y);
+      if(!this.powerSave && p.trail>.08){
+        c.globalCompositeOperation='lighter';
+        for(let lag=weaponTrailCount;lag>0;lag--){
+          c.save();
+          c.rotate(p.angle-p.step*lag);
+          c.globalAlpha=p.alpha*p.trail*.19*(1-lag/(weaponTrailCount+1));
+          c.drawImage(image,-width*p.gx,-height*p.gy,width,height);
+          c.restore();
+        }
+      }
+      c.globalCompositeOperation='source-over';
+      c.globalAlpha=p.alpha;
+      c.rotate(p.angle);
+      c.drawImage(image,-width*p.gx,-height*p.gy,width,height);
+      c.restore();
+    }
+    drawRigWave() {
+      const motion=this.ultimateMotion, node=motion?.node, wave=node?.rigPose?.groundWave;
+      if(wave==null)return;
+      const x=(node.x+node.dx)*this.w,y=(node.y+node.dy+node.actionLift)*this.h;
+      const r=this.h*(.03+.17*Math.sqrt(wave)),fade=(1-wave)**2;
+      const ink=this.groundInk || this.ink;
+      ink.ellipse(x,y,r,r*.25,0xffc45e,.78*fade,Math.max(1,this.h*.004*fade));
+      ink.ellipse(x,y,r*.79,r*.20,0xffefae,.59*fade,Math.max(.8,this.h*.002*fade));
+      for(let i=0;i<8;i++){
+        const a=i*tau/8, grain=r*(1+.09*(i%3));
+        ink.path([x+Math.cos(a)*r*.75,y+Math.sin(a)*r*.18,x+Math.cos(a)*grain,y+Math.sin(a)*grain*.26],
+          0xffd882,.65*fade,Math.max(1,this.h*.002));
+      }
     }
     drawCanvasAtlases(support) {
       const c=this.ctx;
@@ -1098,6 +1500,7 @@
       cam.update(this.feedbackClock,w,h,left,right);
       if(this.app){
         this.battleCamera.position.set(cam.x,cam.y); this.battleCamera.scale.set(cam.zoom);
+        this.contactFxLayer?.position.set(cam.x,cam.y); this.contactFxLayer?.scale.set(cam.zoom);
         this.flags.position.set(cam.x,cam.y); this.flags.scale.set(cam.zoom);
         if(this.domLayer.childElementCount)this.domLayer.style.transform='translate('+cam.x+'px,'+cam.y+'px) scale('+cam.zoom+')';
       }else{c.translate(cam.x,cam.y);c.scale(cam.zoom,cam.zoom);}
@@ -1106,27 +1509,31 @@
         this.rim.style.opacity=String(.52*(1-t));
         if(t===1)this.rimStart=null;
       }
-      if(this.bursts.length || this.landings.length || this.drewBursts){this.groundRings?.clear();this.sparks?.clear();}
-      this.bursts=this.bursts.filter(b=>effectClock-b.start<270);
-      this.drewBursts=this.bursts.length>0 || this.landings.length>0;
-      this.drawBursts(effectClock,true);
+      const rigWave=this.ultimateMotion?.node.rigPose?.groundWave!=null;
+      if(this.bursts.length || this.landings.length || this.drewBursts || rigWave){
+        this.groundRings?.clear();this.sparks?.clear();
+      }
+      this.bursts=this.bursts.filter(b=>this.feedbackClock-b.start<contactMs);
+      this.drewBursts=this.bursts.length>0 || this.landings.length>0 || rigWave;
+      this.drawBursts(true);
+      this.drawRigWave();
       if(this.landings.length)this.drawLandings();
       if(!this.app){
-        this.vfx?.draw(effectClock,time,w,h,speed);
+        this.vfx?.draw(effectClock,time,w,h,speed,this.feedbackClock);
         this.drawCanvasAtlases(true);
       }
       for(let i=this.trails.length-1;i>=0;i--){
         const trail=this.trails[i],age=effectClock-trail.start;
-        if(age>=180){trail.sprite.destroy();this.trails.splice(i,1);}
-        else trail.sprite.alpha=.32*(1-clamp(age/180))**1.4;
+        if(age>=bodyTrailMs){trail.sprite.destroy();this.trails.splice(i,1);}
+        else trail.sprite.alpha=.38*(1-clamp(age/bodyTrailMs))**1.18;
       }
       for(const n of this.nodes) {
         const visible=!!n.pose;
-        if(n.sprite) n.sprite.visible=n.shadow.visible=visible;
+        if(n.rig)n.rig.root.visible=visible;
         if(n.flag) n.flag.visible=visible;
         if(n.dom) n.dom.body.hidden=!visible;
         if(!visible) continue;
-        const {x,y,size,width,sx,sy,tilt,white,light,red,shadow:groundShadow,model}=n.pose;
+        const {x,y,size,width,sx,sy,tilt,white,flash,hue,shakeX,shakeY,shadow:groundShadow,model}=n.pose;
         const {footX,footY,image}=model;
         const lit=this.focus || this.previousFocus;
         const alpha=lit && !lit.has(n.key) ? 1-.65*(this.powerSave?Number(!!this.focus):cam.focus) : 1;
@@ -1135,31 +1542,47 @@
         const shadowHeight=shadowSize*.050*groundShadow.scale;
         const shadowAlpha=(n.side==='enemy' ? Math.max(.68,alpha) : alpha)*groundShadow.alpha;
         if(n.shadow) {
-          n.shadow.position.set(groundShadow.x,groundShadow.y);
+          n.rig.root.position.set(n.pose.ground.x,n.pose.ground.y);
+          n.rig.root.zIndex=n.pose.ground.y;
+          n.shadow.position.set(groundShadow.x-n.pose.ground.x,groundShadow.y-n.pose.ground.y);
           n.shadow.scale.set(shadowWidth/100,shadowHeight/12);
           n.shadow.alpha=shadowAlpha;
         } else if (!n.dom) {
           c.save();c.translate(groundShadow.x,groundShadow.y);c.scale(shadowWidth/100,shadowHeight/12);
           c.globalAlpha=shadowAlpha;this.footMark(this.shadowInk,n.side==='enemy');c.restore();
         }
+        const portraitFilter=white?'brightness('+(1+2.2*flash)+') saturate(.65)':'';
         if(n.dom) {
           const {body,shadow,portrait}=n.dom;
           if(n.model!==model)portrait.src=image.src;
           body.style.cssText='left:'+x+'px;top:'+y+'px;z-index:'+Math.round(n.y*100);
           portrait.style.cssText='width:'+width+'px;height:'+size+'px;left:'+(-width*footX)+'px;top:'+(-size*footY)+
             'px;transform-origin:'+footX*100+'% '+footY*100+'%;transform:rotate('+tilt+'rad) scale('+sx+','+sy+
-            ');filter:'+(white?'brightness(2.4)':red?'sepia(1) saturate(4) brightness(.65)':'brightness('+alpha+')');
+            ');filter:'+(portraitFilter || 'brightness('+alpha+')');
           shadow.style.cssText='width:'+shadowWidth*2+'px;height:'+shadowHeight*2+'px;opacity:'+shadowAlpha+
             ';left:'+(groundShadow.x-x)+'px;top:'+(groundShadow.y-y)+'px';
-        } else if(n.sprite) {
+          this.drawDomWeapon(n);
+        } else if(n.rig) {
           if(n.model!==model){
             n.sprite.texture=model.texture;
             n.sprite.anchor.set(footX,footY);
           }
-          n.sprite.position.set(x,y);
-          n.sprite.scale.set(sx*width/model.w,sy*size/model.h);
-          n.sprite.rotation=tilt;
-          n.sprite.tint=white?(light?0x00ff7f:0x00ffff):red?0xa7384c:Math.round(alpha*255)*0x010101;
+          const {bodyPivot,backSprite}=n.rig;
+          bodyPivot.position.set(x-n.pose.ground.x,y-n.pose.ground.y);
+          bodyPivot.scale.set(sx,sy);
+          bodyPivot.rotation=tilt;
+          n.sprite.scale.set(size/model.h);
+          if(backSprite){
+            backSprite.anchor.set(footX,footY);
+            backSprite.scale.set(size/model.h);
+            backSprite.rotation=Math.sin(effectClock/460+n.slot)*.025;
+            backSprite.alpha=alpha;
+          }
+          this.drawRigWeapon(n);
+          // Red zero identifies the encoded flash. Green carries strength and
+          // blue selects neutral, gold or plum in the existing actor batch.
+          n.sprite.tint=white ? (Math.round(flash*255)<<8)|(hue==='gold'?128:hue==='plum'?255:0) :
+            Math.round(alpha*255)*0x010101;
           if(this.lighting){
             const [sunX,sunY]=this.lighting.direction;
             const phase=this.feedbackClock/585+n.slot*1.8+n.x*5;
@@ -1171,12 +1594,15 @@
           }
         } else {
           c.save(); c.translate(x,y);c.rotate(tilt); c.scale(sx,sy);
-          if(white || red || alpha<1)c.filter=white?'brightness(2.4)':red?'sepia(1) saturate(4) brightness(.65)':'brightness('+alpha+')';
+          if(portraitFilter || alpha<1)c.filter=portraitFilter || 'brightness('+alpha+')';
+          const back=n.rigArt.back?.image;
+          if(back)c.drawImage(back,-width*footX,-size*footY,back.naturalWidth*size/model.h,back.naturalHeight*size/model.h);
           c.drawImage(image,-width*footX,-size*footY,width,size); c.restore();
+          this.drawCanvasWeapon(n);
         }
         n.model=model;
         // Each flag and gauge is vector geometry at the canvas' actual backing density.
-        n.pinX=x; n.pinY=y-size*sy*footY-h*.010;
+        n.pinX=x-shakeX; n.pinY=y-shakeY-size*sy*footY-h*.010;
         if(n.flag) {
           n.flag.position.set(n.pinX,n.pinY); n.flag.alpha=alpha;
           if(n.flagHP!==n.hp || n.flagShield!==n.shield || n.flagRage!==n.rage || n.flagW!==w || n.flagH!==h) {
@@ -1185,13 +1611,13 @@
           }
         } else n.flagAlpha=alpha;
       }
-      this.drawBursts(effectClock,false);
+      this.drawBursts(false);
       this.effects=this.effects.filter(e=>time-e.start<e.duration);
       this.drewEffects=this.effects.length>0;
       for(const e of this.effects) this.effect(this.ink,e,time);
       if(this.app){
         this.fitRenderSurface();
-        this.vfx?.draw(effectClock,time,w,h,speed);
+        this.vfx?.draw(effectClock,time,w,h,speed,this.feedbackClock);
         this.impulses?.draw(time,w,h,this.ratio,cam,this.app.stage.x);
         this.app.render();
       }else{
@@ -1199,6 +1625,16 @@
         for(const n of this.nodes)if(n.pose)this.flagGeometry(this.ink,n,n.pinX,n.pinY,n.flagAlpha);
       }
       this.vfx?.presented(time);
+    }
+    inspectRig(n) {
+      const pose=n.pose, weapon=pose?.weapon, motion=this.ultimateMotion?.node===n?this.ultimateMotion:null;
+      return {style:motion?.style ?? null,phase:n.rigPose?.phase ?? n.basicPose?.phase ?? 'idle',
+        jumpY:pose?.lift ?? 0,tilt:pose?.tilt ?? 0,scaleX:Math.abs(pose?.sx ?? 1),scaleY:pose?.sy ?? 1,
+        elapsed:motion?.elapsed ?? null,bodySource:n.rigBody?n.rigArt.body.path:'classic',
+        trails:this.trails.filter(trail=>trail.node===n).length,landingWave:n.rigPose?.groundWave!=null,
+        weapon:{visible:!!weapon,rotation:weapon?.angle ?? 0,scale:weapon?.scale ?? 1,
+          trails:n.rig?.weaponTrails.filter(trail=>weapon && trail.visible).length ?? 0,
+          path:n.rigArt?.weapon?.path ?? null}};
     }
     inspect() {
       const vfx=this.vfx?.inspect() || {ready:[],active:[],last:null,artReady:[],projectiles:[],statuses:[],embers:[]};
@@ -1213,8 +1649,11 @@
         stage:[this.w,this.h],positions:this.nodes.map(n=>({key:n.key,heroId:n.heroId,x:n.x,y:n.y,mirror:n.mirror,
           sourceFacing:n.sourceFacing,depth:n.depth,boss:n.boss,magnification:n.magnification,
           artwork:'original',source:n.dom?'native-image':this.app?'pixi-texture':'canvas-image',
+          rig:this.inspectRig(n),
           pose:n.model?.state,poseTexture:n.model?.key,footAnchor:n.model?[n.model.footX,n.model.footY]:null,
           visualHeight:n.pose?.visualHeight,body:n.pose?.body,ground:n.pose?.ground,lift:n.pose?.lift,
+          reaction:n.pose?.age<contactMs ? {age:n.pose.age,flash:n.pose.flash,hue:n.pose.hue,shakeX:n.pose.shakeX,
+            shakeY:n.pose.shakeY,scaleX:Math.abs(n.pose.sx),scaleY:n.pose.sy} : null,
           shadow:n.pose?.shadow,landing:!!n.pose && !!n.landing && this.feedbackClock-n.landing.start<landingMs})),
         actionTextures:[...this.actionTextures.keys()],textures:[...this.textures].map(([heroId,t])=>({heroId,
           width:t.baseTexture.realWidth,height:t.baseTexture.realHeight,mipmap:t.baseTexture.mipmap,scaleMode:t.baseTexture.scaleMode})),ready:!!this.ready,
@@ -1233,7 +1672,9 @@
         for(const shape of Object.values(this.shadowShapes||{}))shape.destroy();
         for(const t of this.textures.values()) t.destroy(true);
         for(const t of this.actionTextures.values()) t.destroy(true);
+        for(const t of this.rigTextures)t.destroy(true);
         this.actionTextures.clear();
+        this.rigTextures.clear();
       }
       this.host.classList.remove('battle-wide-cg');
       this.host.replaceChildren();

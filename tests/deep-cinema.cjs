@@ -80,12 +80,24 @@ test('觉醒墨姬转火沿用同一套九拍，三次真实命中逐笔落账',
   verifyLedger(trace);
 });
 
-test('薇尔觉醒五发各拆三段，2150 毫秒仍是终拍',()=>{
+test('薇尔觉醒五发各拆三段，主拍与新版导弹炸点对齐',()=>{
   const {battle,actor}=prepare('h05',5);
   const trace=cinematic(battle,actor);
   const chunks=trace.plan.presentation.events.filter(event=>event.count);
   assert.equal(chunks.length,15);
-  assert.deepEqual(Array.from(chunks.filter(event=>event.commit),event=>event.due),[350,850,1350,1750,2150]);
+  assert.deepEqual(Array.from(chunks.filter(event=>event.commit),event=>event.due),[1000,1166,1500,1583,1833]);
+  verifyLedger(trace);
+});
+
+test('暗冕 208 毫秒起刀，六拍依次扣血，斩杀追加命中完整落账',()=>{
+  const {battle,actor}=prepare('h11',5);
+  battle.units.find(unit=>unit.key==='e3').hp=1100;
+  const trace=cinematic(battle,actor);
+  const chunks=trace.plan.presentation.events.filter(event=>event.count);
+  const cues=[208,500,916,1291,1583,2000];
+  assert.deepEqual(Array.from(chunks,event=>event.due),cues);
+  assert.deepEqual(Array.from(chunks,event=>event.beatAt),cues);
+  assert.equal(new Set(chunks.map(event=>event.index)).size,2);
   verifyLedger(trace);
 });
 
@@ -131,8 +143,32 @@ test('冰灵追击保留真伤与结算快照，辅助冰伤不消耗主 CG 拍�
   battle.units.find(unit=>unit.key==='e0').status.freeze=1;
   const trace=cinematic(battle,actor);
   const hits=trace.plan.presentation.events;
-  assert.equal(hits.filter(event=>event.count).length,24);
+  const primary=hits.filter(event=>event.count);
+  assert.equal(primary.length,24);
+  const waves=[900,1200,1500,1950];
+  assert.deepEqual(Array.from(new Set(primary.map(event=>event.beatAt))),waves);
+  for(const wave of waves)assert.deepEqual(Array.from(primary.filter(event=>event.beatAt===wave),
+    event=>event.due-wave),[0,25,50,75,100,125]);
   assert(hits.some(event=>event.hit.effect==='frostShatter' && !event.count));
   assert(hits.some(event=>event.hit.effect==='frostSplash' && !event.count));
   verifyLedger(trace);
+});
+
+test('CG 定格期间保留解码帧和解码超时预算，解除后恢复当前倍速',()=>{
+  const playback=[];
+  const video={playbackRate:1,currentTime:.25,readyState:4,requestVideoFrameCallback(){},
+    pause(){playback.push('pause');},play(){playback.push(this.playbackRate);return Promise.resolve();}};
+  const renderer={gl:{isContextLost:()=>false},texture:{bind(){playback.push('upload');}}};
+  const vfx=new BattleVfx(null,renderer,{});
+  const session={video,entry:{},spec:{duration:2850},texture:{update(){}},heldAt:null,
+    framesUploaded:6,mediaTime:.208,lastFrameAt:100,pendingTime:.25};
+  vfx.activeVideo=session;
+  assert(vfx.setVideoHeld(true,112,1));
+  assert(vfx.setVideoHeld(true,150,2));
+  assert.equal(vfx.videoElapsed(732,2),208);
+  assert.deepEqual(playback,['pause']);
+  assert.equal(vfx.setVideoHeld(false,732,2),false);
+  assert.equal(session.lastFrameAt,720);
+  assert.equal(vfx.videoElapsed(742,2),250);
+  assert.deepEqual(playback,['pause',2,'upload']);
 });

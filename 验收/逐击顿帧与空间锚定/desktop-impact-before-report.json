@@ -1,0 +1,712 @@
+{
+  "name": "desktop",
+  "stage": {
+    "x": 0,
+    "y": 0,
+    "width": 1280,
+    "height": 720,
+    "dpr": 1,
+    "transform": "none",
+    "safeLeft": 0,
+    "safeRight": 0,
+    "vw": 1280,
+    "vh": 720
+  },
+  "rate": 1,
+  "renderer": "pixi-webgl",
+  "resolution": 1,
+  "lobbyNewRequests": 0,
+  "requestedDomains": [
+    "domain_h01.png",
+    "domain_h02.png",
+    "domain_h03.png",
+    "domain_h04.png",
+    "domain_h05.png",
+    "domain_h11.png"
+  ],
+  "requestedClips": [
+    "vfx_h01.mp4",
+    "vfx_h02.mp4",
+    "vfx_h03.mp4",
+    "vfx_h04.mp4",
+    "vfx_h05.mp4",
+    "vfx_h11.mp4"
+  ],
+  "crackRequests": 0,
+  "weapons": null,
+  "rally": {},
+  "shots": {
+    "impact-before-h01": {
+      "time": 3747.6,
+      "clock": 708.8000000029801,
+      "reactions": {},
+      "impact": {
+        "actor": "a0",
+        "target": "e0",
+        "critical": false,
+        "finisher": false,
+        "hold": 0,
+        "sparks": 4,
+        "beat": 1,
+        "beats": 9
+      },
+      "hold": 0,
+      "supported": true,
+      "fx": null,
+      "media": {
+        "heroId": "h01",
+        "mirror": false,
+        "currentTime": 0.233961,
+        "presentedMediaTime": 0.25,
+        "firstPresentedTime": 0.041667,
+        "framesUploaded": 6,
+        "alpha": 1,
+        "playing": true,
+        "playbackRate": 1
+      },
+      "domain": {
+        "id": "h01",
+        "phase": "active",
+        "size": [
+          1672,
+          941
+        ],
+        "source": "domain_h01.png",
+        "bounds": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "opacity": 1,
+        "sizing": "cover",
+        "zoom": 1.00661
+      },
+      "shatter": false,
+      "cut": null,
+      "active": [],
+      "hud": {
+        "flags": 12,
+        "float": 1,
+        "total": "45",
+        "combo": "1 HIT",
+        "cards": 6
+      },
+      "filters": [],
+      "procedural": [],
+      "layering": {
+        "stage": true,
+        "beforeFlags": true
+      },
+      "gauges": [
+        {
+          "target": "a3",
+          "x": 259.84349359800956,
+          "y": 231.32286088212302,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e3",
+          "x": 1062.8873335980095,
+          "y": 231.40256202500288,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e0",
+          "x": 747.0409496036986,
+          "y": 235.97733980224476,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a0",
+          "x": 491.54610693134293,
+          "y": 240.319939532529,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a4",
+          "x": 170.61640026467623,
+          "y": 333.3288686761496,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e4",
+          "x": 1106.0617335980094,
+          "y": 333.0673246828584,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a1",
+          "x": 402.31901359800963,
+          "y": 360.0430286761497,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e1",
+          "x": 908.8986402646763,
+          "y": 278.84502662270495,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a5",
+          "x": 81.38930693134287,
+          "y": 435.18135519528647,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e5",
+          "x": 1178.0190669313426,
+          "y": 435.28541289759244,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a2",
+          "x": 313.0919202646763,
+          "y": 461.94020631657173,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e2",
+          "x": 998.1257335980096,
+          "y": 461.81129602635514,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        }
+      ],
+      "pixels": {
+        "width": 1280,
+        "height": 720,
+        "step": 3,
+        "colors": {
+          "purple": 25827,
+          "red": 156,
+          "cyan": 163,
+          "gold": 475
+        },
+        "sampled": {
+          "black": 36976,
+          "changed": 46773,
+          "edge": 480
+        },
+        "maxDelta": {
+          "black": 0,
+          "edge": 0
+        },
+        "outsideStage": {
+          "left": 0,
+          "right": 0
+        },
+        "crop": [
+          1,
+          1
+        ],
+        "offset": [
+          0,
+          0
+        ],
+        "source": [
+          1280,
+          720
+        ],
+        "feather": 1,
+        "canvas": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "stage": [
+          0,
+          0,
+          1280,
+          720
+        ]
+      },
+      "numberField": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "labels": [
+        {
+          "text": "−45",
+          "opacity": 1,
+          "target": "e0",
+          "part": 0,
+          "kind": "damage",
+          "bounds": {
+            "x": 738.8531494140625,
+            "y": 209.1125030517578,
+            "width": 16.35626220703125,
+            "height": 8.856246948242188
+          }
+        }
+      ]
+    },
+    "impact-before-h05": {
+      "time": 8880.7,
+      "clock": 5420.900000002981,
+      "reactions": {},
+      "impact": {
+        "actor": "a1",
+        "target": "e2",
+        "critical": false,
+        "finisher": false,
+        "hold": 0,
+        "sparks": 4,
+        "beat": 6,
+        "beats": 9
+      },
+      "hold": 0,
+      "supported": true,
+      "fx": null,
+      "media": {
+        "heroId": "h05",
+        "mirror": false,
+        "currentTime": 0.980946,
+        "presentedMediaTime": 1,
+        "firstPresentedTime": 0.041667,
+        "framesUploaded": 24,
+        "alpha": 1,
+        "playing": true,
+        "playbackRate": 1
+      },
+      "domain": {
+        "id": "h05",
+        "phase": "active",
+        "size": [
+          1672,
+          941
+        ],
+        "source": "domain_h05.png",
+        "bounds": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "opacity": 1,
+        "sizing": "cover",
+        "zoom": 1.02373
+      },
+      "shatter": false,
+      "cut": null,
+      "active": [],
+      "hud": {
+        "flags": 12,
+        "float": 3,
+        "total": "223",
+        "combo": "6 HITS",
+        "cards": 6
+      },
+      "filters": [],
+      "procedural": [],
+      "layering": {
+        "stage": true,
+        "beforeFlags": true
+      },
+      "gauges": [
+        {
+          "target": "a3",
+          "x": 257.7608556434456,
+          "y": 206.20867454198714,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e3",
+          "x": 1054.1384556434455,
+          "y": 206.28771406850154,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e0",
+          "x": 730.1640556434455,
+          "y": 211.7493253463602,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a0",
+          "x": 487.54005564344567,
+          "y": 232.4866777542607,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a4",
+          "x": 169.27445564344558,
+          "y": 307.3679084794371,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e4",
+          "x": 1096.9544556434455,
+          "y": 307.1085356192062,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a1",
+          "x": 399.0536556434456,
+          "y": 333.1646236318235,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e1",
+          "x": 901.4280556434455,
+          "y": 253.33634854206025,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a5",
+          "x": 80.78805564344557,
+          "y": 408.3748955551895,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e5",
+          "x": 1168.3144556434454,
+          "y": 408.47808945208055,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a2",
+          "x": 310.5672556434456,
+          "y": 434.9116156858445,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e2",
+          "x": 989.9144556434455,
+          "y": 434.78377550773166,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        }
+      ],
+      "pixels": {
+        "width": 1280,
+        "height": 720,
+        "step": 3,
+        "colors": {
+          "purple": 0,
+          "red": 1971,
+          "cyan": 9809,
+          "gold": 5606
+        },
+        "sampled": {
+          "black": 62777,
+          "changed": 29805,
+          "edge": 480
+        },
+        "maxDelta": {
+          "black": 0,
+          "edge": 0
+        },
+        "outsideStage": {
+          "left": 0,
+          "right": 0
+        },
+        "crop": [
+          1,
+          1
+        ],
+        "offset": [
+          0,
+          0
+        ],
+        "source": [
+          1280,
+          720
+        ],
+        "feather": 1,
+        "canvas": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "stage": [
+          0,
+          0,
+          1280,
+          720
+        ]
+      },
+      "numberField": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "labels": [
+        {
+          "text": "−24",
+          "opacity": 1,
+          "target": "e2",
+          "part": 3,
+          "kind": "damage",
+          "bounds": {
+            "x": 924.53125,
+            "y": 353.09375,
+            "width": 41.5,
+            "height": 22.140625
+          }
+        },
+        {
+          "text": "−33",
+          "opacity": 1,
+          "target": "e2",
+          "part": 4,
+          "kind": "damage",
+          "bounds": {
+            "x": 1013.2852172851562,
+            "y": 361.2336730957031,
+            "width": 41.39825439453125,
+            "height": 22.406951904296875
+          }
+        },
+        {
+          "text": "−55",
+          "opacity": 1,
+          "target": "e2",
+          "part": 5,
+          "kind": "damage",
+          "bounds": {
+            "x": 969.2665405273438,
+            "y": 370.7130432128906,
+            "width": 41.2794189453125,
+            "height": 22.974456787109375
+          }
+        }
+      ]
+    },
+    "impact-before-h11": {
+      "time": 12494,
+      "clock": 8623.500000002981,
+      "reactions": {},
+      "impact": {
+        "actor": "a0",
+        "target": "e0",
+        "critical": true,
+        "finisher": false,
+        "hold": 72,
+        "sparks": 14,
+        "beat": 0,
+        "beats": 1
+      },
+      "hold": 0,
+      "supported": true,
+      "fx": null,
+      "media": {
+        "heroId": "h11",
+        "mirror": false,
+        "currentTime": 0.207492,
+        "presentedMediaTime": 0.208333,
+        "firstPresentedTime": 0.041667,
+        "framesUploaded": 5,
+        "alpha": 1,
+        "playing": true,
+        "playbackRate": 1
+      },
+      "domain": {
+        "id": "h11",
+        "phase": "active",
+        "size": [
+          1671,
+          941
+        ],
+        "source": "domain_h11.png",
+        "bounds": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "opacity": 1,
+        "sizing": "cover",
+        "zoom": 1.00594
+      },
+      "shatter": false,
+      "cut": null,
+      "active": [],
+      "hud": {
+        "flags": 12,
+        "float": 0,
+        "total": null,
+        "combo": null,
+        "cards": 6
+      },
+      "filters": [],
+      "procedural": [],
+      "layering": {
+        "stage": true,
+        "beforeFlags": true
+      },
+      "gauges": [
+        {
+          "target": "a3",
+          "x": 257.7608556434456,
+          "y": 216.49082508316977,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e3",
+          "x": 1054.1384556434455,
+          "y": 216.56986460968417,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e0",
+          "x": 730.1640556434455,
+          "y": 222.03147588754283,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a0",
+          "x": 487.54005564344567,
+          "y": 242.76882829544334,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a4",
+          "x": 169.27445564344558,
+          "y": 317.6500590206198,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e4",
+          "x": 1096.9544556434455,
+          "y": 317.39068616038884,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a1",
+          "x": 399.0536556434456,
+          "y": 344.14245902061987,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e1",
+          "x": 901.4280556434455,
+          "y": 263.6184990832429,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a5",
+          "x": 80.78805564344557,
+          "y": 418.65704609637214,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e5",
+          "x": 1168.3144556434454,
+          "y": 418.7602399932632,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a2",
+          "x": 310.5672556434456,
+          "y": 445.19376622702714,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e2",
+          "x": 989.9144556434455,
+          "y": 445.0659260489143,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        }
+      ],
+      "pixels": {
+        "width": 1280,
+        "height": 720,
+        "step": 3,
+        "colors": {
+          "purple": 65,
+          "red": 365,
+          "cyan": 0,
+          "gold": 0
+        },
+        "sampled": {
+          "black": 101296,
+          "changed": 566,
+          "edge": 480
+        },
+        "maxDelta": {
+          "black": 0,
+          "edge": 0
+        },
+        "outsideStage": {
+          "left": 0,
+          "right": 0
+        },
+        "crop": [
+          1,
+          1
+        ],
+        "offset": [
+          0,
+          0
+        ],
+        "source": [
+          1280,
+          720
+        ],
+        "feather": 1,
+        "canvas": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "stage": [
+          0,
+          0,
+          1280,
+          720
+        ]
+      },
+      "numberField": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "labels": []
+    }
+  },
+  "embedded": null,
+  "offlineActorPacks": [],
+  "errors": []
+}

@@ -11,6 +11,7 @@
     frostShatter:'寒星碎裂',frostSplash:'冰伤溅射',shieldBreak:'碎盾回生',
     undying:'免死庇护',lastStand:'圣翼庇护',lastStandShield:'圣翼护盾'};
   const shortCutMs=850, cinematicRates=[1,3/1.9,3/1.25], ultimateHitDelay=80;
+  const cgHitstopBudget=720, finalHitReserve=95;
   let current;
 
   function control(action,label) {
@@ -383,6 +384,23 @@
     s.presentation=null;
     sync(s);
   }
+  function preparePresentation(plan) {
+    if(!plan?.presentation)return null;
+    // A staggered target wave shares one pause while each target reacts on its own cue.
+    const holdOwners=new Map();
+    for(const event of plan.presentation.events){
+      if(event.beatAt===undefined || !event.count || event.support)continue;
+      const priority=event.finisher?3:event.hit.crit?2:event.emphasis==='accent'?1:0;
+      const previous=holdOwners.get(event.beatAt);
+      if(!previous || priority>previous.priority)holdOwners.set(event.beatAt,{event,priority});
+    }
+    return {cursor:0,amounts:new Map(),committed:new Set(),holdOwners,holdUsed:0};
+  }
+  function syncMediaHold(s,now) {
+    if(s.impactPlan?.videoVfx){
+      s.scene.vfx?.setVideoHeld(s.scene.hitstopRemaining>0,now,s.speed);
+    }
+  }
   function advancePresentation(s,mediaTime,available,now) {
     const {events,interrupted}=s.impactPlan.presentation,playback=s.presentation;
     s.effectClock+=available;
@@ -391,19 +409,29 @@
         flushPresentation(s,now,true);
         playback.collapsed=true;
         s.duration=s.elapsed+460;
+        s.scene.moveUltimate(s.elapsed,s.duration,s.effectClock);
       }
       s.elapsed+=available;
+      s.scene.moveUltimate(s.elapsed,s.duration,s.effectClock);
     }else if(mediaTime!==null){
       s.elapsed=Math.max(s.elapsed,mediaTime);
+      s.scene.moveUltimate(s.elapsed,s.duration,s.effectClock);
       while(playback.cursor<events.length && events[playback.cursor].due<=s.elapsed+.000001){
         const event=events[playback.cursor++];
         const {hit,index,due,commit,count,finisher,part=0,parts=1}=event;
         if(!event.stateOnly && hit.amount>0)playback.amounts.set(index,(playback.amounts.get(index) || 0)+hit.amount);
         if(commit)playback.committed.add(index);
-        showHit(s,hit,index,due,now,{finisher,beat:part+1,beats:parts,presentation:event},count);
+        const owner=playback.holdOwners.get(event.beatAt)?.event;
+        const shieldBreak=hit.kind==='damage' && hit.shield===0 && s.scene.byKey[hit.target].shield>0;
+        const sharedBeat=!!owner && owner!==event && !shieldBreak;
+        const before=s.scene.hitstopRemaining;
+        const holdLimit=Math.max(0,cgHitstopBudget-playback.holdUsed-(finisher?0:finalHitReserve));
+        showHit(s,hit,index,due,now,{finisher,beat:part+1,beats:parts,presentation:event,sharedBeat,holdLimit},count);
+        playback.holdUsed+=s.scene.hitstopRemaining-before;
       }
+      syncMediaHold(s,now);
     }
-    if(s.elapsed>=s.duration)finishImpact(s);
+    if(s.elapsed>=s.duration && !s.scene.hitstopRemaining)finishImpact(s);
   }
   function startImpact(s) {
     s.phase='motion'; s.elapsed=0; s.hitIndex=0; s.sum=0; s.hitsShown=0;
@@ -413,11 +441,12 @@
     s.duration=ultimate?610+tail*3:action.kind==='stun' || action.kind==='passive'?230+tail:Math.max(430,350+tail);
     s.contact=hits.find(hit=>hit.kind==='damage' && !hit.auxiliary && !hit.periodic)?.target;
     s.impactPlan=ultimate ? s.scene.planUltimate(action,s.effectClock,s.speed) : null;
-    s.presentation=s.impactPlan?.presentation ? {cursor:0,amounts:new Map(),committed:new Set()} : null;
-    s.scene.beginAction(action,s.effectClock);
+    s.presentation=preparePresentation(s.impactPlan);
+    if(s.impactPlan)s.duration=s.impactPlan.duration;
+    s.scene.beginAction(action,s.effectClock,s.duration);
     announceSkill(s,action);
     if(ultimate) {
-      if(s.impactPlan)s.duration=s.impactPlan.duration;
+      hideTotal(s);
       s.burstCount++;
       s.scene.focus=new Set([action.actor,...hits.map(h=>h.target)]);
       s.root.classList.add('spotlight');
@@ -464,10 +493,14 @@
   function advance(s,dt,now) {
     const scaled=dt*s.speed;
     s.hudClock+=scaled;
-    const available=s.scene.advanceClock(scaled);
+    const available=s.scene.advanceClock(scaled,dt);
     let elapsed=available;
-    // Decoded frames drive the CG cue sheet. Hitstop freezes the actor poses on
-    // the separate stage clock without letting the clip slip past its cues.
+    if(s.phase==='motion'){
+      // Pause at contact and resume before consuming the next decoded cue.
+      // The render ticker still updates the target flash and impact motion.
+      syncMediaHold(s,now);
+      if(s.scene.hitstopRemaining>0)return;
+    }
     const mediaTime=s.phase==='motion' && s.impactPlan?.videoVfx
       ? s.scene.videoElapsed(now,s.speed,s.elapsed,s.effectClock) : null;
     if(s.phase==='motion' && s.presentation){
@@ -504,6 +537,7 @@
     }
     if(s.phase!=='motion') return;
     const progress=Math.min(1,s.elapsed/s.duration);
+    if(ultimate)s.scene.moveUltimate(s.elapsed,s.duration,s.effectClock);
     if(s.contact)s.scene.elapsedAction(a.actor,s.contact,progress,a.kind==='basic',s.elapsed,s.speed);
     if(a.kind==='basic' && !s.attackCue && s.elapsed>=s.scene.basicWindupMs){
       s.attackCue=true;
@@ -517,8 +551,9 @@
       const finisher=ultimate && primary>=0 && primary===s.primaryHits.length-1;
       showHit(s,hit,s.hitIndex,due,now,{finisher,beat,beats},primary>=0);
       s.hitIndex++;
+      syncMediaHold(s,now);
     }
-    if(progress===1 && s.hitIndex>=a.hits.length)finishImpact(s);
+    if(progress===1 && s.hitIndex>=a.hits.length && !s.scene.hitstopRemaining)finishImpact(s);
   }
   function loop(s,now) {
     if(current!==s || s.phase==='result') return;

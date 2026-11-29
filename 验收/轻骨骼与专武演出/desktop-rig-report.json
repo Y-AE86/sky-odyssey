@@ -1,0 +1,892 @@
+{
+  "name": "desktop",
+  "rate": 1,
+  "stage": {
+    "x": 0,
+    "y": 0,
+    "width": 1280,
+    "height": 720,
+    "dpr": 1,
+    "transform": "none",
+    "safeLeft": 0,
+    "safeRight": 0,
+    "vw": 1280,
+    "vh": 720
+  },
+  "runs": {
+    "h01": {
+      "style": "melee",
+      "frames": 143,
+      "duration": 3760,
+      "path": "assets/weapons/weapon_h01.png",
+      "returning": {
+        "time": 6789.5,
+        "clock": 3184.5,
+        "clear": false,
+        "dx": 0,
+        "dy": 0,
+        "actionLift": 0,
+        "sourceGround": {
+          "x": 494.08000000000004,
+          "y": 392.40000000000003
+        },
+        "root": {
+          "x": 494.08000000000004,
+          "y": 392.40000000000003
+        },
+        "ground": {
+          "x": 494.08000000000004,
+          "y": 392.40000000000003
+        },
+        "body": {
+          "x": 494.08000000000004,
+          "y": 392.40000000000003
+        }
+      },
+      "peakJump": 105.82611300993727,
+      "peakWeaponGhosts": 4,
+      "peakBodyGhosts": 4,
+      "visibleFrames": 138,
+      "heldFrames": 21,
+      "angleDegrees": 218
+    },
+    "h05": {
+      "style": "ranged",
+      "frames": 162,
+      "duration": 3693,
+      "path": "assets/weapons/weapon_h05.png",
+      "returning": {
+        "time": 10762.7,
+        "clock": 6387.200000000001,
+        "clear": false,
+        "dx": 0,
+        "dy": 0,
+        "actionLift": 0,
+        "sourceGround": {
+          "x": 414.72,
+          "y": 494.64000000000004
+        },
+        "root": {
+          "x": 414.72,
+          "y": 494.64000000000004
+        },
+        "ground": {
+          "x": 414.72,
+          "y": 494.64000000000004
+        },
+        "body": {
+          "x": 414.72,
+          "y": 494.64000000000004
+        }
+      },
+      "peakJump": 68.38813767082686,
+      "peakWeaponGhosts": 4,
+      "peakBodyGhosts": 0,
+      "visibleFrames": 159,
+      "heldFrames": 20,
+      "angleDegrees": 126
+    },
+    "h11": {
+      "style": "melee",
+      "frames": 165,
+      "duration": 3560,
+      "path": "assets/weapons/weapon_h11.png",
+      "returning": {
+        "time": 14562.6,
+        "clock": 9543.7,
+        "clear": false,
+        "dx": 0,
+        "dy": 0,
+        "actionLift": 0,
+        "sourceGround": {
+          "x": 335.36,
+          "y": 596.88
+        },
+        "root": {
+          "x": 335.36,
+          "y": 596.88
+        },
+        "ground": {
+          "x": 335.36,
+          "y": 596.88
+        },
+        "body": {
+          "x": 335.36,
+          "y": 596.88
+        }
+      },
+      "peakJump": 105.82611300993727,
+      "peakWeaponGhosts": 4,
+      "peakBodyGhosts": 4,
+      "visibleFrames": 160,
+      "heldFrames": 15,
+      "angleDegrees": 220
+    },
+    "h03": {
+      "style": "support",
+      "frames": 171,
+      "duration": 3213,
+      "path": "assets/weapons/weapon_h03.png",
+      "returning": {
+        "time": 18002.7,
+        "clock": 12663.800000000001,
+        "clear": false,
+        "dx": 0,
+        "dy": 0,
+        "actionLift": 0,
+        "sourceGround": {
+          "x": 288,
+          "y": 368.64
+        },
+        "root": {
+          "x": 288,
+          "y": 368.64
+        },
+        "ground": {
+          "x": 288,
+          "y": 368.64
+        },
+        "body": {
+          "x": 288,
+          "y": 368.64
+        }
+      },
+      "peakJump": 52.61305849650865,
+      "peakWeaponGhosts": 4,
+      "peakBodyGhosts": 0,
+      "visibleFrames": 161,
+      "heldFrames": 0,
+      "angleDegrees": 542
+    },
+    "h04": {
+      "style": "shield",
+      "frames": 166,
+      "duration": 3240,
+      "path": "assets/weapons/weapon_h04.png",
+      "returning": {
+        "time": 21535.8,
+        "clock": 15837.000000000002,
+        "clear": false,
+        "dx": 0,
+        "dy": 0,
+        "actionLift": 0,
+        "sourceGround": {
+          "x": 208.64000000000001,
+          "y": 470.88
+        },
+        "root": {
+          "x": 208.64000000000001,
+          "y": 470.88
+        },
+        "ground": {
+          "x": 208.64000000000001,
+          "y": 470.88
+        },
+        "body": {
+          "x": 208.64000000000001,
+          "y": 470.88
+        }
+      },
+      "peakJump": 110.88,
+      "peakWeaponGhosts": 4,
+      "peakBodyGhosts": 0,
+      "visibleFrames": 161,
+      "heldFrames": 0,
+      "angleDegrees": 87
+    },
+    "h02": {
+      "style": "ranged",
+      "frames": 186,
+      "duration": 3093,
+      "path": "assets/weapons/weapon_h02.png",
+      "returning": {
+        "time": 24802.4,
+        "clock": 18907.600000000002,
+        "clear": false,
+        "dx": 0,
+        "dy": 0,
+        "actionLift": 0,
+        "sourceGround": {
+          "x": 129.28,
+          "y": 573.12
+        },
+        "root": {
+          "x": 129.28,
+          "y": 573.12
+        },
+        "ground": {
+          "x": 129.28,
+          "y": 573.12
+        },
+        "body": {
+          "x": 129.28,
+          "y": 573.12
+        }
+      },
+      "peakJump": 68.38813767082686,
+      "peakWeaponGhosts": 4,
+      "peakBodyGhosts": 0,
+      "visibleFrames": 179,
+      "heldFrames": 12,
+      "angleDegrees": 125
+    },
+    "h06": {
+      "style": "melee",
+      "frames": 183,
+      "duration": 3213,
+      "path": "assets/weapons/weapon_h06.png",
+      "returning": {
+        "time": 30775.5,
+        "clock": 3404.599999997765,
+        "clear": false,
+        "dx": 0,
+        "dy": 0,
+        "actionLift": 0,
+        "sourceGround": {
+          "x": 494.08000000000004,
+          "y": 392.40000000000003
+        },
+        "root": {
+          "x": 494.08000000000004,
+          "y": 392.40000000000003
+        },
+        "ground": {
+          "x": 494.08000000000004,
+          "y": 392.40000000000003
+        },
+        "body": {
+          "x": 494.08000000000004,
+          "y": 392.40000000000003
+        }
+      },
+      "peakJump": 105.80074493546722,
+      "peakWeaponGhosts": 4,
+      "peakBodyGhosts": 4,
+      "visibleFrames": 177,
+      "heldFrames": 19,
+      "angleDegrees": 219
+    },
+    "h07": {
+      "style": "ranged",
+      "frames": 160,
+      "duration": 3160,
+      "path": "assets/weapons/weapon_h07.png",
+      "returning": {
+        "time": 34162,
+        "clock": 6595.099999997765,
+        "clear": false,
+        "dx": 0,
+        "dy": 0,
+        "actionLift": 0,
+        "sourceGround": {
+          "x": 414.72,
+          "y": 494.64000000000004
+        },
+        "root": {
+          "x": 414.72,
+          "y": 494.64000000000004
+        },
+        "ground": {
+          "x": 414.72,
+          "y": 494.64000000000004
+        },
+        "body": {
+          "x": 414.72,
+          "y": 494.64000000000004
+        }
+      },
+      "peakJump": 68.38813767082686,
+      "peakWeaponGhosts": 4,
+      "peakBodyGhosts": 0,
+      "visibleFrames": 156,
+      "heldFrames": 11,
+      "angleDegrees": 126
+    },
+    "h08": {
+      "style": "melee",
+      "frames": 175,
+      "duration": 3133,
+      "path": "assets/weapons/weapon_h08.png",
+      "returning": {
+        "time": 37495.3,
+        "clock": 9658.399999997768,
+        "clear": false,
+        "dx": 0,
+        "dy": 0,
+        "actionLift": 0,
+        "sourceGround": {
+          "x": 335.36,
+          "y": 596.88
+        },
+        "root": {
+          "x": 335.36,
+          "y": 596.88
+        },
+        "ground": {
+          "x": 335.36,
+          "y": 596.88
+        },
+        "body": {
+          "x": 335.36,
+          "y": 596.88
+        }
+      },
+      "peakJump": 105.82611300993727,
+      "peakWeaponGhosts": 4,
+      "peakBodyGhosts": 4,
+      "visibleFrames": 170,
+      "heldFrames": 18,
+      "angleDegrees": 220
+    },
+    "h09": {
+      "style": "ranged",
+      "frames": 174,
+      "duration": 3053,
+      "path": "assets/weapons/weapon_h09.png",
+      "returning": {
+        "time": 40828.5,
+        "clock": 12795.599999997765,
+        "clear": false,
+        "dx": 0,
+        "dy": 0,
+        "actionLift": 0,
+        "sourceGround": {
+          "x": 288,
+          "y": 368.64
+        },
+        "root": {
+          "x": 288,
+          "y": 368.64
+        },
+        "ground": {
+          "x": 288,
+          "y": 368.64
+        },
+        "body": {
+          "x": 288,
+          "y": 368.64
+        }
+      },
+      "peakJump": 68.38813767082686,
+      "peakWeaponGhosts": 4,
+      "peakBodyGhosts": 0,
+      "visibleFrames": 169,
+      "heldFrames": 13,
+      "angleDegrees": 126
+    },
+    "h10": {
+      "style": "support",
+      "frames": 159,
+      "duration": 2893,
+      "path": "assets/weapons/weapon_h10.png",
+      "returning": {
+        "time": 43895.2,
+        "clock": 15862.299999997762,
+        "clear": false,
+        "dx": 0,
+        "dy": 0,
+        "actionLift": 0,
+        "sourceGround": {
+          "x": 208.64000000000001,
+          "y": 470.88
+        },
+        "root": {
+          "x": 208.64000000000001,
+          "y": 470.88
+        },
+        "ground": {
+          "x": 208.64000000000001,
+          "y": 470.88
+        },
+        "body": {
+          "x": 208.64000000000001,
+          "y": 470.88
+        }
+      },
+      "peakJump": 52.61305849650865,
+      "peakWeaponGhosts": 4,
+      "peakBodyGhosts": 0,
+      "visibleFrames": 151,
+      "heldFrames": 0,
+      "angleDegrees": 542
+    }
+  },
+  "captures": {
+    "h01": {
+      "time": 3296.3,
+      "clock": 545.3000000000002,
+      "id": "h01",
+      "hold": 32,
+      "stage": [
+        1280,
+        720
+      ],
+      "hp": 3300,
+      "graph": true,
+      "dx": 0.15309999999999996,
+      "dy": -0.1684391943436829,
+      "actionLift": 0.1468591943436829,
+      "sourceGround": {
+        "x": 494.08000000000004,
+        "y": 392.40000000000003
+      },
+      "root": {
+        "x": 690.0479999999999,
+        "y": 376.8624
+      },
+      "ground": {
+        "x": 690.0479999999999,
+        "y": 376.8624
+      },
+      "body": {
+        "x": 690.0479999999999,
+        "y": 271.1237800725483
+      },
+      "rig": {
+        "style": "melee",
+        "phase": "strike",
+        "jumpY": 105.73861992745168,
+        "tilt": 0.51,
+        "scaleX": 0.92,
+        "scaleY": 1.1,
+        "elapsed": 250,
+        "bodySource": "classic",
+        "trails": 4,
+        "landingWave": false,
+        "weapon": {
+          "visible": true,
+          "rotation": -0.8856511296544447,
+          "scale": 1.64,
+          "trails": 4,
+          "path": "assets/weapons/weapon_h01.png"
+        }
+      },
+      "contact": {
+        "count": 1,
+        "time": 3296.3,
+        "clock": 545.3000000000002,
+        "due": 240,
+        "target": "e0"
+      },
+      "shadow": {
+        "x": 476.70282153409596,
+        "y": 391.40000000000003,
+        "scale": 0.6599999999999999,
+        "alpha": 0.48
+      },
+      "media": {
+        "held": true,
+        "paused": true,
+        "frame": 0.25
+      },
+      "paintedWeapon": 20538
+    },
+    "h05": {
+      "time": 8029.6,
+      "clock": 4424.6,
+      "id": "h05",
+      "hold": 32,
+      "stage": [
+        1280,
+        720
+      ],
+      "hp": 3300,
+      "graph": true,
+      "dx": -0.066,
+      "dy": -0.09583930987498113,
+      "actionLift": 0.08283930987498113,
+      "sourceGround": {
+        "x": 414.72,
+        "y": 494.64000000000004
+      },
+      "root": {
+        "x": 330.24,
+        "y": 485.28000000000003
+      },
+      "ground": {
+        "x": 330.24,
+        "y": 485.28000000000003
+      },
+      "body": {
+        "x": 330.24,
+        "y": 425.6356968900136
+      },
+      "rig": {
+        "style": "ranged",
+        "phase": "strike",
+        "jumpY": 59.64430310998641,
+        "tilt": -0.17,
+        "scaleX": 0.96,
+        "scaleY": 1.075,
+        "elapsed": 958.333,
+        "bodySource": "classic",
+        "trails": 0,
+        "landingWave": false,
+        "weapon": {
+          "visible": true,
+          "rotation": -1.1102230246251565e-16,
+          "scale": 1.6400000000000001,
+          "trails": 4,
+          "path": "assets/weapons/weapon_h05.png"
+        }
+      },
+      "contact": {
+        "count": 1,
+        "time": 8029.6,
+        "clock": 4424.6,
+        "due": 940,
+        "target": "e1"
+      },
+      "shadow": {
+        "x": 414.5332531525748,
+        "y": 493.61322379761185,
+        "scale": 0.7652886220208868,
+        "alpha": 0.6410296572084151
+      },
+      "media": {
+        "held": true,
+        "paused": true,
+        "frame": 0.958333
+      },
+      "paintedWeapon": 20073
+    },
+    "h11": {
+      "time": 11229.4,
+      "clock": 6853.9,
+      "id": "h11",
+      "hold": 32,
+      "stage": [
+        1280,
+        720
+      ],
+      "hp": 3300,
+      "graph": true,
+      "dx": 0.4693299999999999,
+      "dy": -0.2921423978301496,
+      "actionLift": 0.1468923978301497,
+      "sourceGround": {
+        "x": 335.36,
+        "y": 596.88
+      },
+      "root": {
+        "x": 936.1023999999999,
+        "y": 492.30000000000007
+      },
+      "ground": {
+        "x": 936.1023999999999,
+        "y": 492.30000000000007
+      },
+      "body": {
+        "x": 936.1023999999999,
+        "y": 386.5374735622923
+      },
+      "rig": {
+        "style": "melee",
+        "phase": "strike",
+        "jumpY": 105.76252643770779,
+        "tilt": 0.51,
+        "scaleX": 0.92,
+        "scaleY": 1.1,
+        "elapsed": 208.333,
+        "bodySource": "classic",
+        "trails": 4,
+        "landingWave": false,
+        "weapon": {
+          "visible": true,
+          "rotation": -0.8856511296544447,
+          "scale": 1.64,
+          "trails": 4,
+          "path": "assets/weapons/weapon_h11.png"
+        }
+      },
+      "contact": {
+        "count": 1,
+        "time": 11229.4,
+        "clock": 6853.9,
+        "due": 208,
+        "target": "e4"
+      },
+      "shadow": {
+        "x": 314.46045874536816,
+        "y": 595.88,
+        "scale": 0.6599999999999999,
+        "alpha": 0.48
+      },
+      "media": {
+        "held": true,
+        "paused": true,
+        "frame": 0.208333
+      },
+      "paintedWeapon": 15526
+    },
+    "h03": {
+      "time": 15442.6,
+      "clock": 10423.7,
+      "id": "h03",
+      "hold": 0,
+      "stage": [
+        1280,
+        720
+      ],
+      "hp": 3300,
+      "graph": true,
+      "dx": -0.009895928033398827,
+      "dy": -0.05751010338832205,
+      "actionLift": 0.05123326770329702,
+      "sourceGround": {
+        "x": 288,
+        "y": 368.64
+      },
+      "root": {
+        "x": 275.3332121172495,
+        "y": 364.120678306782
+      },
+      "ground": {
+        "x": 275.3332121172495,
+        "y": 364.120678306782
+      },
+      "body": {
+        "x": 275.3332121172495,
+        "y": 327.23272556040814
+      },
+      "rig": {
+        "style": "support",
+        "phase": "launch",
+        "jumpY": 36.887952746373855,
+        "tilt": -0.11458442986040747,
+        "scaleX": 0.9631476297495961,
+        "scaleY": 1.0281511161635029,
+        "elapsed": 625,
+        "bodySource": "classic",
+        "trails": 0,
+        "landingWave": false,
+        "weapon": {
+          "visible": true,
+          "rotation": 3.5199891964555783,
+          "scale": 1.5084604460628128,
+          "trails": 4,
+          "path": "assets/weapons/weapon_h03.png"
+        }
+      },
+      "contact": null,
+      "shadow": {
+        "x": 288.194253035549,
+        "y": 367.529921654148,
+        "scale": 0.8548390748406585,
+        "alpha": 0.7779891732857129
+      },
+      "media": {
+        "held": false,
+        "paused": false,
+        "frame": 0.625
+      },
+      "paintedWeapon": 5531
+    },
+    "h04": {
+      "time": 19229.2,
+      "clock": 13890.300000000001,
+      "id": "h04",
+      "hold": 0,
+      "stage": [
+        1280,
+        720
+      ],
+      "hp": 3531,
+      "graph": true,
+      "dx": 0.0846889295539562,
+      "dy": -0.06229762350918438,
+      "actionLift": 0.05934678972681656,
+      "sourceGround": {
+        "x": 208.64000000000001,
+        "y": 470.88
+      },
+      "root": {
+        "x": 317.04182982906394,
+        "y": 468.7553996766953
+      },
+      "ground": {
+        "x": 317.04182982906394,
+        "y": 468.7553996766953
+      },
+      "body": {
+        "x": 317.04182982906394,
+        "y": 426.02571107338736
+      },
+      "rig": {
+        "style": "shield",
+        "phase": "launch",
+        "jumpY": 42.72968860330793,
+        "tilt": -0.04371172742369296,
+        "scaleX": 1.019399404593763,
+        "scaleY": 1.001730394266143,
+        "elapsed": 916.667,
+        "bodySource": "classic",
+        "trails": 0,
+        "landingWave": false,
+        "weapon": {
+          "visible": true,
+          "rotation": -0.44702776677342343,
+          "scale": 1.5270737528919696,
+          "trails": 4,
+          "path": "assets/weapons/weapon_h04.png"
+        }
+      },
+      "contact": null,
+      "shadow": {
+        "x": 228.20533649076344,
+        "y": 469.49653303916193,
+        "scale": 0.8318507624406863,
+        "alpha": 0.7428305778504616
+      },
+      "media": {
+        "held": false,
+        "paused": false,
+        "frame": 0.916667
+      },
+      "paintedWeapon": 12769
+    }
+  },
+  "skip": {
+    "time": 46881.7,
+    "clock": 1703.699999999997,
+    "id": "h01",
+    "hold": 0,
+    "stage": [
+      1280,
+      720
+    ],
+    "hp": 3300,
+    "graph": true,
+    "dx": 0.09590352096776641,
+    "dy": -0.1138678338404963,
+    "actionLift": 0.09920023651601435,
+    "sourceGround": {
+      "x": 494.08000000000004,
+      "y": 392.40000000000003
+    },
+    "root": {
+      "x": 616.8365068387411,
+      "y": 381.839329926373
+    },
+    "ground": {
+      "x": 616.8365068387411,
+      "y": 381.839329926373
+    },
+    "body": {
+      "x": 616.8365068387411,
+      "y": 310.41515963484267
+    },
+    "rig": {
+      "style": "melee",
+      "phase": "launch",
+      "jumpY": 71.42417029153033,
+      "tilt": 0.21749912622030665,
+      "scaleX": 0.9456252184449233,
+      "scaleY": 1.0679684769438458,
+      "elapsed": 166.667,
+      "bodySource": "classic",
+      "trails": 4,
+      "landingWave": false,
+      "weapon": {
+        "visible": true,
+        "rotation": -0.8199999999999998,
+        "scale": 1.5487495631101533,
+        "trails": 4,
+        "path": "assets/weapons/weapon_h01.png"
+      }
+    },
+    "contact": null,
+    "shadow": {
+      "x": 476.70282153409596,
+      "y": 391.40000000000003,
+      "scale": 0.718932663204626,
+      "alpha": 0.5701323084306045
+    },
+    "media": {
+      "held": false,
+      "paused": false,
+      "frame": 0.166667
+    },
+    "reconciled": true,
+    "slots": 7
+  },
+  "ordinary": {
+    "basic": {
+      "maxTrail": 2,
+      "tilts": [
+        -0.05319999999999709,
+        -0.07979999999999564,
+        -0.10659999999999854,
+        -0.1331999999999971,
+        0.10560166340078377,
+        0.16271762544064391,
+        0.1937772698155224,
+        0.21040848964334247
+      ]
+    },
+    "idle": [
+      {
+        "id": "h03",
+        "x": 1.0112326113504835,
+        "y": 0.9794068791907802
+      },
+      {
+        "id": "enemy_caster",
+        "x": 1.0042411473214965,
+        "y": 0.9922245632439229
+      },
+      {
+        "id": "enemy_vanguard",
+        "x": 0.9905116025357151,
+        "y": 1.017395395351189
+      },
+      {
+        "id": "h01",
+        "x": 0.9992570608064203,
+        "y": 1.0013620551882294
+      },
+      {
+        "id": "h04",
+        "x": 0.9946858964578076,
+        "y": 1.009742523160686
+      },
+      {
+        "id": "enemy_striker",
+        "x": 0.988409607923057,
+        "y": 1.0212490521410622
+      },
+      {
+        "id": "h05",
+        "x": 0.9881554884446868,
+        "y": 1.0217149378514077
+      },
+      {
+        "id": "enemy_boss_mech",
+        "x": 0.9936294115963621,
+        "y": 1.0116794120733361
+      },
+      {
+        "id": "h02",
+        "x": 0.9898200172963398,
+        "y": 1.0186633016233768
+      },
+      {
+        "id": "enemy_caster",
+        "x": 0.9980547015702756,
+        "y": 1.0035663804544945
+      },
+      {
+        "id": "h11",
+        "x": 1.0030891245984674,
+        "y": 0.9943366049028098
+      },
+      {
+        "id": "enemy_vanguard",
+        "x": 1.010750296822765,
+        "y": 0.9802911224915972
+      }
+    ]
+  },
+  "requestedRig": [],
+  "errors": []
+}

@@ -1,0 +1,94 @@
+{
+  "viewport": [
+    1280,
+    720
+  ],
+  "muted": true,
+  "syntheticAlias": true,
+  "exactInputDigests": {
+    "/assets/chibi/rig/h01_body.png": {
+      "origin": "assets/chibi/chibi_c07.png",
+      "sha256": "2d755db7e15ada571e96c59fdd5548ca843c605ec7f496825f19dbbe76f6ac77"
+    },
+    "/assets/chibi/rig/h01_back.png": {
+      "origin": "assets/weapons/weapon_h03.png",
+      "sha256": "5a8bad332bf84889e1f706f5596145a6921c1df7f851260528e11cee564cd0d7"
+    }
+  },
+  "phases": {
+    "idle": {
+      "frames": 48,
+      "example": {
+        "bodyKey": "h01_body",
+        "registeredBody": true,
+        "bodyPath": "assets/chibi/rig/h01_body.png",
+        "graphicBody": true,
+        "backPath": "assets/chibi/rig/h01_back.png",
+        "visibleBack": true,
+        "graphicBack": true,
+        "weapon": "assets/weapons/weapon_h01.png",
+        "visibleWeapon": true,
+        "rotation": -0.2,
+        "weaponTexture": true,
+        "graph": true,
+        "renderer": "pixi-webgl"
+      }
+    },
+    "basic": {
+      "frames": 28,
+      "example": {
+        "bodyKey": "h01_body",
+        "registeredBody": true,
+        "bodyPath": "assets/chibi/rig/h01_body.png",
+        "graphicBody": true,
+        "backPath": "assets/chibi/rig/h01_back.png",
+        "visibleBack": true,
+        "graphicBack": true,
+        "weapon": "assets/weapons/weapon_h01.png",
+        "visibleWeapon": true,
+        "rotation": -0.2,
+        "weaponTexture": true,
+        "graph": true,
+        "renderer": "pixi-webgl"
+      }
+    },
+    "ultimate": {
+      "frames": 194,
+      "example": {
+        "bodyKey": "h01_body",
+        "registeredBody": true,
+        "bodyPath": "assets/chibi/rig/h01_body.png",
+        "graphicBody": true,
+        "backPath": "assets/chibi/rig/h01_back.png",
+        "visibleBack": true,
+        "graphicBack": true,
+        "weapon": "assets/weapons/weapon_h01.png",
+        "visibleWeapon": true,
+        "rotation": -0.2,
+        "weaponTexture": true,
+        "graph": true,
+        "renderer": "pixi-webgl"
+      }
+    },
+    "return": {
+      "frames": 2,
+      "example": {
+        "bodyKey": "h01_body",
+        "registeredBody": true,
+        "bodyPath": "assets/chibi/rig/h01_body.png",
+        "graphicBody": true,
+        "backPath": "assets/chibi/rig/h01_back.png",
+        "visibleBack": true,
+        "graphicBack": true,
+        "weapon": "assets/weapons/weapon_h01.png",
+        "visibleWeapon": true,
+        "rotation": -0.2,
+        "weaponTexture": true,
+        "graph": true,
+        "renderer": "pixi-webgl"
+      }
+    }
+  },
+  "ultimateRotations": 35,
+  "errors": []
+}

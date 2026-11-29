@@ -1,0 +1,10 @@
+{
+  "weapons": 11,
+  "optionalFixtureLayers": 3,
+  "missingOptionalImageRequests": 0,
+  "webRigPackRequests": 0,
+  "standaloneOfflinePackLoadsPerBattle": 1,
+  "offlineRawBytesPreserved": true,
+  "previousPacksUnchanged": true,
+  "deterministicGeneration": true
+}

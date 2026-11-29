@@ -19,7 +19,7 @@
     h02:comboVideo([900,1200,1500,1950],[16,18,22,44],25),
     h03:supportVideo([1000,1800],1000,.34),
     h04:supportVideo([1100,1750],1750,.29),
-    h05:{...videoDefaults,beats:[350,850,1350,2150],awakenedBeats:[350,850,1350,1750,2150],earlyFinish:true,presentation:{
+    h05:{...videoDefaults,beats:[1000,1166,1500,1833],awakenedBeats:[1000,1166,1500,1583,1833],earlyFinish:true,presentation:{
       shotOffsets:[-60,-30,0],weights:[21,29,50],finalWeights:[17,23,60]
     }},
     h06:comboVideo([950,1120,1280,1460,1640,1850],[10,11,13,16,19,31],0),
@@ -29,7 +29,11 @@
     }},
     h09:comboVideo([950,1280,1600,1980],[16,18,22,44],25),
     h10:supportVideo([1000,1450,2000],1000,.34,2000),
-    h11:comboVideo([900,1120,1340,1560,1780,2050],[11,12,13,15,17,32],35)
+    h11:comboVideo([208,500,916,1291,1583,2000],[11,12,13,15,17,32],35)
+  };
+  // Positions of the authored contact light, measured on the source frame.
+  const videoContact={
+    h01:[.54,.56],h05:[.73,.69],h11:[.48,.55]
   };
   const videoKeyVertex=`
     attribute vec2 aVertexPosition, aTextureCoord;
@@ -44,10 +48,10 @@
     precision mediump float;
     varying mediump vec2 vUV;
     uniform sampler2D uFrame;
-    uniform vec2 uCrop;
-    uniform float uAlpha, uMirror, uEdgeFeather;
+    uniform vec2 uCrop, uOffset, uFocus;
+    uniform float uAlpha, uMirror, uEdgeFeather, uFalloff;
     void main() {
-      vec2 uv = 0.5 + (vUV - 0.5) * uCrop;
+      vec2 uv = 0.5 + (vUV - 0.5) * uCrop + uOffset;
       uv.x = mix(uv.x, 1.0 - uv.x, uMirror);
       vec3 sampleColor = texture2D(uFrame, uv).rgb;
       float peak = max(sampleColor.r, max(sampleColor.g, sampleColor.b));
@@ -56,7 +60,8 @@
       float edge = mix(1.0, feather, uEdgeFeather);
       vec3 light = clamp((sampleColor - 0.028) * 1.09, 0.0, 1.0);
       float coverage = max(light.r, max(light.g, light.b));
-      gl_FragColor = vec4(light, coverage) * (key * edge * uAlpha);
+      float falloff = smoothstep(0.22, 0.61, length((vUV - uFocus) * vec2(1.0, 0.7)));
+      gl_FragColor = vec4(light, coverage) * (key * edge * uAlpha * (1.0 - uFalloff * falloff));
     }`;
   const emberColors={ink:0xc18aff,ice:0x8fefff,water:0x69ebcd,light:0xffdf87,
     gear:0xffae61,blood:0xff698f,thunder:0x75bfff,fire:0xff8449};
@@ -185,10 +190,9 @@
   }
   function unitAnchor(n,w,h){
     // Use the body position in battle-camera space, including lunges and knockback.
-    const body=n.sprite;
-    const height=body ? body.texture.orig.height*Math.abs(body.scale.y) :
-      n.pose?.size ?? h*.204*n.magnification*n.depth;
-    return {x:body?.x ?? (n.x+n.dx)*w, y:body?.y ?? (n.y+n.dy)*h, height};
+    const pose=n.pose;
+    const height=pose ? pose.size*Math.abs(pose.sy) : h*.204*n.magnification*n.depth;
+    return {x:pose?.x ?? (n.x+n.dx)*w, y:pose?.y ?? (n.y+n.dy)*h, height};
   }
 
   class BattleVfx {
@@ -284,7 +288,8 @@
         base?.destroy();
       }
     }
-    create(atlas,{actor,target=null,targets=null,role,hitIndex,due,start,scale,alpha=1,rotation=0,finisher=false}){
+    create(atlas,{actor,target=null,targets=null,role,hitIndex,due,start,scale,alpha=1,rotation=0,finisher=false,
+      parent,liveClock=false}){
       const frames=atlas.renderFrames || atlas.frames;
       const sprite=lightSprite(frames[0]);
       const next=lightSprite(frames[0]);
@@ -302,10 +307,10 @@
         source:atlas.source,startedAt:null,impactAt:null,renderedImpactAt:null,frame:null,frames:[],
         active:true,rotation,blendMode:sprite.blendMode,finisher,magnification:finisher?1.45:1,
         sub:0,blend:0,nextFrame:null,scale:0,cinemaScale,angle:rotation,alpha:0,nextAlpha:0};
-      const layer=support ? this.groundLayer : this.layer;
+      const layer=parent || (support ? this.groundLayer : this.layer);
       const targetNodes=targets ? targets.map(id=>this.nodes[id]) : [this.nodes[target]];
       const entry={atlas,frames,sprite,next,info,layer,targetNodes,start,scale:scale*cinemaScale,support,
-        alpha:opacity,impactClock:null};
+        alpha:opacity,impactClock:null,liveClock};
       this.active.add(entry);
       // Support flare cores radiate behind the silhouette. The persistent shield
       // shell still sits in front, keeping its outline without adding a second core to the face.
@@ -400,7 +405,7 @@
             remaining-=amount;
             const display=commit ? {...hit,amount,crit:perShot && !!hit.crit} :
               {...visible,amount,hp:hit.hp+remaining,crit:false};
-            pieces.push({due:slot.due,hit:display,index,commit,count:true,
+            pieces.push({due:slot.due,beatAt:slot.base,hit:display,index,commit,count:true,
               emphasis:slot.base===design.accent?'accent':'light'});
             if(commit)commits.set(index,slot.due);
           });
@@ -505,7 +510,14 @@
           return prevHit+(hit.kind==='heal'?108:36);
         });
         const plan={due,duration:spec.duration,firstHit,byHit:new Map(),targets,videoVfx:actor.heroId};
-        const live=this.playVideoFx(videoEntry,actor.side==='enemy',clock,spec,speed);
+        const keys=[...new Set(targets.values())];
+        const anchor={x:0,y:0,targets:keys};
+        for(const key of keys){
+          const node=this.nodes[key];
+          anchor.x+=(node.x ?? .5)/keys.length;
+          anchor.y+=((node.y ?? .58)-.09*(node.magnification ?? 1)*(node.depth ?? 1))/keys.length;
+        }
+        const live=this.playVideoFx(videoEntry,actor.side==='enemy',clock,spec,speed,anchor);
         if(live){
           plan.presentation=this.presentationPlan(action,targets,due);
           live.fallback=(time,elapsed)=>{
@@ -557,7 +569,7 @@
       }
       return plan;
     }
-    playVideoFx(entry,mirror,clock,spec,speed){
+    playVideoFx(entry,mirror,clock,spec,speed,anchor){
       this.stopVideoFx();
       const {video}=entry;
       if(!video.videoWidth || !video.videoHeight || video.currentTime>.04)return null;
@@ -574,14 +586,15 @@
           .addAttribute('aTextureCoord',[0,0,1,0,1,1,0,1],2)
           .addIndex([0,1,2,0,2,3]);
         shader=P.Shader.from(videoKeyVertex,videoKeyFragment,{
-          uFrame:texture,uCrop:new Float32Array([1,1]),uAlpha:0,uMirror:mirror?1:0,uEdgeFeather:1
+          uFrame:texture,uCrop:new Float32Array([1,1]),uOffset:new Float32Array(2),uFocus:new Float32Array([.5,.5]),
+          uAlpha:0,uMirror:mirror?1:0,uEdgeFeather:1,uFalloff:spec.support?.28:.22
         });
         mesh=new P.Mesh(geometry,shader);
         mesh.eventMode='none';
         mesh.visible=false;
         this.screenLayer.addChild(mesh);
         const session={entry,video,mirror,spec,heroId:entry.id,resource,texture,geometry,shader,mesh,
-          clock,start:performance.now(),lastFrameAt:null,mediaTime:0,firstMediaTime:null,pendingTime:null,
+          clock,anchor,start:performance.now(),lastFrameAt:null,heldAt:null,mediaTime:0,firstMediaTime:null,pendingTime:null,
           framesUploaded:0,alpha:0,completed:new Set(),failed:false};
         this.activeVideo=session;
         if(video.requestVideoFrameCallback){
@@ -592,8 +605,7 @@
           };
           session.callback=video.requestVideoFrameCallback(present);
         }
-        video.playbackRate=speed;
-        video.play().catch(()=>{session.failed=true;});
+        this.resumeVideo(session,speed);
         return session;
       }catch{
         entry.failed=true;
@@ -607,6 +619,27 @@
         }
         return null;
       }
+    }
+    resumeVideo(session,speed){
+      const {video}=session;
+      video.playbackRate=speed;
+      video.play().catch(error=>{
+        // A second contact can pause a queued play() before it resolves.
+        if(this.activeVideo===session && session.heldAt===null && error.name!=='AbortError')session.failed=true;
+      });
+    }
+    setVideoHeld(held,now,speed){
+      const active=this.activeVideo;
+      if(!active?.framesUploaded)return false;
+      if(held && active.heldAt===null){
+        active.heldAt=now;
+        active.video.pause();
+      }else if(!held && active.heldAt!==null){
+        active.lastFrameAt+=Math.max(0,now-active.heldAt);
+        active.heldAt=null;
+        this.resumeVideo(active,speed);
+      }
+      return active.heldAt!==null;
     }
     markVideoHit(index){
       this.activeVideo?.completed.add(index);
@@ -629,6 +662,7 @@
     videoElapsed(now,speed,elapsed=0,clock=this.activeVideo?.clock){
       const active=this.activeVideo;
       if(!active)return null;
+      if(active.heldAt!==null)return active.mediaTime*1000;
       const {entry,video,texture,spec}=active;
       if(video.playbackRate!==speed)video.playbackRate=speed;
       const frame=video.requestVideoFrameCallback ? active.pendingTime : video.currentTime;
@@ -659,16 +693,31 @@
     drawVideoFx(w,h){
       const active=this.activeVideo;
       if(!active || !active.framesUploaded)return;
-      const {mesh,shader,video,mediaTime,spec}=active;
+      const {mesh,shader,video,mediaTime,spec,anchor,mirror}=active;
       const width=this.renderer.screen.width;
       const aspect=width*video.videoHeight/(h*video.videoWidth);
-      // Crop the centered source rectangle as in object-fit: cover. The
-      // ultra-wide buffer meets the viewport edges and needs no side feather.
-      shader.uniforms.uCrop[0]=Math.min(1,aspect);
-      shader.uniforms.uCrop[1]=Math.min(1,1/aspect);
+      const stageLeft=-this.screenLayer.x;
+      const x=(stageLeft+anchor.x*w)/width, y=anchor.y;
+      const zoom=1.07+Math.min(.12,Math.abs(x-.5)*.42);
+      const cropX=Math.min(1,aspect)/zoom, cropY=Math.min(1,1/aspect)/zoom;
+      const [sourceX,sourceY]=videoContact[active.heroId] || [.5,.54];
+      const lead=spec.support?.7:.64;
+      const rangeX=(1-cropX)/2,rangeY=(1-cropY)/2;
+      // Keep all four sampled edges inside the original texture, including
+      // the extended mobile canvas. Mirror the authored focal point as well.
+      const aimedX=bound(((mirror?1-sourceX:sourceX)-.5-(x-.5)*cropX)*lead,-rangeX,rangeX);
+      const aimedY=bound((sourceY-.5-(y-.5)*cropY)*lead,-rangeY,rangeY);
+      const age=mediaTime*1000;
+      // Follow the dark-crown slash in from its authored top-right corner,
+      // then ease the framing toward the victim as the blade passes through.
+      const entry=active.heroId==='h11'?1-smooth(250,470,age):0;
+      const offsetX=aimedX*(1-entry)+(mirror?-rangeX:rangeX)*entry;
+      const offsetY=aimedY*(1-entry)-rangeY*entry;
+      shader.uniforms.uCrop.set([cropX,cropY]);
+      shader.uniforms.uOffset.set([offsetX,offsetY]);
+      shader.uniforms.uFocus.set([x,y]);
       shader.uniforms.uEdgeFeather=width>w?0:1;
       mesh.scale.set(width,h);
-      const age=mediaTime*1000;
       // A cold decoder can first present after media time zero. Start the
       // entrance from that real frame but keep the exit anchored to the clip.
       const fadeInAge=(mediaTime-active.firstMediaTime)*1000;
@@ -689,15 +738,19 @@
         if(entry.info.role!=='spark')this.last=entry.info;
       }
     }
-    spark(actor,target,index,due,clock,time){
+    spark(actor,target,index,due,clock,time,{layer,heavy=false,covered=false,feedbackClock,
+      scale=covered?(heavy?.72:.55):1,alpha=covered?(heavy?.94:.82):1}={}){
       this.landBasic(actor,target,index);
       const atlas=this.atlases.get('spark');
       if(!atlas)return false;
       // A private sequence leaves the battle's seeded damage and target RNG alone.
       this.rotationSeed=(Math.imul(this.rotationSeed,1664525)+1013904223)>>>0;
-      const rotation=(this.rotationSeed/4294967296-.5)*.62;
-      const entry=this.create(atlas,{actor,target,role:'spark',hitIndex:index,due,start:clock,scale:atlas.layout.scale,rotation});
-      this.impact([entry],clock,time);
+      const direction=this.nodes[target].x>=this.nodes[actor].x?1:-1;
+      const rotation=(this.rotationSeed/4294967296-.5)*.44-direction*.32;
+      const start=feedbackClock ?? clock;
+      const entry=this.create(atlas,{actor,target,role:'spark',hitIndex:index,due,start,scale:atlas.layout.scale*scale,
+        rotation,alpha,parent:layer,liveClock:feedbackClock!==undefined});
+      this.impact([entry],start,time);
       return true;
     }
     launchBasic(action,clock,firstHitDue){
@@ -938,7 +991,7 @@
       burst.view.destroy({children:true,texture:false,baseTexture:false});
       this.embers.delete(burst);
     }
-    draw(clock,time,w,h){
+    draw(clock,time,w,h,speed,feedbackClock=clock){
       if(this.disposed)return;
       if(this.screenLayer){
         this.drawStates(clock,w,h);
@@ -946,13 +999,14 @@
         this.drawVideoFx(w,h);
       }
       for(const entry of this.active){
-        if(clock<entry.start)continue;
+        const effectTime=entry.liveClock?feedbackClock:clock;
+        if(effectTime<entry.start)continue;
         const {atlas,frames,sprite,next,info,impactClock}=entry;
         const {impactFrame,frameMs,impactHold=0}=atlas.layout;
-        const phase=(impactClock===null ? clock-entry.start : Math.max(0,clock-impactClock-impactHold))/frameMs;
+        const phase=(impactClock===null ? effectTime-entry.start : Math.max(0,effectTime-impactClock-impactHold))/frameMs;
         const localFrame=impactClock===null ? bound(Math.floor(phase),0,impactFrame-1) : Math.floor(phase);
         const frame=impactClock===null ? localFrame : impactFrame+localFrame;
-        const fade=entry.fadeAt===undefined?1:1-bound((clock-entry.fadeAt)/82,0,1);
+        const fade=entry.fadeAt===undefined?1:1-bound((effectTime-entry.fadeAt)/82,0,1);
         if(frame>=atlas.frames.length || !fade){
           if(fade && entry.emberPending && info.renderedImpactAt!==null)this.spawnEmbers(entry,time,w,h);
           this.remove(entry,time);
@@ -977,7 +1031,7 @@
         }
         sprite.visible=true;
         next.visible=blend>0;
-        this.position(entry,clock,w,h);
+        this.position(entry,effectTime,w,h);
         if(entry.emberPending && impactClock!==null && frame>=Math.max(5,impactFrame+1))
           this.spawnEmbers(entry,time,w,h);
       }
@@ -1009,7 +1063,8 @@
       const live=this.activeVideo;
       const activeVideo=live ? {heroId:live.heroId,mirror:live.mirror,currentTime:live.video.currentTime,
         presentedMediaTime:live.mediaTime,firstPresentedTime:live.firstMediaTime,framesUploaded:live.framesUploaded,alpha:live.alpha,
-        playing:!live.video.paused,playbackRate:live.video.playbackRate} : null;
+        playing:!live.video.paused,held:live.heldAt!==null,playbackRate:live.video.playbackRate,
+        anchor:live.anchor,crop:[...live.shader.uniforms.uCrop],offset:[...live.shader.uniforms.uOffset]} : null;
       return {ready,active:[...this.active].map(entry=>entry.info),last:this.last,
         vfxVideos:[...this.vfxVideos.values()].filter(v=>!v.failed && v.video.readyState>=2).map(v=>v.id),
         activeVideo,

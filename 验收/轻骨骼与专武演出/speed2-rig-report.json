@@ -1,0 +1,193 @@
+{
+  "name": "speed2",
+  "rate": 2,
+  "stage": {
+    "x": 0,
+    "y": 0,
+    "width": 1280,
+    "height": 720,
+    "dpr": 1,
+    "transform": "none",
+    "safeLeft": 0,
+    "safeRight": 0,
+    "vw": 1280,
+    "vh": 720
+  },
+  "runs": {
+    "h01": {
+      "style": "melee",
+      "frames": 93,
+      "duration": 1707,
+      "path": "assets/weapons/weapon_h01.png",
+      "returning": {
+        "time": 3628.1,
+        "clock": 3309.6,
+        "clear": false,
+        "dx": 0,
+        "dy": 0,
+        "actionLift": 0,
+        "sourceGround": {
+          "x": 494.08000000000004,
+          "y": 392.40000000000003
+        },
+        "root": {
+          "x": 494.08000000000004,
+          "y": 392.40000000000003
+        },
+        "ground": {
+          "x": 494.08000000000004,
+          "y": 392.40000000000003
+        },
+        "body": {
+          "x": 494.08000000000004,
+          "y": 392.40000000000003
+        }
+      },
+      "peakJump": 105.82611300993727,
+      "peakWeaponGhosts": 4,
+      "peakBodyGhosts": 4,
+      "visibleFrames": 89,
+      "heldFrames": 19,
+      "angleDegrees": 218
+    },
+    "h05": {
+      "style": "ranged",
+      "frames": 89,
+      "duration": 1640,
+      "path": "assets/weapons/weapon_h05.png",
+      "returning": {
+        "time": 5428,
+        "clock": 6597.400000000001,
+        "clear": false,
+        "dx": 0,
+        "dy": 0,
+        "actionLift": 0,
+        "sourceGround": {
+          "x": 414.72,
+          "y": 494.64000000000004
+        },
+        "root": {
+          "x": 414.72,
+          "y": 494.64000000000004
+        },
+        "ground": {
+          "x": 414.72,
+          "y": 494.64000000000004
+        },
+        "body": {
+          "x": 414.72,
+          "y": 494.64000000000004
+        }
+      },
+      "peakJump": 68.38813767082686,
+      "peakWeaponGhosts": 4,
+      "peakBodyGhosts": 0,
+      "visibleFrames": 84,
+      "heldFrames": 12,
+      "angleDegrees": 126
+    },
+    "h11": {
+      "style": "melee",
+      "frames": 90,
+      "duration": 1653,
+      "path": "assets/weapons/weapon_h11.png",
+      "returning": {
+        "time": 7281.3,
+        "clock": 10034,
+        "clear": false,
+        "dx": 0,
+        "dy": 0,
+        "actionLift": 0,
+        "sourceGround": {
+          "x": 335.36,
+          "y": 596.88
+        },
+        "root": {
+          "x": 335.36,
+          "y": 596.88
+        },
+        "ground": {
+          "x": 335.36,
+          "y": 596.88
+        },
+        "body": {
+          "x": 335.36,
+          "y": 596.88
+        }
+      },
+      "peakJump": 105.82611300993727,
+      "peakWeaponGhosts": 4,
+      "peakBodyGhosts": 4,
+      "visibleFrames": 86,
+      "heldFrames": 13,
+      "angleDegrees": 220
+    }
+  },
+  "captures": {},
+  "skip": {
+    "time": 8681.3,
+    "clock": 805.3999999977641,
+    "id": "h01",
+    "hold": 0,
+    "stage": [
+      1280,
+      720
+    ],
+    "hp": 3300,
+    "graph": true,
+    "dx": 0.09590352096776641,
+    "dy": -0.1138678338404963,
+    "actionLift": 0.09920023651601435,
+    "sourceGround": {
+      "x": 494.08000000000004,
+      "y": 392.40000000000003
+    },
+    "root": {
+      "x": 616.8365068387411,
+      "y": 381.839329926373
+    },
+    "ground": {
+      "x": 616.8365068387411,
+      "y": 381.839329926373
+    },
+    "body": {
+      "x": 616.8365068387411,
+      "y": 310.41515963484267
+    },
+    "rig": {
+      "style": "melee",
+      "phase": "launch",
+      "jumpY": 71.42417029153033,
+      "tilt": 0.21749912622030665,
+      "scaleX": 0.9456252184449233,
+      "scaleY": 1.0679684769438458,
+      "elapsed": 166.667,
+      "bodySource": "classic",
+      "trails": 4,
+      "landingWave": false,
+      "weapon": {
+        "visible": true,
+        "rotation": -0.82,
+        "scale": 1.5487495631101533,
+        "trails": 4,
+        "path": "assets/weapons/weapon_h01.png"
+      }
+    },
+    "contact": null,
+    "shadow": {
+      "x": 494.08000000000004,
+      "y": 391.40000000000003,
+      "scale": 0.718932663204626,
+      "alpha": 0.5701323084306045
+    },
+    "media": {
+      "held": false,
+      "paused": false,
+      "frame": 0.166667
+    },
+    "reconciled": true,
+    "slots": 7
+  },
+  "requestedRig": [],
+  "errors": []
+}

@@ -7,6 +7,7 @@ const http=require('node:http');
 const crypto=require('node:crypto');
 const os=require('node:os');
 const {pathToFileURL}=require('node:url');
+const {execFileSync}=require('node:child_process');
 const {chromium}=require('playwright');
 const args=process.argv.slice(2);
 const option=(name,fallback)=>args.includes('--'+name) ? args[args.indexOf('--'+name)+1] : fallback;
@@ -16,14 +17,19 @@ const vfxOnly=args.includes('--vfx-only');
 const hudOnly=args.includes('--hud-only');
 const wave6Only=args.includes('--wave6-only');
 const actorUpgrade=args.includes('--actor-upgrade');
+const rigUpgrade=args.includes('--rig');
 const progression=args.includes('--progression');
 const newCinema=args.includes('--cinema-new');
-const domainCinema=args.includes('--domain-cinema') || newCinema;
+const impactBaseline=option('impact-baseline',null);
+const impact=args.includes('--impact') || args.includes('--impact-baseline');
+if(args.includes('--impact-baseline'))assert(/^[0-9a-f]{7,40}$/i.test(impactBaseline||''),'--impact-baseline requires a commit SHA');
+const domainCinema=args.includes('--domain-cinema') || newCinema || impact;
 const upgradeBaseline=args.includes('--vfx-upgrade-baseline');
 const effectsUpgrade=upgradeBaseline || args.includes('--vfx-upgrade');
 const {exerciseHud,checkPowerHud}=require('./battle-hud.cjs');
 const {runVfxUpgrade}=require('./vfx-upgrade.cjs');
 const {runActorUpgrade}=require('./actor-upgrade.cjs');
+const {runRigUpgrade}=require('./rig-browser.cjs');
 const {runDomainCinema}=require('./domain-cinema.cjs');
 const {runProgression}=require('./progression-browser.cjs');
 const chrome=option('chrome',process.env.CHROME_PATH);
@@ -32,11 +38,11 @@ const presets=[
   {name:'retina',width:1440,height:900,dpr:2,full:true},
   {name:'mobile',width:844,height:390,dpr:3,mobile:true,full:true},
   {name:'file',width:1280,height:720,dpr:1,file:true,full:true},
-  ...(effectsUpgrade && !upgradeBaseline || actorUpgrade || domainCinema) ? [
+  ...(effectsUpgrade && !upgradeBaseline || actorUpgrade || domainCinema || rigUpgrade) ? [
     {name:'power',width:1280,height:720,dpr:1,full:true},
     {name:'canvas',width:1280,height:720,dpr:1,full:true}
   ] : [],
-  ...(domainCinema ? [
+  ...(domainCinema || rigUpgrade ? [
     {name:'speed2',width:1280,height:720,dpr:1,speed:2,extra:true},
     {name:'speed3',width:1280,height:720,dpr:1,speed:3,extra:true}
   ] : []),
@@ -276,9 +282,15 @@ async function checkBleed(p,spec,screen) {
   }
   mobileEdges.get(p)[screen]=sampled;
 }
-function serve(siteRoot=root) {
+function serve(siteRoot=root,scripts=new Map()) {
   const server=http.createServer((req,res)=>{
     const uri=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+    const baseline=scripts.get(uri);
+    if(baseline){
+      res.writeHead(200,{'Content-Type':'text/javascript','Content-Length':baseline.byteLength});
+      res.end(req.method==='HEAD'?undefined:baseline);
+      return;
+    }
     const file=path.resolve(siteRoot,'.'+(uri==='/' ? '/index.html' : uri));
     const stat=file.startsWith(siteRoot+path.sep) && fs.statSync(file,{throwIfNoEntry:false});
     if (!stat || !stat.isFile()) {res.writeHead(404).end();return;}
@@ -1868,7 +1880,10 @@ async function replacementCheck(browser) {
 }
 (async()=>{
   if(out)fs.mkdirSync(out,{recursive:true});
-  const server=await serve();
+  const scripts=new Map();
+  if(impactBaseline)for(const file of ['battle-ui.js','battle-pixi.js','battle-vfx.js'])
+    scripts.set('/js/'+file,execFileSync('git',['show',impactBaseline+':js/'+file],{cwd:root}));
+  const server=await serve(root,scripts);
   let browser,webglDisabled=false;
   try {
     const config={headless:true,args:['--mute-audio']};
@@ -1877,7 +1892,7 @@ async function replacementCheck(browser) {
     const origin='http://127.0.0.1:'+server.address().port;
     const reports=[];
     const chosen=presets.filter(x=>selected ? selected.split(',').includes(x.name) : !x.extra);
-    const replacements=!vfxOnly && !hudOnly && !wave6Only && !effectsUpgrade && !actorUpgrade && !domainCinema && !progression &&
+    const replacements=!vfxOnly && !hudOnly && !wave6Only && !effectsUpgrade && !actorUpgrade && !domainCinema && !progression && !rigUpgrade &&
       (!selected || selected.split(',').includes('replacement'));
     assert(chosen.length||replacements,'unknown --case');
     for(const spec of chosen) {
@@ -1887,8 +1902,9 @@ async function replacementCheck(browser) {
         browser=await chromium.launch(disableWebgl ? {...config,args:[...config.args,'--disable-webgl']} : config);
         webglDisabled=disableWebgl;
       }
-      const result=progression ? await runProgression(browser,origin,spec,root,
-        {action,panel,state,geometry,importProgress,screenshot}) : domainCinema ? await runDomainCinema(browser,origin,spec,{root,out,newCinema},
+      const result=rigUpgrade ? await runRigUpgrade(browser,origin,spec,{root,out},
+        {action,battle,geometry,startFullVfxFixture,screenshot}) : progression ? await runProgression(browser,origin,spec,root,
+        {action,panel,state,geometry,importProgress,screenshot}) : domainCinema ? await runDomainCinema(browser,origin,spec,{root,out,newCinema,impact,impactBaseline},
         {action,panel,battle,geometry,startFullVfxFixture,screenshot,importProgress,
           verifyBattleArt:p=>verifyVfxPack(p,'offlineBattleArt',battleArtPaths)}) : actorUpgrade ?
         await runActorUpgrade(browser,origin,spec,{root,out},
@@ -1897,7 +1913,7 @@ async function replacementCheck(browser) {
           {action,panel,battle,geometry,startFullVfxFixture:startAtlasFixture,screenshot,queueVfxCast}) :
         await (wave6Only?runWave6Focus:vfxOnly||hudOnly?runVfxFocus:run)(browser,origin,spec);
       reports.push(result);console.log(JSON.stringify(result));
-      if(out)fs.writeFileSync(path.join(out,spec.name+(progression?'-progression':domainCinema?'-cinema':actorUpgrade?'-actor':effectsUpgrade ?
+      if(out)fs.writeFileSync(path.join(out,spec.name+(rigUpgrade?'-rig':progression?'-progression':impact?(impactBaseline?'-impact-before':'-impact'):domainCinema?'-cinema':actorUpgrade?'-actor':effectsUpgrade ?
         upgradeBaseline?'-before':'-after' : wave6Only?'-wave6':hudOnly?'-hud':vfxOnly?'-vfx':'')+'-report.json'),JSON.stringify(result,null,2));
     }
     if(replacements)await replacementCheck(browser);

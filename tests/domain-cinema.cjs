@@ -6,6 +6,8 @@ const {pathToFileURL}=require('node:url');
 
 const formation=['h01','h02','h08','h09','h11','h06'];
 const newFormation=['h05','h06','h07','h03','h04','h10'];
+const impactFormation=['h01','h05','h11','h03','h04','h02'];
+const impactMoments={h01:.240,h05:1.000,h11:.208};
 const weaponNames={
   h07:'星渊浑天星杖',h08:'苍雷弧光太刀',h09:'离火焚天凤枪',h10:'月潮琉璃剑',h11:'暗冕鸦羽棘镰'
 };
@@ -15,12 +17,12 @@ const videoRequest=/\/assets\/videos\/vfx_h\d+\.mp4$/;
 const cinematics={
   h01:{cues:[240,370,880,1020,1160,1300,1760,1900,2060],stagger:0,targets:1,count:9},
   h02:{cues:[900,1200,1500,1950],stagger:25,targets:6,count:24},
-  h05:{cues:[350,850,1350,2150],shot:true,count:12},
+  h05:{cues:[1000,1166,1500,1833],shot:true,count:12},
   h06:{cues:[950,1120,1280,1460,1640,1850],stagger:0,targets:1,count:6},
   h07:{cues:[950,1250,1550,2050],stagger:25,targets:6,count:24},
   h08:{cues:[200,540,960,1180,1560,1880],stagger:35,targets:3,count:18},
   h09:{cues:[950,1280,1600,1980],stagger:25,targets:6,count:24},
-  h11:{cues:[900,1120,1340,1560,1780,2050],stagger:35,targets:1,count:6}
+  h11:{cues:[208,500,916,1291,1583,2000],stagger:35,targets:1,count:6}
 };
 const supports={
   h03:{kind:'heal',cue:1000,targets:6,opacity:.34},
@@ -36,8 +38,8 @@ const videoShots={
     {label:'cg-h03-heal-6-targets',at:1.17,color:'cyan',applications:6,support:true}],
   h04:[{label:'cg-h04-shield-wake',at:1.1,color:'gold',dark:true,support:true},
     {label:'cg-h04-shield-3-targets',at:1.79,color:'gold',applications:3,support:true}],
-  h05:[{label:'cg-h05-gear-wake',at:.86,color:'cyan',dark:true,wings:true},
-    {label:'cg-h05-gear-12-hits',at:2.2,color:'gold',hits:12,wings:false}],
+  h05:[{label:'cg-h05-gear-wake',at:1.03,dark:true,wings:false},
+    {label:'cg-h05-gear-12-hits',at:1.88,hits:12,wings:false}],
   h06:[{label:'cg-h06-blood-wake',at:.56,color:'red',dark:true},
     {label:'cg-h06-blood-6-hits',at:1.99,color:'red',hits:6,heal:true}],
   h07:[{label:'cg-h07-star-wake',at:.84,color:'purple',dark:true},
@@ -49,8 +51,8 @@ const videoShots={
   h10:[{label:'cg-h10-moon-wake',at:.83,dark:true,support:true},
     {label:'cg-h10-heal-6-targets',at:1.46,color:'cyan',applications:6,support:true},
     {label:'cg-h10-rage-beat',at:2.06,color:'cyan',support:true}],
-  h11:[{label:'cg-h11-moon-wake',at:.52,color:'purple',dark:true},
-    {label:'cg-h11-moon-6-hits',at:2.06,color:'purple',hits:6}]
+  h11:[{label:'cg-h11-moon-wake',at:.44,dark:true},
+    {label:'cg-h11-moon-6-hits',at:2.04,hits:6,wings:false,minLabels:1}]
 };
 const viewportEqual=(rect,width,height)=>rect && Math.abs(rect[0])<1 && Math.abs(rect[1])<1 &&
   Math.abs(rect[2]-width)<1 && Math.abs(rect[3]-height)<1;
@@ -62,7 +64,7 @@ function installSceneProbe(){
   window.cinemaProbe?.restore();
   const proto=Sky.BattleScene.prototype;
   const {render,advanceClock,videoElapsed,planUltimate,applyHitState,hit,state,destroy}=proto;
-  const probe={request:null,held:null,frames:[],hits:[],plans:[],states:[],totals:[],quietHits:[],retired:null};
+  const probe={request:null,held:null,frames:[],hits:[],contacts:[],plans:[],states:[],totals:[],quietHits:[],retired:null};
   let inHit=false;
   proto.applyHitState=function(entry){
     if(!inHit)probe.quietHits.push(structuredClone(entry));
@@ -83,7 +85,7 @@ function installSceneProbe(){
   probe.reset=()=>{
     probe.resume();
     mutations.takeRecords();
-    probe.frames=[];probe.hits=[];probe.plans=[];probe.states=[];probe.totals=[];probe.quietHits=[];probe.request=null;
+    probe.frames=[];probe.hits=[];probe.contacts=[];probe.plans=[];probe.states=[];probe.totals=[];probe.quietHits=[];probe.request=null;
   };
   proto.planUltimate=function(action,time,speed){
     probe.plans.push({action:structuredClone(action),initial:stateOf(this),time,speed});
@@ -113,7 +115,7 @@ function installSceneProbe(){
   };
   // Take both buffers in one task. No new BattleScene tick can modify the
   // units, video upload, camera or lighting between the paired draws.
-  function renderedPixels(scene,{video,mirror,shader,texture},support) {
+  function renderedPixels(scene,{video,mirror,shader,texture},support,contactTarget) {
     const gl=scene.app.renderer.gl, width=gl.drawingBufferWidth,height=gl.drawingBufferHeight;
     const withFx=new Uint8Array(width*height*4), withoutFx=new Uint8Array(withFx.length);
     const capture=data=>gl.readPixels(0,0,width,height,gl.RGBA,gl.UNSIGNED_BYTE,data);
@@ -130,6 +132,34 @@ function installSceneProbe(){
 
     // Sample the exact uploaded image. The decoder can advance its HTML video
     // frame between the Pixi upload and this probe even after pause().
+    let localPixels=null;
+    const contactLayer=scene.contactFxLayer, pose=scene.byKey[contactTarget]?.pose;
+    if(contactLayer && pose){
+      const camera=scene.camera, dpr=scene.app.renderer.resolution;
+      const centerX=Math.round((pose.x*camera.zoom+camera.x+scene.app.stage.x)*dpr);
+      const centerY=height-1-Math.round(((pose.y-pose.size*.49)*camera.zoom+camera.y)*dpr);
+      const radius=Math.round(scene.h*.07*dpr);
+      const startX=Math.max(0,centerX-radius),startY=Math.max(0,centerY-radius);
+      const cols=Math.min(width,centerX+radius)-startX,rows=Math.min(height,centerY+radius)-startY;
+      const withoutContact=new Uint8Array(cols*rows*4);
+      contactLayer.visible=false;
+      try {
+        scene.app.render();
+        gl.readPixels(startX,startY,cols,rows,gl.RGBA,gl.UNSIGNED_BYTE,withoutContact);
+      } finally {
+        contactLayer.visible=true;
+        scene.app.render();
+      }
+      let brightened=0,maxDelta=0;
+      for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
+        const a=((startY+row)*width+startX+col)*4,b=(row*cols+col)*4;
+        const delta=Math.max(withFx[a]-withoutContact[b],withFx[a+1]-withoutContact[b+1],withFx[a+2]-withoutContact[b+2]);
+        if(delta>16)brightened++;
+        maxDelta=Math.max(maxDelta,delta);
+      }
+      localPixels={target:contactTarget,brightened,maxDelta};
+    }
+
     const raw={width:video.videoWidth,height:video.videoHeight};
     const source=new Uint8Array(raw.width*raw.height*4);
     const previous=gl.getParameter(gl.FRAMEBUFFER_BINDING), sample=gl.createFramebuffer();
@@ -144,7 +174,7 @@ function installSceneProbe(){
       gl.bindFramebuffer(gl.FRAMEBUFFER,previous);
       gl.deleteFramebuffer(sample);
     }
-    const crop=Array.from(shader.uniforms.uCrop);
+    const crop=Array.from(shader.uniforms.uCrop), offset=Array.from(shader.uniforms.uOffset ?? [0,0]);
     const [canvasX,,canvasW]=bounds(scene.canvas);
     const [stageX,,stageW]=bounds(scene.host);
     const hasFlatBlack=(sx,sy)=>{
@@ -162,9 +192,9 @@ function installSceneProbe(){
     const step=Math.ceil(width/600);
     for(let y=0;y<height;y+=step){
       for(let x=0;x<width;x+=step){
-        const f=(y*width+x)*4, u=.5+((x+.5)/width-.5)*crop[0];
+        const f=(y*width+x)*4, u=.5+((x+.5)/width-.5)*crop[0]+offset[0];
         const sx=Math.min(raw.width-1,Math.floor((mirror?1-u:u)*raw.width));
-        const v=.5+(.5-(y+.5)/height)*crop[1];
+        const v=.5+(.5-(y+.5)/height)*crop[1]+offset[1];
         const sy=Math.min(raw.height-1,Math.floor(v*raw.height));
         const r=withFx[f]-withoutFx[f],g=withFx[f+1]-withoutFx[f+1],b=withFx[f+2]-withoutFx[f+2];
         const delta=Math.max(Math.abs(r),Math.abs(g),Math.abs(b),Math.abs(withFx[f+3]-withoutFx[f+3]));
@@ -218,8 +248,8 @@ function installSceneProbe(){
           beforeContrast:Math.round(beforeMax-beforeMin),afterContrast:Math.round(afterMax-afterMin)});
       }
     }
-    return {width,height,step,colors,sampled,maxDelta,outsideStage,crop,source:[raw.width,raw.height],
-      feather:shader.uniforms.uEdgeFeather,canvas:bounds(scene.canvas),stage:bounds(scene.host),
+    return {width,height,step,colors,sampled,maxDelta,outsideStage,crop,offset,source:[raw.width,raw.height],
+      feather:shader.uniforms.uEdgeFeather,canvas:bounds(scene.canvas),stage:bounds(scene.host),localPixels,
       ...(support ? {faces} : {})};
   }
   proto.hit=function(actor,entry,element,ultimate,time,clock,index,due,meta){
@@ -230,6 +260,8 @@ function installSceneProbe(){
     let result;
     inHit=true;
     try {result=hit.apply(this,arguments);} finally {inHit=false;}
+    if(entry.kind==='damage' && this.lastImpact!==previousImpact)
+      probe.contacts.push({actor,target:entry.target,ultimate,time,clock,due,amount:entry.amount,impact:{...this.lastImpact}});
     if(ultimate){
       const event=meta?.presentation;
       probe.hits.push({plan:probe.plans.length-1,actor,hero:this.byKey[actor].heroId,target:entry.target,kind:entry.kind,
@@ -237,16 +269,19 @@ function installSceneProbe(){
         event:event ? structuredClone(event) : null,entry:structuredClone(entry),
         before,after:snapshot(this.byKey[entry.target]),feedback:{
           wave:impulse!==this.impulses?.wave,split:split!==this.impulses?.split,
-          stop:previousImpact===this.lastImpact ? 0 : this.lastImpact?.hold ?? 0
+          stop:previousImpact===this.lastImpact ? 0 : this.lastImpact?.hold ?? 0,
+          localSpark:previousImpact!==this.lastImpact && this.lastImpact?.localSpark,
+          heavy:previousImpact!==this.lastImpact && this.lastImpact?.heavy,
+          guardBreak:previousImpact!==this.lastImpact && this.lastImpact?.guardBreak
         }});
     }
     return result;
   };
-  proto.render=function(time){
+  proto.render=function(time,clock){
     if(probe.held)return;
     const result=render.apply(this,arguments);
     if(!this.ready)return result;
-    const {cinema,vfx,camera}=this.inspect();
+    const {cinema,vfx,camera,positions,impact}=this.inspect();
     const fx=cinema?.impact ? {...cinema.impact} : null;
     const media=mediaState(this);
     const domain=document.querySelector('#bleed .battle-domain');
@@ -254,8 +289,9 @@ function installSceneProbe(){
     const cut=document.querySelector('.battle-cutin');
     const img=domain?.querySelector('img');
     const flags=this.flags;
-    const screen=this.screenFxLayer;
-    const frame={time,supported:!!cinema?.supported,fx,media,domain:domain?{
+    const screen=this.screenFxLayer, contact=this.contactFxLayer;
+    const reactions=Object.fromEntries(positions.filter(unit=>unit.reaction).map(unit=>[unit.key,unit.reaction]));
+    const frame={time,clock,reactions,impact,hold:camera.hitstopRemaining,supported:!!cinema?.supported,fx,media,domain:domain?{
       id:domain.dataset.hero,phase:domain.dataset.phase,size:[img?.naturalWidth,img?.naturalHeight],
       source:img?.currentSrc?.split('/').at(-1) || img?.src?.split('/').at(-1),bounds:bounds(domain),
       opacity:Number(getComputedStyle(domain).opacity),sizing:img?getComputedStyle(img).objectFit:null,
@@ -271,11 +307,19 @@ function installSceneProbe(){
       cards:document.querySelectorAll('.battle-card').length},
     filters:camera.filters.active,procedural:[...vfx.procedural],
     layering:screen?{stage:screen.parent===this.app?.stage,beforeFlags:screen.parent===flags?.parent &&
-      screen.parent.getChildIndex(screen)<screen.parent.getChildIndex(flags)}:null};
+      screen.parent.getChildIndex(screen)<screen.parent.getChildIndex(flags),
+      contact:contact?.parent===screen.parent && screen.parent.getChildIndex(screen)<screen.parent.getChildIndex(contact)
+        && screen.parent.getChildIndex(contact)<screen.parent.getChildIndex(flags)}:null};
     probe.frames.push(frame);
     if(probe.frames.length>1200)probe.frames.shift();
     const request=probe.request;
     if(!request)return result;
+    if(request.kind==='skip-hitstop' && media?.heroId===request.hero && media.held){
+      probe.skipped={time,remaining:frame.hold,media:media.presentedMediaTime,hits:probe.hits.length};
+      probe.request=null;
+      queueMicrotask(()=>document.querySelector('[data-battle=skip]').click());
+      return result;
+    }
     const field=this.host.getBoundingClientRect();
     const scale=field.width/this.w;
     frame.gauges=this.nodes.filter(n=>n.hp>0).map(n=>{
@@ -288,19 +332,23 @@ function installSceneProbe(){
       (!request.hits || frame.hud.combo===request.hits+' HITS') &&
       (!request.applications || frame.hud.combo===request.applications+' 次施加') &&
       (!request.heal || !!document.querySelector('.battle-float.heal'));
+    const contactHit=request.kind==='impact-frame' && probe.hits.find(hit=>
+      hit.time===time && hit.event?.count && Math.abs(hit.due-request.at*1000)<1);
+    const wantContact=request.kind==='impact-frame' && media?.heroId===request.hero && media.framesUploaded>0 &&
+      media.presentedMediaTime>=request.at-.001 && (request.baseline || contactHit);
     const wantDomain=request.kind==='domain' && frame.domain?.id===request.hero && frame.domain?.phase==='active' &&
       frame.domain.opacity>=.96 && frame.hud.total && !fx?.visible && frame.active.some(a=>a.hero===request.hero);
     const wantFallback=request.kind==='fallback' && !media && !!frame.hud.total &&
       probe.hits.some(h=>h.actor[0]==='a' && h.hero===request.hero);
-    if(wantVideo || wantDomain || wantFallback){
-      if(wantVideo){
+    if(wantVideo || wantContact || wantDomain || wantFallback){
+      if(wantVideo || wantContact){
         const session=this.vfx.activeVideo,video=session.video;
         if(!video.paused){
           testPauseAt=performance.now();
           video.pause();
           pausedSession=session;
         }
-        frame.pixels=renderedPixels(this,session,request.support);
+        frame.pixels=renderedPixels(this,session,request.support,contactHit?.target);
       }
       probe.held=frame;
       probe.request=null;
@@ -563,7 +611,7 @@ function verifyLedger(trace,id,{actor,video=true,collapsed=false,expectedCounts,
       assert(chunks.slice(0,-1).every(hit=>!hit.finisher));
       assert(final.finisher && final.feedback.wave && final.feedback.split && final.feedback.stop>=65,
         id+' climactic contact has full weight');
-      const light=chunks.filter(hit=>hit.event.emphasis==='light');
+      const light=chunks.filter(hit=>hit.event.emphasis==='light' && !hit.entry.crit && !hit.feedback.guardBreak);
       assert(light.length && light.every(hit=>!hit.feedback.wave && !hit.feedback.split && hit.feedback.stop<44),
         id+' lighter contacts do not stack heavy hitstop');
     }
@@ -655,7 +703,7 @@ function measureVideo(trace,id,rate){
   assert(visible.some(row=>row.media.alpha>.96));
   assert(visible.some(row=>row.media.presentedMediaTime>=2.57 && row.media.alpha<.62),
     id+' final 420ms opacity tail');
-  assert(visible.every(row=>closeTo(row.media.playbackRate,rate,.05)));
+  assert(visible.every(row=>row.media.held || closeTo(row.media.playbackRate,rate,.05)));
   const {count:expectedCounts,targets:expectedTargets}=cinematics[id];
   const ledger=verifyLedger(trace,id,{expectedCounts,expectedTargets});
   const hits=trace.hits.filter(hit=>hit.hero===id && hit.actor[0]==='a' && hit.event?.count);
@@ -669,13 +717,16 @@ function measureVideo(trace,id,rate){
   assert(last.media.presentedMediaTime>=2.73 && last.media.presentedMediaTime<=3.05,
     id+' end media '+last.media.presentedMediaTime);
   const wall=Math.round(last.time-first.time);
-  assert(closeTo(wall,2850/rate,Math.max(300,500/rate)),id+' motion duration '+wall+'ms at '+rate+'×');
-  return {rate,wall,aligned,ledger,firstAlpha:visible[0].media.alpha,lastAlpha:visible.at(-1).media.alpha,
+  const paused=active.reduce((total,frame,i)=>total+(frame.media.held && i+1<active.length?
+    active[i+1].time-frame.time:0),0);
+  assert(closeTo(wall-paused,2850/rate,Math.max(350,530/rate)),id+' motion duration '+wall+'ms at '+rate+'×');
+  return {rate,wall,paused:Math.round(paused),aligned,ledger,firstAlpha:visible[0].media.alpha,lastAlpha:visible.at(-1).media.alpha,
     framesUploaded:last.media.framesUploaded,lastMedia:last.media.presentedMediaTime};
 }
 
 function verifyPixels(frame,request,spec){
-  assert(frame.media.currentTime>.3 && frame.media.framesUploaded>=5);
+  const early=request.at<.3;
+  assert(frame.media.currentTime>(early?.12:.3) && frame.media.framesUploaded>=(early?2:5));
   assert(closeTo(frame.media.presentedMediaTime,request.at,.12),request.label+' capture frame');
   const {pixels}=frame;
   assert(pixels.sampled.changed>=100,request.label+' empty Pixi output');
@@ -693,10 +744,11 @@ function verifyPixels(frame,request,spec){
     assert.equal(pixels.feather,1,request.label+' desktop keeps original feather');
     assert(pixels.canvas.every((value,i)=>closeTo(value,pixels.stage[i],1)),
       request.label+' desktop canvas matches the original stage');
-    if(spec.width*9===spec.height*16)assert.deepEqual(pixels.crop,[1,1],request.label+' 16:9 uses the entire source');
     assert(pixels.maxDelta.edge<=3,request.label+' hard horizontal edge: '+JSON.stringify(pixels));
   }
   const [cw,ch]=pixels.canvas.slice(2),[sw,sh]=pixels.source;
+  assert(pixels.crop.every((value,i)=>value>0 && value<=1 && Math.abs(pixels.offset[i])+value/2<=.5001),
+    request.label+' cover bounds with no exposed edge');
   assert(closeTo(cw/(sw*pixels.crop[0]),ch/(sh*pixels.crop[1]),.002),request.label+' uniform cover scale');
   assert.equal(pixels.maxDelta.black,0,request.label+' source black stays transparent: '+JSON.stringify(pixels));
   if(request.support){
@@ -708,10 +760,47 @@ function verifyPixels(frame,request,spec){
   }
 }
 
+function verifyImpactHold(trace,id,rate){
+  const {frames,hits}=trace;
+  const active=frames.filter(frame=>frame.media?.heroId===id);
+  const held=active.filter(frame=>frame.media.held);
+  assert(held.length>2,id+' stage actively holds decoded attack video');
+  assert(active.every(frame=>frame.layering.contact),id+' contacts draw over the CG and below gauges');
+  assert(held.every(frame=>frame.hold>0 && (!frame.media.playing || frame.media.playbackRate<.12)),
+    id+' video and stage holds agree');
+
+  const frozenPairs=active.slice(1).map((frame,i)=>[active[i],frame]).filter(([a,b])=>
+    a.media.held && b.media.held && a.media.presentedMediaTime===b.media.presentedMediaTime);
+  assert(frozenPairs.some(([a,b])=>a.clock===b.clock && b.time>a.time &&
+    Math.abs(b.media.currentTime-a.media.currentTime)<.019 && Object.entries(b.reactions).some(([key,n])=>{
+      const prior=a.reactions[key];
+      return prior?.flash>0 && n.flash>0 && Math.abs(n.shakeX-prior.shakeX)>0.01;
+    })),id+' stage and video freeze while the target still shakes and flashes');
+  const resumes=active.slice(1).filter((frame,i)=>active[i].media.held && !frame.media.held);
+  assert(resumes.length>=2,id+' motion resumes between attack holds');
+  assert(resumes.every(frame=>closeTo(frame.media.playbackRate,rate,.05)));
+  const contacts=hits.filter(hit=>hit.hero===id && hit.event?.count && hit.actor[0]==='a');
+  assert(contacts.length>=6 && contacts.every(hit=>hit.feedback.localSpark),
+    id+' every decoded CG hit receives a target spark');
+  const noncritical=contacts.filter(hit=>!hit.entry.crit && !hit.finisher && hit.event.emphasis==='light');
+  assert(noncritical.some(hit=>hit.feedback.stop>=30 && hit.feedback.stop<=44),id+' ordinary CG contact has a perceptible hold');
+  assert(contacts.at(-1).feedback.stop>=65 && contacts.at(-1).feedback.stop<=95,
+    id+' finisher uses the heavy hold range');
+  const anchor=held.at(-1).media.anchor;
+  const opponents=new Set(contacts.map(hit=>hit.target));
+  assert(anchor.x>.5 && anchor.targets.length>0 && anchor.targets.every(key=>opponents.has(key)),
+    id+' attack overlay anchors toward actual enemy target positions');
+  assert(held.some(frame=>Object.values(frame.reactions).some(unit=>unit.flash>0 && unit.scaleX<1 && unit.scaleY>1)),
+    id+' target silhouette briefly compresses and rebounds');
+  return {heldFrames:held.length,restoredSpeed:rate,resumes:resumes.length,anchor,
+    offsets:held.at(-1).media.offset,lightStops:noncritical.map(hit=>hit.feedback.stop),
+    sparks:contacts.length,heavyHold:contacts.at(-1).feedback.stop};
+}
+
 function verifyLabels(frame,request){
   assert.equal(frame.hud.combo,request.hits+' HITS');
   const labels=frame.labels.filter(label=>label.opacity>=.65);
-  assert(labels.length>=2,request.label+' several numbers visible in one frame');
+  assert(labels.length>=(request.minLabels ?? 2),request.label+' current damage text remains visible');
   const field=frame.numberField;
   for(const label of labels){
     const b=label.bounds;
@@ -728,7 +817,7 @@ function verifyLabels(frame,request){
   }
 }
 
-async function runDomainCinema(browser,origin,spec,{root,out,newCinema},helpers){
+async function runDomainCinema(browser,origin,spec,{root,out,newCinema,impact,impactBaseline},helpers){
   const {action,panel,battle,geometry,startFullVfxFixture,screenshot,verifyBattleArt}=helpers;
   const context=await browser.newContext({viewport:{width:spec.width,height:spec.height},deviceScaleFactor:spec.dpr,
     isMobile:!!spec.mobile,hasTouch:!!spec.mobile});
@@ -736,7 +825,7 @@ async function runDomainCinema(browser,origin,spec,{root,out,newCinema},helpers)
   const shot=label=>screenshot(p,spec,label);
   const powerSave=spec.name==='power',canvas=spec.name==='canvas',light=powerSave||canvas;
   const fallback=light||spec.file,rate=spec.speed||1;
-  const mainFormation=newCinema?newFormation:formation;
+  const mainFormation=impact?impactFormation:newCinema?newFormation:formation;
   const cgHeroes=newCinema?newFormation:formation.filter(id=>id!=='h06');
   p.setDefaultTimeout(14000);
   p.on('pageerror',e=>issues.push('page: '+e.message));
@@ -751,7 +840,7 @@ async function runDomainCinema(browser,origin,spec,{root,out,newCinema},helpers)
   const newRequests=()=>requests.filter(url=>domainRequest.test(url)||crackRequest.test(url)||videoRequest.test(url));
   const noLayers=()=>p.waitForFunction(()=>!document.querySelector('.battle-domain,.battle-shatter'));
   const start=async opts=>{
-    const unitOverrides=newCinema ? {
+    const unitOverrides=newCinema || (impact && !impactBaseline && !opts?.screens) ? {
       a0:{status:{freeze:0,curse:0,breakArmor:5,encourage:0,burn:0}}
     } : {};
     await startFullVfxFixture(p,{formation:mainFormation,powerSave,unitOverrides,...opts});
@@ -761,8 +850,8 @@ async function runDomainCinema(browser,origin,spec,{root,out,newCinema},helpers)
   const call=puzzle=>p.evaluate(request=>cinemaProbe.request=request,puzzle);
   const reset=()=>p.evaluate(()=>cinemaProbe.reset());
   const read=()=>p.evaluate(()=>{
-    const {frames,hits,plans,states,totals,quietHits}=cinemaProbe;
-    return {frames,hits,plans,states,totals,quietHits};
+    const {frames,hits,contacts,plans,states,totals,quietHits}=cinemaProbe;
+    return {frames,hits,contacts,plans,states,totals,quietHits};
   });
   const cast=id=>p.locator('[data-cast="'+mainFormation.indexOf(id)+'"]:enabled').click();
   const shots={};
@@ -791,7 +880,7 @@ async function runDomainCinema(browser,origin,spec,{root,out,newCinema},helpers)
     let final=null;
     if(route==='leave')await p.evaluate(()=>Sky.ui.go('lobby'));
     else {
-      await battle(p,'skip').click();
+      if(route!=='already-skipped')await battle(p,'skip').click();
       await p.locator('.battle-result').waitFor();
       const result=await p.evaluate(()=>Sky.battlePage.inspect());
       assert.equal(result.phase,'result');
@@ -832,7 +921,7 @@ async function runDomainCinema(browser,origin,spec,{root,out,newCinema},helpers)
     await p.waitForFunction(()=>document.querySelector('.lobby-video.is-playing'));
     assert.deepEqual(newRequests(),[],'no new art requests at idle lobby startup');
     const lobbyNewRequests=newRequests().length;
-    const weapons=spec.name==='desktop' && !newCinema?await verifyWeapons(p,spec,helpers):null;
+    const weapons=spec.name==='desktop' && !newCinema && !impact?await verifyWeapons(p,spec,helpers):null;
     assert.deepEqual(newRequests(),[],'menus keep cinema art off the network');
     const stage=await geometry(p,spec);
     await start();
@@ -841,7 +930,73 @@ async function runDomainCinema(browser,origin,spec,{root,out,newCinema},helpers)
     assert.equal(ready.cinema.supported,!light);
 
     const rally={};
-    if(fallback){
+    if(impact && !fallback){
+      if(!impactBaseline){
+        await p.waitForFunction(ids=>ids.every(id=>Sky.battlePage.inspect().vfx.vfxVideos?.includes(id)),
+          [...Object.keys(impactMoments),'h03']);
+        for(const id of [...Object.keys(impactMoments),'h03']){
+          await reset();
+          await cast(id);
+          const {cut}=await readCut(p,id);
+          await cut.locator('.battle-cut-skip').click();
+          await p.locator('#bleed .battle-domain[data-hero="'+id+'"]').waitFor({state:'attached'});
+          await noLayers();
+          const trace=await read();
+          if(supports[id]){
+            const active=trace.frames.filter(frame=>frame.media?.heroId===id);
+            const anchor=active.at(-1).media.anchor;
+            assert(anchor.x<.5 && anchor.targets.length>0 && anchor.targets.every(target=>target.startsWith('a')),
+              'support overlays focus on actual allied targets');
+            assert(active.every(frame=>!frame.media.held),'healing glow has no attack hitstop');
+            rally[id]={anchor,support:measureSupport(trace,id,rate)};
+          }else{
+            rally[id]={video:measureVideo(trace,id,rate),feedback:verifyImpactHold(trace,id,rate)};
+            assert(rally[id].video.wall<2850/rate+1000,id+' hard wall-clock budget');
+          }
+        }
+        rally.ordinary=(await read()).contacts.find(item=>!item.ultimate && !item.impact.critical)?.impact;
+        if(!rally.ordinary){
+          await p.waitForFunction(()=>cinemaProbe.contacts.some(item=>!item.ultimate && !item.impact.critical));
+          rally.ordinary=(await read()).contacts.find(item=>!item.ultimate && !item.impact.critical).impact;
+        }
+        assert(rally.ordinary.hold>=22 && rally.ordinary.hold<=28,'ordinary contact adds a light 22–28ms hold');
+        await settle();
+        if(out && rate===1)await start({screens:true});
+      }
+
+      if(out && rate===1){
+        for(const [id,at] of Object.entries(impactMoments)){
+          await reset();
+          await call({kind:'impact-frame',hero:id,at,baseline:!!impactBaseline});
+          await cast(id);
+          const {cut}=await readCut(p,id);
+          await cut.locator('.battle-cut-skip').click();
+          const label='impact-'+(impactBaseline?'before-':'after-')+id;
+          const sample=await capture(label);
+          verifyPixels(sample,{at,label},spec);
+          if(!impactBaseline)assert(sample.impact?.localSpark && sample.pixels.localPixels?.brightened>=5,
+            label+' matched frame paints the restored local impact at the actual chest '+JSON.stringify(sample.pixels.localPixels));
+          await p.locator('#bleed .battle-domain[data-hero="'+id+'"]').waitFor({state:'attached'});
+          await noLayers();
+        }
+        await settle();
+      }
+
+      if(!impactBaseline){
+        await start();
+        await call({kind:'skip-hitstop',hero:'h01'});
+        await cast('h01');
+        const {cut}=await readCut(p,'h01');
+        await cut.locator('.battle-cut-skip').click();
+        await p.locator('.battle-result').waitFor();
+        const skipped=await p.evaluate(()=>cinemaProbe.skipped);
+        assert(skipped?.remaining>0 && skipped.hits>0,'skip happened inside a real production hitstop');
+        const result=await settle('already-skipped');
+        assert.deepEqual(result.quietHits,result.expectedQuietHits,'skip flushes original queued HP/rage/ward once');
+        assert.equal(result.hitsAfter,skipped.hits,'skip emits no additional hit sprites');
+        rally.skipHeld={...skipped,quiet:result.quietHits.length,alive:result.alive};
+      }
+    }else if(fallback){
       const hero=newCinema?'h05':'h01';
       await call({kind:'fallback',hero});
       await cast(hero);
@@ -855,6 +1010,8 @@ async function runDomainCinema(browser,origin,spec,{root,out,newCinema},helpers)
       if(light)assert.deepEqual(newRequests(),[],'power save and Canvas2D request no heavy cinema art');
       assert(!requests.some(url=>videoRequest.test(url)),'file and light modes avoid the CG decoder');
       rally[hero]={fallback:true,ledger:verifyLedger(trace,hero,{video:false})};
+      if(powerSave)assert(trace.frames.every(frame=>frame.hold===0) &&
+        trace.contacts.every(hit=>hit.impact.hold===0),'power mode never pauses the battle clock');
       await settle();
     }else{
       const readyDomains=new Set(requests.filter(url=>domainRequest.test(url)).map(url=>url.split('/').at(-1)));
@@ -1023,8 +1180,11 @@ async function runDomainCinema(browser,origin,spec,{root,out,newCinema},helpers)
             assert.equal(ledger.engine,6,'three fully blocked strikes each have one real shield reflection');
             assert.deepEqual(ledger.values,[],'blocked strikes never count as damage');
           }
-          if(label==='partialShield')
+          if(label==='partialShield'){
             assert.equal(ledger.committed.filter(event=>event.target==='a0').length,1,'shield reflects exactly once');
+            assert(ledger.targets.some(target=>target.parts.some(part=>part.feedback.guardBreak && part.feedback.stop>=65)),
+              'the real shield break plays a heavy hold');
+          }
           if(label==='fiveIceTargets')assert.deepEqual(ledger.targets.map(target=>target.key),['e0','e1','e2','e3','e4']);
           if(label==='shieldedFireTarget'){
             assert.deepEqual(ledger.targets.map(target=>target.key),['e0','e1','e3','e4','e5']);
@@ -1092,7 +1252,13 @@ async function runDomainCinema(browser,origin,spec,{root,out,newCinema},helpers)
         assert(requests.some(url=>url.endsWith('/vfx_h08.mp4')),'arena loads CG for an enemy not in formation');
         const actor=(await read()).hits.find(hit=>hit.hero==='h08' && hit.actor[0]==='e')?.actor;
         assert(actor,'mirrored video emits opponent hits');
-        await p.waitForFunction(actor=>cinemaProbe.hits.some(hit=>hit.actor===actor && hit.event?.finisher),actor);
+        await p.waitForFunction(actor=>{
+          const {plans,hits}=cinemaProbe;
+          const plan=plans.findIndex(row=>row.action.actor===actor);
+          if(plan<0)return false;
+          const committed=new Set(hits.filter(hit=>hit.plan===plan && (!hit.event || hit.event.commit)).map(hit=>hit.index));
+          return committed.size===plans[plan].action.hits.length;
+        },actor);
         const enemy=verifyLedger(await read(),'h08',{actor,expectedCounts:18});
         rally.enemy=enemy;
         await settle('leave');

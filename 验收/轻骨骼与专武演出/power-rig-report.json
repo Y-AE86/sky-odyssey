@@ -1,0 +1,58 @@
+{
+  "name": "power",
+  "rate": 1,
+  "stage": {
+    "x": 0,
+    "y": 0,
+    "width": 1280,
+    "height": 720,
+    "dpr": 1,
+    "transform": "none",
+    "safeLeft": 0,
+    "safeRight": 0,
+    "vw": 1280,
+    "vh": 720
+  },
+  "runs": {
+    "h01": {
+      "style": "melee",
+      "frames": 25,
+      "duration": 827,
+      "path": "assets/weapons/weapon_h01.png",
+      "returning": {
+        "time": 2293.8,
+        "clock": 939.3000000000002,
+        "clear": false,
+        "dx": 0,
+        "dy": 0,
+        "actionLift": 0,
+        "sourceGround": {
+          "x": 494.08000000000004,
+          "y": 392.40000000000003
+        },
+        "root": {
+          "x": 494.08000000000004,
+          "y": 392.40000000000003
+        },
+        "ground": {
+          "x": 494.08000000000004,
+          "y": 392.40000000000003
+        },
+        "body": {
+          "x": 494.08000000000004,
+          "y": 392.40000000000003
+        }
+      },
+      "peakJump": 40.208397819854596,
+      "peakWeaponGhosts": 0,
+      "peakBodyGhosts": 0,
+      "visibleFrames": 25,
+      "heldFrames": 0,
+      "angleDegrees": 195
+    }
+  },
+  "captures": {},
+  "skip": null,
+  "requestedRig": [],
+  "errors": []
+}

@@ -52,18 +52,18 @@
     const t=Math.max(0,Math.min(time,duration));
     const firstHit=Math.max(1,Math.min(first,duration));
     const lastHit=Math.max(firstHit,Math.min(last,duration));
-    const recoverAt=lastHit+Math.min(100,(duration-lastHit)*.25);
+    const recoverAt=lastHit+Math.min(160,(duration-lastHit)*.35);
     const landAt=lastHit+Math.min(310,(duration-lastHit)*.70);
     const retreat=ease(recoverAt,duration,t), land=ease(recoverAt,landAt,t);
-    const launch=ease(firstHit*.29,firstHit*.94,t);
-    const crouch=ease(0,firstHit*.30,t)*(1-ease(firstHit*.32,firstHit*.62,t));
+    const launch=ease(firstHit*.42,firstHit*.94,t);
+    const crouch=ease(0,firstHit*.42,t)*(1-ease(firstHit*.44,firstHit*.74,t));
     const advance=launch*(1-retreat), airborne=launch*(1-land);
     const age=contactAt===undefined ? Infinity : Math.max(0,t-contactAt);
     const recoil=Math.exp(-age/62), parity=contactIndex%2 ? -1 : 1;
     const landingAge=t-landAt;
     const landing=landingAge>=0 ? Math.sin(landingAge*.053)*Math.exp(-landingAge/69)*(1-retreat) : 0;
-    const alpha=ease(0,Math.min(120,firstHit*.52),t)*(1-ease(landAt,duration,t));
-    const phase=t<firstHit*.29?'windup':t<firstHit?'launch':t<=recoverAt?'strike':t<landAt?'land':'return';
+    const alpha=ease(0,Math.min(180,firstHit*.66),t)*(1-ease(landAt,duration,t));
+    const phase=t<firstHit*.42?'windup':t<firstHit?'launch':t<=recoverAt?'strike':t<landAt?'land':'return';
     const pose={dx:0,dy:0,lift:0,tilt:0,sx:1,sy:1,weaponAngle:0,weaponScale:1.45,
       weaponAlpha:alpha,weaponX:.26,weaponY:-.65,trail:0,groundWave:null,phase};
     if(style==='melee'){

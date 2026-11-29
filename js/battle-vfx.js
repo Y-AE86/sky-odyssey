@@ -555,7 +555,7 @@
               plan.videoVfx=null;
               plan.presentation=null;
               plan.due=atlasDue;
-              plan.duration=atlasDue.at(-1)+245;
+              plan.duration=atlasDue.at(-1)+380;
               this.planAtlas(action,time-elapsed,atlas,plan);
               return;
             }
@@ -571,7 +571,7 @@
           return plan;
         }
       }
-      return this.planAtlas(action,clock,atlas,{due:atlasDue,duration:atlasDue.at(-1)+245,firstHit,byHit:new Map(),targets});
+      return this.planAtlas(action,clock,atlas,{due:atlasDue,duration:atlasDue.at(-1)+380,firstHit,byHit:new Map(),targets});
     }
     planAtlas(action,clock,atlas,plan,minClock=-Infinity){
       const {mode,impactFrame,frameMs,scale,groupScale,alpha=1,groupAlpha=.86,impactHold=0}=atlas.layout;

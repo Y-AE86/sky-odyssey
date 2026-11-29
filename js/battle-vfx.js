@@ -5,14 +5,20 @@
   const supportOpacity=.65;
   const emberTailMs=500;
   const videoDefaults={duration:2850,beats:[260,1080,1920]};
+  const comboVideo=(cues,weights,stagger)=>({
+    duration:videoDefaults.duration,beats:cues,presentation:{cues,weights,stagger}
+  });
   const vfxVideoSpecs={
     h01:{...videoDefaults,earlyFinish:true,presentation:{
       cues:[240,370,880,1020,1160,1300,1760,1900,2060], weights:[7,8,9,10,11,11,12,14,18],
       stagger:0, accent:1020
     }},
+    h02:comboVideo([900,1200,1500,1950],[16,18,22,44],25),
     h08:{...videoDefaults,beats:[200,1020,1860],presentation:{
       cues:[200,540,960,1180,1560,1880], weights:[11,12,14,15,16,32], stagger:35
-    }}
+    }},
+    h09:comboVideo([950,1280,1600,1980],[16,18,22,44],25),
+    h11:comboVideo([900,1120,1340,1560,1780,2050],[11,12,13,15,17,32],35)
   };
   const videoKeyVertex=`
     attribute vec2 aVertexPosition, aTextureCoord;

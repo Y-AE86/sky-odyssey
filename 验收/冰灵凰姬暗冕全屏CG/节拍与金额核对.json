@@ -1,0 +1,52 @@
+{
+  "full": {
+    "h02": {
+      "hits": 24,
+      "targets": [
+        "e0",
+        "e1",
+        "e2",
+        "e3",
+        "e4",
+        "e5"
+      ],
+      "total": 1832,
+      "start": 900,
+      "end": 2075
+    },
+    "h09": {
+      "hits": 24,
+      "targets": [
+        "e0",
+        "e1",
+        "e2",
+        "e3",
+        "e4",
+        "e5"
+      ],
+      "total": 1710,
+      "start": 950,
+      "end": 2105
+    },
+    "h11": {
+      "hits": 6,
+      "targets": [
+        "e3"
+      ],
+      "total": 463,
+      "start": 900,
+      "end": 2050
+    }
+  },
+  "castCases": "real engine hits",
+  "h11Execute": {
+    "raw": 2,
+    "subhits": 6
+  },
+  "h02Mixed": {
+    "subhits": 18,
+    "fullBlock": true,
+    "reflection": true,
+    "twoHpFinisher": true
+  }
+}

@@ -1,0 +1,245 @@
+{
+  "name": "canvas",
+  "stage": {
+    "x": 0,
+    "y": 0,
+    "width": 1280,
+    "height": 720,
+    "dpr": 1,
+    "transform": "none",
+    "safeLeft": 0,
+    "safeRight": 0,
+    "vw": 1280,
+    "vh": 720
+  },
+  "rate": 1,
+  "renderer": "canvas2d",
+  "resolution": 1,
+  "fallback": true,
+  "lobbyNewRequests": 0,
+  "requestedDomains": [],
+  "requestedClips": [],
+  "crackRequests": 0,
+  "weapons": null,
+  "rally": {
+    "h01": {
+      "fallback": true,
+      "ledger": {
+        "seen": 3,
+        "engine": 3,
+        "count": 0,
+        "counter": [
+          "1 HIT",
+          "2 HITS",
+          "3 HITS"
+        ],
+        "values": [
+          163,
+          337,
+          497
+        ],
+        "targets": [
+          {
+            "key": "e0",
+            "amount": 497,
+            "final": {
+              "hp": 4003,
+              "shield": 0,
+              "rage": 45,
+              "status": {
+                "freeze": 0,
+                "curse": 2,
+                "breakArmor": 0,
+                "encourage": 0,
+                "burn": 0
+              }
+            },
+            "parts": []
+          }
+        ],
+        "committed": [
+          {
+            "index": 0,
+            "kind": "damage",
+            "amount": 163,
+            "collapsed": false,
+            "target": "e0",
+            "source": "a0"
+          },
+          {
+            "index": 1,
+            "kind": "damage",
+            "amount": 174,
+            "collapsed": false,
+            "target": "e0",
+            "source": "a0"
+          },
+          {
+            "index": 2,
+            "kind": "damage",
+            "amount": 160,
+            "collapsed": false,
+            "target": "e0",
+            "status": {
+              "freeze": 0,
+              "curse": 2,
+              "breakArmor": 0,
+              "encourage": 0,
+              "burn": 0
+            },
+            "source": "a0"
+          }
+        ]
+      }
+    }
+  },
+  "shots": {
+    "cinema-fallback": {
+      "time": 2977.4,
+      "supported": false,
+      "fx": null,
+      "media": null,
+      "domain": null,
+      "shatter": false,
+      "cut": null,
+      "active": [
+        {
+          "hero": "h01",
+          "role": "single",
+          "frame": 3,
+          "source": "png",
+          "cinemaScale": 1,
+          "finisher": false,
+          "target": "e0",
+          "impactAt": 2977.4
+        },
+        {
+          "hero": "h01",
+          "role": "single",
+          "frame": 1,
+          "source": "png",
+          "cinemaScale": 1,
+          "finisher": false,
+          "target": "e0",
+          "impactAt": null
+        },
+        {
+          "hero": "h01",
+          "role": "single",
+          "frame": 0,
+          "source": "png",
+          "cinemaScale": 1,
+          "finisher": true,
+          "target": "e0",
+          "impactAt": null
+        }
+      ],
+      "hud": {
+        "flags": 0,
+        "float": 1,
+        "total": "163",
+        "combo": "1 HIT",
+        "cards": 6
+      },
+      "filters": [],
+      "procedural": [],
+      "layering": null,
+      "gauges": [
+        {
+          "target": "a3",
+          "x": 277.39119422512874,
+          "y": 232.13400887634216,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e3",
+          "x": 1077.3134106707307,
+          "y": 232.14165299570587,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e0",
+          "x": 777.6060061219771,
+          "y": 235.41584498012068,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a0",
+          "x": 508.1931240597918,
+          "y": 241.02436652315467,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a4",
+          "x": 188.51094795339515,
+          "y": 333.6322208187576,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e4",
+          "x": 1120.3199814473758,
+          "y": 333.4112203952738,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a1",
+          "x": 419.31287778805813,
+          "y": 360.2014435056961,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e1",
+          "x": 923.9233082340293,
+          "y": 279.3996973817208,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a5",
+          "x": 99.63070168166158,
+          "y": 435.21564742683665,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e5",
+          "x": 1191.9975994084514,
+          "y": 435.23196244288374,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "a2",
+          "x": 330.4326315163246,
+          "y": 461.8846269805434,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        },
+        {
+          "target": "e2",
+          "x": 1012.8035545057629,
+          "y": 461.6547331169441,
+          "width": 56.31999999999999,
+          "height": 12.959999999999999
+        }
+      ],
+      "numberField": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "labels": []
+    }
+  },
+  "embedded": null,
+  "offlineActorPacks": [],
+  "errors": []
+}

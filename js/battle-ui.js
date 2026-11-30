@@ -13,7 +13,7 @@
   const shortCutMs=850, cinematicRates=[1,3/1.9,3/1.25], ultimateHitDelay=80;
   const cutPalette={ink:'#c18aff',ice:'#8fefff',water:'#69ebcd',light:'#ffdf87',
     gear:'#ffae61',blood:'#ff698f',thunder:'#75bfff',fire:'#ff8449'};
-  const cutDustRate=12, cutDustLife=1.2, cutChargeEnd=.65;
+  const cutDustRate=12, cutDustLife=1.2, cutChargeEnd=.65, cutFinaleStart=.92;
   const cgHitstopBudget=1100, finalHitReserve=125, minCgBeatHold=55;
   const openingMs=2200, openingSweepAt=2100, openingSweepMs=220, openingBannerMs=420;
   const openingPhases=[[300,'scrim'],[900,'arrays'],[1400,'buffs'],[1900,'pillars'],[2100,'pulse'],[openingMs,'sweep']];
@@ -266,6 +266,17 @@
       ctx.fill();
     }
   }
+  function mountCutFinale(cut,late,rate){
+    const {element}=cut, layer=document.createElement('div');
+    layer.className='battle-cut-finale';
+    layer.setAttribute('aria-hidden','true');
+    layer.style.setProperty('--cut-finale-color',cut.charge.color);
+    // Account for the time between crossing the cue and sampling the frame.
+    element.style.setProperty('--cut-finale-delay',(-late*1000/rate)+'ms');
+    element.querySelector('.battle-cut-skip').before(layer);
+    cut.finale=layer;
+    element.dataset.finaleBurst='';
+  }
   function clearCutFrame(cut){
     cut.frameVideo=cut.titleMotion=null;
     if(cut.charge){
@@ -275,6 +286,10 @@
       layer.remove();
       cut.charge=null;
     }
+    cut.finale?.remove();
+    cut.finale=null;
+    delete cut.element.dataset.finaleBurst;
+    cut.element.style.removeProperty('--cut-finale-delay');
     cut.element.style.removeProperty('--cut-scale');
     delete cut.element.dataset.titlePlaying;
     delete cut.element.dataset.titleRetreat;
@@ -296,6 +311,7 @@
     const progress=unitProgress(currentTime/duration);
     if(!cut.element.hasAttribute('data-title-retreat') && progress>=.5)cut.element.dataset.titleRetreat='';
     drawCutCharge(cut,currentTime,duration,progress);
+    if(progress>=cutFinaleStart && !cut.finale)mountCutFinale(cut,currentTime-duration*cutFinaleStart,playbackRate);
   }
   function showCutin(s) {
     const image=posterImage(s,s.hero.id);

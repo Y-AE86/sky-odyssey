@@ -209,6 +209,27 @@
       domain.timer=setTimeout(()=>clearDomain(s),domainOut);
     },hold);
   }
+  function clearCutTitle(cut){
+    cut.titleVideo=cut.titleMotion=null;
+    delete cut.element.dataset.titlePlaying;
+    delete cut.element.dataset.titleRetreat;
+    cut.element.style.removeProperty('--cut-rate');
+  }
+  function updateCutTitle(s){
+    const cut=s.cutin, video=cut?.titleVideo;
+    if(s.powerSave || !video)return;
+    const {currentTime,duration,playbackRate}=video;
+    if(!Number.isFinite(currentTime))return;
+    const motion=cut.titleMotion;
+    if(motion){
+      // Follow decoded media time even during a buffering pause.
+      const elapsed=currentTime*1000/playbackRate;
+      for(const animation of motion.animations)animation.currentTime=Math.min(elapsed,motion.end);
+      if(elapsed>=motion.end)cut.titleMotion=null;
+    }
+    if(!cut.element.hasAttribute('data-title-retreat') && Number.isFinite(duration) && duration>0 && currentTime/duration>=.5)
+      cut.element.dataset.titleRetreat='';
+  }
   function showCutin(s) {
     const image=posterImage(s,s.hero.id);
     const hero=s.hero, element=document.createElement('div');
@@ -246,6 +267,7 @@
       clearTimeout(cut.startup);
       cut.video?.rewind();
       cut.video=null;
+      clearCutTitle(cut);
       const remaining=shortCutMs-(performance.now()-cut.started);
       if(remaining<=0){complete();return;}
       element.dataset.media='poster';
@@ -263,6 +285,7 @@
     // The original poster is visible while playback starts. Bound both the
     // wait for the first decoded frame and the total cinematic time.
     const rate=cinematicRates[s.speed-1];
+    element.style.setProperty('--cut-rate',rate);
     element.dataset.media='ultimate';
     cut.video=media.ultimate;
     cut.startup=setTimeout(useShortCut,550);
@@ -279,6 +302,15 @@
           const remaining=Number.isFinite(video.duration) ? video.duration-video.currentTime : 3;
           cut.timer=setTimeout(complete,Math.max(0,remaining)*1000/rate+300);
         }
+        if(!cut.titleVideo){
+          cut.titleVideo=video;
+          if(!s.powerSave){
+            element.dataset.titlePlaying='';
+            const animations=element.querySelector('.battle-cut-title').getAnimations({subtree:true});
+            cut.titleMotion={animations,end:Math.max(0,...animations.map(animation=>animation.effect.getComputedTiming().endTime))};
+            updateCutTitle(s);
+          }
+        }
       },
       onEnd:complete,
       onError:useShortCut
@@ -293,6 +325,7 @@
     clearTimeout(cut.timer);
     clearTimeout(cut.startup);
     cut.video?.rewind();
+    clearCutTitle(cut);
     cut.element.remove();
     Sky.ui.cinematic(null);
   }
@@ -629,7 +662,7 @@
       elapsed=toHit;
     }
     s.effectClock+=mediaTime===null?elapsed:available;
-    if(s.phase==='cutin')return;
+    if(s.phase==='cutin'){updateCutTitle(s);return;}
     s.elapsed=reached?Math.max(s.elapsed,due):s.elapsed+elapsed;
     if(s.phase==='ready') {
       if(s.opening?.active){

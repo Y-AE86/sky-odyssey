@@ -293,8 +293,18 @@ body:has(.battle-page.spotlight) #bleed:has(.battle-domain[data-phase="active"])
 .battle-cutin[data-media="ultimate"] .battle-cut-streak::before {
   clip-path:polygon(0 96%,100% 69%,100% calc(69% + .16cqw),0 calc(96% + .16cqw));
 }
-.battle-cutin[data-media="ultimate"] .battle-cut-title {bottom:14%;}
-.battle-cutin[data-media="ultimate"] .battle-cut-title strong {animation:battle-ult-sweep .42s cubic-bezier(.18,.79,.18,1) both;}
+.battle-cutin[data-media="ultimate"] .battle-cut-title {bottom:14%;transform-origin:right bottom;}
+.battle-cutin[data-media="ultimate"] .battle-cut-title span {display:inline-block;opacity:0;}
+.battle-cutin[data-media="ultimate"] .battle-cut-title strong {letter-spacing:0;opacity:0;}
+.battle-cutin[data-media="ultimate"][data-title-playing] .battle-cut-title span {
+  animation:battle-cut-name-in calc(200ms / var(--cut-rate,1)) ease-out calc(300ms / var(--cut-rate,1)) both paused;
+}
+.battle-cutin[data-media="ultimate"][data-title-playing] .battle-cut-title strong {
+  animation:battle-cut-skill-in calc(350ms / var(--cut-rate,1)) ease-out calc(800ms / var(--cut-rate,1)) both paused;
+}
+.battle-cutin[data-media="ultimate"][data-title-retreat] .battle-cut-title {
+  animation:battle-cut-title-retreat calc(300ms / var(--cut-rate,1)) ease-out both;
+}
 .battle-result {
   position:absolute; inset:0; z-index:6; display:grid; place-items:center; background:rgba(8,10,27,.65); backdrop-filter:blur(6px);
 }
@@ -352,5 +362,12 @@ body:has(.battle-page.spotlight) #bleed:has(.battle-domain[data-phase="active"])
 @keyframes battle-rage-sheen {from{background-position:100% 0}to{background-position:-85% 0}}
 @keyframes battle-cut-in {0%{clip-path:polygon(0 50%,100% 41%,100% 42%,0 51%);} 14%,86%{clip-path:polygon(0 0,100% 0,100% 100%,0 100%);} 100%{clip-path:polygon(0 58%,100% 48%,100% 48.1%,0 58.1%);}}
 @keyframes battle-cut-pan {from{transform:translateX(-.2%) scale(1.003);} to{transform:translateX(.18%) scale(1.012);}}
-@keyframes battle-ult-sweep {from{transform:translateX(38%) skewX(-10deg);opacity:0;}to{transform:none;opacity:1;}}
+@keyframes battle-cut-name-in {from{transform:translateY(8px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+@keyframes battle-cut-skill-in {
+  from{letter-spacing:.35em;opacity:0;} 30%{opacity:1;} 75%{letter-spacing:-.02em;} to{letter-spacing:0;opacity:1;}
+}
+@keyframes battle-cut-title-retreat {from{transform:scale(1);opacity:1;}to{transform:scale(.96);opacity:.45;}}
 #stage.power-save .battle-cut-content,#stage.power-save .battle-cut-image {animation:none!important;}
+#stage.power-save .battle-cutin[data-media="ultimate"] :is(.battle-cut-title,.battle-cut-title span,.battle-cut-title strong) {
+  animation:none!important;transition:none!important;opacity:1;transform:none;
+}

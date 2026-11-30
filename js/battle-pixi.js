@@ -562,6 +562,7 @@
       this.textures = new Map();
       this.actionTextures = new Map();
       this.rigTextures = new Set();
+      this.animTextures = new Map();
       this.ratio = window.devicePixelRatio || 1;
       this.canvas = document.createElement('canvas');
       this.canvas.setAttribute('aria-label','星盘战台，左方我队六个阵位，右方敌队六个阵位');
@@ -795,8 +796,45 @@
       root.zIndex=n.y*this.h;
       this.unitLayer.addChild(root);
     }
+    async animImages(id,maxSize) {
+      const entry=Sky.chibiAnim?.[id];
+      if(!entry?.idle || !maxSize)return null;
+      const sheets=await Promise.all(['idle','atk'].map(async state=>{
+        const meta=entry[state];
+        if(!meta)return null;
+        const {cols,rows,cellW,cellH,frames}=meta;
+        const w=cols*cellW,h=rows*cellH;
+        if(!frames || frames>cols*rows || w>maxSize || h>maxSize)return null;
+        const image=new Image();
+        image.src=meta.src;
+        try{await image.decode();}catch{return null;}
+        return image.naturalWidth===w && image.naturalHeight===h ? {image,meta,state} : null;
+      }));
+      return sheets[0] ? sheets.filter(Boolean) : null;
+    }
+    cacheAnimation(id,sheets,standing) {
+      const anim={};
+      const idle=sheets[0].meta;
+      for(const {image,meta,state} of sheets){
+        const {cols,cellW:w,cellH:h,footX,footY,heightRatio}=meta;
+        const heightScale=idle.heightRatio/heightRatio;
+        const eye=footY-(idle.footY-standing.eye)/heightScale;
+        const base=new P.BaseTexture(image,{mipmap:P.MIPMAP_MODES.OFF,scaleMode:P.SCALE_MODES.LINEAR});
+        const key=state==='idle' ? id : id+'_atk';
+        const frames=Array.from({length:meta.frames},(_,frame)=>{
+          const rect=new P.Rectangle((frame%cols)*w,Math.floor(frame/cols)*h,w,h);
+          return {...standing,key,state,frame,w,h,footX,footY,eye,heightScale,texture:new P.Texture(base,rect)};
+        });
+        anim[state]={...meta,frames,base};
+        this.app.renderer.texture.bind(base);
+      }
+      this.animTextures.set(id,anim);
+      return anim;
+    }
     async load() {
       const heroes=[...new Set(this.nodes.map(n=>n.heroId))];
+      const gl=this.app?.renderer.gl;
+      const maxAnimSize=gl && /^https?:$/.test(location.protocol) ? gl.getParameter(gl.MAX_TEXTURE_SIZE) : 0;
       const offlineTextures=this.app ? Sky.art.loadOfflineTextures() : null;
       let offlinePoses;
       const effectsReady=this.vfx?.preload(heroes);
@@ -804,6 +842,7 @@
       const sources=await Promise.all(heroes.map(async id=>{
         const idleReady=this.actorImage(id,'idle',Sky.art(id,'chibi'),offlineTextures);
         const rigReady=this.rigImages(id);
+        const animReady=this.animImages(id,maxAnimSize);
         await catalog;
         const models=await Promise.all(actionStates.map(state=>{
           const url=Sky.art.pose(id,state);
@@ -811,10 +850,10 @@
           if(this.app)offlinePoses??=Sky.art.loadOfflinePoses();
           return this.actorImage(id,state,url,offlinePoses).catch(()=>null);
         }));
-        return {models:[await idleReady,...models.filter(Boolean)],art:await rigReady};
+        return {models:[await idleReady,...models.filter(Boolean)],art:await rigReady,sheets:await animReady};
       }));
       if (this.disposed) return;
-      for(const {models,art} of sources) {
+      for(const {models,art,sheets} of sources) {
         const idle=models[0],id=idle.id;
         for(const model of models){
           if(this.app && !model.direct){
@@ -829,10 +868,11 @@
             model.heightFactor=idle.heightFactor*(idle.footY-idle.eye)/(model.footY-model.eye);
           }
         }
-        if(this.app)for(const part of Object.values(art))if(part)part.texture=this.rigTexture(part.image);
+        const anim=sheets ? this.cacheAnimation(id,sheets,idle) : null;
+        if(this.app && !anim)for(const part of Object.values(art))if(part)part.texture=this.rigTexture(part.image);
         const poses=Object.fromEntries(models.map(model=>[model.state,model]));
         let rigBody=null;
-        if(art.body){
+        if(art.body && !anim){
           const {image,texture}=art.body,w=image.naturalWidth,h=image.naturalHeight;
           const footY=h>64?1-16/h:.985;
           rigBody={...idle,key:id+'_body',image,texture,w,h,footX:.5,footY,direct:false,
@@ -840,11 +880,12 @@
         }
         for(const n of this.nodes.filter(n=>n.heroId===id)) {
           n.poses=poses;
+          n.anim=anim;
           n.rigArt=art;
           n.rigBody=rigBody;
           n.grip=weaponGrips[id];
           n.weaponColor=palette[Sky.D.hero(id).element] || palette.light;
-          n.model=rigBody || idle;
+          n.model=anim?.idle.frames[0] || rigBody || idle;
           if(n.model.texture)this.createRig(n,n.model,art);
           else if(this.app && idle.direct){
             const body=document.createElement('div');
@@ -892,7 +933,14 @@
       this.hitstopRemaining-=held;
       return delta-held;
     }
-    beginAction(action,clock,duration) {
+    basicDuration(actorKey) {
+      return this.byKey[actorKey]?.anim?.atk?.durationMs;
+    }
+    basicHitTime(actorKey) {
+      const atk=this.byKey[actorKey]?.anim?.atk;
+      return atk ? Math.round(atk.durationMs*atk.hitProgress) : this.basicHitMs;
+    }
+    beginAction(action,clock,duration,firstHit=this.basicHitTime(action.actor)) {
       this.actionStart=clock; this.trailIndex=0;
       this.action=action;
       this.openingImpact=true;
@@ -913,7 +961,7 @@
         this.moveUltimate(0,duration || this.ultimatePlan?.duration || 610,clock);
       }
       if(!primary.length)return;
-      if(action.kind==='basic')this.vfx?.launchBasic(action,clock,this.basicHitMs);
+      if(action.kind==='basic')this.vfx?.launchBasic(action,clock,firstHit);
       if(action.kind==='ultimate' && !this.powerSave){
         const targets=[...new Set(primary.map(hit=>this.byKey[hit.target]))];
         const cx=targets.reduce((sum,t)=>sum+t.x,0)/targets.length;
@@ -991,6 +1039,15 @@
       const n=this.byKey[actor],dest=this.byKey[target];
       if(!n || !dest || !dash)return;
       const dir=n.side==='ally'?1:-1, close=melee.has(n.heroId);
+      if(n.anim?.atk){
+        const duration=n.anim.atk.durationMs,t=progress*duration;
+        const step=close ? ease(0,duration*.14,t)*(1-ease(duration*.84,duration,t)) : 0;
+        n.dx=(dest.x-dir*.14-n.x)*step;
+        n.dy=(dest.y-n.y)*step;
+        n.actionLift=0;
+        n.basicPose={progress,phase:progress<.14?'launch':progress<.84?'strike':'return',tilt:0,sx:1,sy:1};
+        return;
+      }
       const windup=this.basicWindupMs;
       const pull=Math.sin(clamp(elapsed/windup)*Math.PI*.5)*.013;
       if(elapsed<windup){
@@ -1030,7 +1087,8 @@
       }
     }
     bodyGhost(n,pose,start) {
-      const model=n.rigBody || (n.poses.atk?.texture ? n.poses.atk : n.poses.idle);
+      const model=n.anim ? this.actorModel(n,start,Infinity) :
+        n.rigBody || (n.poses.atk?.texture ? n.poses.atk : n.poses.idle);
       const ghost=new P.Sprite(model.texture);
       const scale=this.h*.204*n.magnification*n.depth*model.heightFactor/model.h;
       ghost.eventMode='none';
@@ -1081,7 +1139,7 @@
       for(const n of this.nodes){
         n.dx=n.dy=n.actionLift=0;
         n.rigPose=n.basicPose=null;
-        if(n.rig)n.rig.weaponPivot.visible=!!n.rigBody && !!n.rig.weaponSprite;
+        if(n.rig)n.rig.weaponPivot.visible=!n.anim && !!n.rigBody && !!n.rig.weaponSprite;
         if(clearEffects)n.reaction=n.shadowFlight=n.shadowReturn=n.landing=null;
       }
     }
@@ -1425,8 +1483,19 @@
       }
     }
     actorModel(n,clock,hurtAge) {
-      if(n.rigBody)return n.rigBody;
       const action=this.action?.actor===n.key ? this.action : null;
+      if(n.anim){
+        const {idle,atk}=n.anim;
+        if(action?.kind==='basic' && atk){
+          const progress=n.basicPose?.progress ?? clamp((clock-this.actionStart)/atk.durationMs);
+          return atk.frames[Math.min(atk.frames.length-1,Math.floor(progress*atk.frames.length))];
+        }
+        const index=this.powerSave ? 0 : Math.floor(clock*idle.fps/1000);
+        const last=idle.frames.length-1;
+        const frame=idle.loop==='pingpong' && last>0 ? last-Math.abs(index%(2*last)-last) : index%idle.frames.length;
+        return idle.frames[frame];
+      }
+      if(n.rigBody)return n.rigBody;
       const state=hurtAge<hurtPoseMs ? 'hurt' : action?.kind==='basic' ?
         (clock-this.actionStart<poseWindupMs ? 'windup' : 'atk') : action?.kind==='ultimate' ? 'atk' : 'idle';
       const model=n.poses[state];
@@ -1475,6 +1544,7 @@
       const lift=(n.actionLift+hop)*h;
       const ground={x:(n.x+n.dx)*w+rx*recoil,y:(n.y+n.dy+n.actionLift)*h+ry*recoil};
       // Recoil holds its frame while the contact ripples continue on the wall clock.
+      const animatedAttack=n.anim && model.state==='atk';
       const response=!this.powerSave && age<145 ? force : 0;
       const spring=response ? response*(-Math.exp(-age/21)+.54*Math.sin(age*.118)*Math.exp(-age/50)) : 0;
       const jitter=response ? response*(1-age/145)*Math.exp(-age/58) : 0;
@@ -1482,31 +1552,33 @@
       const shakeY=jitter ? Math.cos(age*.29)*h*.0020*jitter : 0;
       const x=ground.x+shakeX,y=ground.y-lift+shakeY;
       const actionPose=n.rigPose || n.basicPose;
-      const quiet=!actionPose && model.state==='idle';
+      const quiet=!n.anim && !actionPose && model.state==='idle';
       const breath=quiet ? Math.sin(clock/410+n.slot*1.67+(n.side==='enemy'?.85:0)) : 0;
       const landingAge=n.landing ? clock-n.landing.motionClock : Infinity;
       const bounce=landingAge>=0 && landingAge<165 ? Math.exp(-landingAge/47)*Math.cos(landingAge*.062) : 0;
-      const tilt=(actionPose?.tilt || 0)+(this.powerSave?0:rx*.085*push*force);
+      const tilt=(actionPose?.tilt || 0)+(this.powerSave || animatedAttack?0:rx*.085*push*force);
       const size=h*.204*n.magnification*n.depth*model.heightFactor;
-      const width=size*model.w/model.h;
+      const drawSize=size*(model.heightScale ?? 1);
+      const width=drawSize*model.w/model.h;
       const sign=n.mirror ? -1 : 1;
-      const sx=sign*(actionPose?.sx ?? 1)*(1+.126*spring-.012*breath+.075*bounce);
-      const sy=(actionPose?.sy ?? 1)*(1-.092*spring+.022*breath-.105*bounce);
+      const squash=animatedAttack ? 0 : spring, rebound=animatedAttack ? 0 : bounce;
+      const sx=sign*(actionPose?.sx ?? 1)*(1+.126*squash-.012*breath+.075*rebound);
+      const sy=(actionPose?.sy ?? 1)*(1-.092*squash+.022*breath-.105*rebound);
       const cos=Math.cos(tilt), sin=Math.sin(tilt);
-      const horizontal=width*Math.abs(sx)*cos, vertical=size*sy*cos;
+      const horizontal=width*Math.abs(sx)*cos, vertical=drawSize*sy*cos;
       const anchor=sign<0?1-model.footX:model.footX;
-      const slant=-sin*size*sy, rise=sin*width*sx;
+      const slant=-sin*drawSize*sy, rise=sin*width*sx;
       const upper=-model.footY*slant,lower=(1-model.footY)*slant;
       const leading=-model.footX*rise,trailing=(1-model.footX)*rise;
       const shadow=this.shadowPose(n,ground,lift,clock);
-      const visualHeight=size*(model.footY-model.eye);
-      return {x,y,body:{x,y},ground,lift,shadow,model,visualHeight,size,width,sx,sy,tilt,
+      const visualHeight=drawSize*(model.footY-model.eye);
+      return {x,y,body:{x,y},ground,lift,shadow,model,visualHeight,size,drawSize,width,sx,sy,tilt,
         weapon:this.weaponPose(n,size),white,flash,hue:n.reaction?.hue,shakeX,shakeY,age,
         left:x-horizontal*anchor+Math.min(upper,lower),right:x+horizontal*(1-anchor)+Math.max(upper,lower),
         top:y-vertical*model.footY+Math.min(leading,trailing),bottom:y+vertical*(1-model.footY)+Math.max(leading,trailing)};
     }
     weaponPose(n,size) {
-      if(!n.grip || !n.rigArt.weapon)return null;
+      if(n.anim || !n.grip || !n.rigArt.weapon)return null;
       const pose=n.rigPose, basic=n.basicPose;
       const summon=pose?.weaponAlpha ?? 0;
       if(!n.rigBody && summon<=.005)return null;
@@ -1728,7 +1800,7 @@
         if(n.flag) n.flag.visible=visible;
         if(n.dom) n.dom.body.hidden=!visible;
         if(!visible) continue;
-        const {x,y,size,width,sx,sy,tilt,white,flash,hue,shakeX,shakeY,shadow:groundShadow,model}=n.pose;
+        const {x,y,size,drawSize,width,sx,sy,tilt,white,flash,hue,shakeX,shakeY,shadow:groundShadow,model}=n.pose;
         const {footX,footY,image}=model;
         const lit=this.focus || this.previousFocus;
         const alpha=lit && !lit.has(n.key) ? 1-.65*(this.powerSave?Number(!!this.focus):cam.focus) : 1;
@@ -1768,7 +1840,7 @@
           bodyPivot.position.set(x-n.pose.ground.x,y-n.pose.ground.y);
           bodyPivot.scale.set(sx,sy);
           bodyPivot.rotation=tilt;
-          n.sprite.scale.set(size/model.h);
+          n.sprite.scale.set(drawSize/model.h);
           const tint=white ? 0xffffff : Math.max(8,Math.round(shade*255))*0x010101;
           if(backSprite){
             backSprite.anchor.set(footX,footY);
@@ -1781,7 +1853,9 @@
           // Red zero identifies the encoded flash. Green carries strength and
           // blue selects neutral, gold or plum in the existing actor batch.
           n.sprite.tint=white ? (Math.round(flash*255)<<8)|(hue==='gold'?128:hue==='plum'?255:0) : tint;
-          if(this.lighting){
+          // Standing-art optics sample whole-image UVs. Atlas cells use the same
+          // tint and hit-flash path without sampling outside their own frame.
+          if(this.lighting && !n.anim){
             const [sunX,sunY]=this.lighting.direction;
             const phase=this.feedbackClock/585+n.slot*1.8+n.x*5;
             const wind=model.state==='idle' ? Math.sin(phase)*.004+Math.sin(phase*.43)*.0015 : 0;
@@ -1800,7 +1874,7 @@
         }
         n.model=model;
         // Each flag and gauge is vector geometry at the canvas' actual backing density.
-        n.pinX=x-shakeX; n.pinY=y-shakeY-size*sy*footY-h*.010;
+        n.pinX=x-shakeX; n.pinY=y-shakeY-size*sy*(n.anim?.idle.footY ?? footY)-h*.010;
         if(n.flag) {
           n.flag.position.set(n.pinX*cam.zoom+cam.x,n.pinY*cam.zoom+cam.y);
           n.flag.scale.set(cam.zoom);
@@ -1832,6 +1906,7 @@
         jumpY:pose?.lift ?? 0,tilt:pose?.tilt ?? 0,scaleX:Math.abs(pose?.sx ?? 1),scaleY:pose?.sy ?? 1,
         elapsed:motion?.elapsed ?? null,bodySource:n.rigBody?n.rigArt.body.path:'classic',
         trails:this.trails.filter(trail=>trail.node===n).length,landingWave:n.rigPose?.groundWave!=null,
+        animation:n.anim ? {state:n.model.state,frame:n.model.frame,hasAttack:!!n.anim.atk} : null,
         weapon:{visible:!!weapon,rotation:weapon?.angle ?? 0,scale:weapon?.scale ?? 1,
           trails:n.rig?.weaponTrails.filter(trail=>weapon && trail.visible).length ?? 0,
           path:n.rigArt?.weapon?.path ?? null}};
@@ -1880,6 +1955,13 @@
         for(const t of this.textures.values()) t.destroy(true);
         for(const t of this.actionTextures.values()) t.destroy(true);
         for(const t of this.rigTextures)t.destroy(true);
+        for(const anim of this.animTextures.values()){
+          for(const {frames,base} of Object.values(anim)){
+            for(const {texture} of frames)texture.destroy();
+            base.destroy();
+          }
+        }
+        this.animTextures.clear();
         this.actionTextures.clear();
         this.rigTextures.clear();
       }

@@ -573,12 +573,17 @@
     s.attackCue=false;
     const action=s.action, ultimate=action.kind==='ultimate',hits=action.hits;
     const tail=Math.max(0,hits.length-1)*36;
-    s.duration=ultimate?610+tail*3:action.kind==='stun' || action.kind==='passive'?230+tail:Math.max(430,350+tail);
-    s.contact=hits.find(hit=>hit.kind==='damage' && !hit.auxiliary && !hit.periodic)?.target;
+    const basicDuration=action.kind==='basic' ? s.scene.basicDuration(action.actor) : undefined;
+    const contactIndex=hits.findIndex(hit=>hit.kind==='damage' && !hit.auxiliary && !hit.periodic);
+    s.duration=ultimate?610+tail*3:action.kind==='stun' || action.kind==='passive'?230+tail:
+      basicDuration ?? Math.max(430,350+tail);
+    s.firstHit=ultimate?ultimateHitDelay:action.kind==='passive'?60:action.kind==='stun'?100:
+      s.scene.basicHitTime(action.actor)-(basicDuration ? Math.max(0,contactIndex)*36 : 0);
+    s.contact=hits[contactIndex]?.target;
     s.impactPlan=ultimate ? s.scene.planUltimate(action,s.effectClock,s.speed) : null;
     s.presentation=preparePresentation(s.impactPlan);
     if(s.impactPlan)s.duration=s.impactPlan.duration;
-    s.scene.beginAction(action,s.effectClock,s.duration);
+    s.scene.beginAction(action,s.effectClock,s.duration,s.firstHit);
     announceSkill(s,action);
     if(ultimate) {
       hideTotal(s);
@@ -737,10 +742,9 @@
       elapsed+=s.carry; s.carry=0;
     }
     const a=s.action, ultimate=a?.kind==='ultimate';
-    const firstHit=a?.kind==='passive'?60:a?.kind==='stun'?100:ultimate?ultimateHitDelay:s.scene.basicHitMs;
     const pending=s.phase==='motion' ? a.hits[s.hitIndex] : null;
     const due=pending ? (pending.timing==='before'?0:
-      s.impactPlan?.due[s.hitIndex] ?? firstHit+s.hitIndex*(ultimate?108:36)):Infinity;
+      s.impactPlan?.due[s.hitIndex] ?? s.firstHit+s.hitIndex*(ultimate?108:36)):Infinity;
     // Present each real contact before spending the rest of a slow frame.
     // Carried motion resumes only after the live feedback ticker releases hitstop.
     const reached=Number.isFinite(due) && elapsed+s.elapsed>=due-.000001;

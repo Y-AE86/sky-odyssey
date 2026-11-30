@@ -114,7 +114,7 @@ function installRigProbe(){
     }
     if(this.action?.kind==='basic' && n?.side==='ally'){
       const row=this.inspect().positions.find(unit=>unit.key===n.key);
-      const basic=probe.basic[n.heroId] ||= {maxTrail:0,tilts:[]};
+      const basic=probe.basic[n.heroId] ||= {maxTrail:0,tilts:[],embedded:!!row.rig?.animation?.hasAttack};
       basic.maxTrail=Math.max(basic.maxTrail,row.rig?.trails ?? 0);
       if(row.rig?.tilt && basic.tilts.length<60)basic.tilts.push(row.rig.tilt);
     }
@@ -128,7 +128,8 @@ function installRigProbe(){
     const list=probe.frames[n.heroId] ||= [];
     if(list.length<450)list.push(frame);
     const request=probe.request;
-    if(request?.id!==n.heroId || !rig.weapon?.visible || rig.jumpY<this.h*.045)return rendered;
+    const embedded=!!rig.animation;
+    if(request?.id!==n.heroId || !embedded && !rig.weapon?.visible || rig.jumpY<this.h*.045)return rendered;
     if(request.kind==='skip'){
       probe.skip=frame;
       probe.request=null;
@@ -136,16 +137,21 @@ function installRigProbe(){
       return rendered;
     }
     if(request.kind==='capture' && (!request.contact || frame.contact) &&
-      rig.weapon.trails>=3 && !document.querySelector('.battle-cutin')){
+      (embedded || rig.weapon.trails>=3) && !document.querySelector('.battle-cutin')){
       if(session && !session.video.paused){
         pausedSession=session;
         startedPause=performance.now();
         session.video.pause();
       }
-      frame.paintedWeapon=weaponPixels(this,n.rig.weaponPivot);
-      if(frame.paintedWeapon<80){
-        probe.resume();
-        return rendered;
+      if(embedded){
+        frame.paintedAnimation=n.rig.root.visible && !n.rig.weaponPivot.visible &&
+          n.sprite.texture===n.anim.idle.frames[rig.animation.frame].texture;
+      }else{
+        frame.paintedWeapon=weaponPixels(this,n.rig.weaponPivot);
+        if(frame.paintedWeapon<80){
+          probe.resume();
+          return rendered;
+        }
       }
       probe.capture=frame;
       probe.request=null;
@@ -187,12 +193,15 @@ function verifyHome(point,label){
 function summarize(frames,id,rate,{power,requireCg,returning}){
   assert(frames?.length>=3,id+' rendered multiple real stage frames');
   assert(frames.every(frame=>frame.graph),id+' mounted an actual joint hierarchy');
-  const active=frames.filter(frame=>frame.rig.weapon?.visible);
-  assert(active.length>0,id+' displayed a real weapon');
+  const embedded=!!frames[0].rig.animation;
+  const active=embedded ? frames : frames.filter(frame=>frame.rig.weapon?.visible);
+  if(embedded)assert(active.every(frame=>frame.rig.animation?.state==='idle' && !frame.rig.weapon.visible),
+    id+' displays the authored sprite with its embedded weapon');
+  else assert(active.length>0,id+' displayed a real weapon');
   const activeStyle=active.find(frame=>frame.rig.style)?.rig.style;
   assert.equal(activeStyle,styles[id],id+' action style');
-  const path=active[0].rig.weapon.path;
-  assert.equal(path,'assets/weapons/weapon_'+id+'.png',id+' uses its lossless native weapon');
+  const path=embedded ? null : active[0].rig.weapon.path;
+  if(!embedded)assert.equal(path,'assets/weapons/weapon_'+id+'.png',id+' uses its lossless native weapon');
   const duration=returning?.time-frames[0].time;
   assert(duration>0 && duration<4200/rate+400,id+' action comes back to idle in bounded wall time');
   if(!power){
@@ -200,9 +209,11 @@ function summarize(frames,id,rate,{power,requireCg,returning}){
     assert(airborne.length>0,id+' weapon is visible during an actual jump');
     assert(airborne.some(frame=>frame.shadow?.scale<.98 && frame.shadow.alpha<.98),
       id+' shadow becomes smaller and lighter when airborne');
-    assert(active.some(frame=>frame.rig.weapon.scale>=1.35 && frame.rig.weapon.scale<=1.66),
-      id+' weapon summon uses the specified magnification');
-    assert(Math.max(...active.map(frame=>frame.rig.weapon.trails))>=3,id+' weapon swing leaves actual layered ghosts');
+    if(!embedded){
+      assert(active.some(frame=>frame.rig.weapon.scale>=1.35 && frame.rig.weapon.scale<=1.66),
+        id+' weapon summon uses the specified magnification');
+      assert(Math.max(...active.map(frame=>frame.rig.weapon.trails))>=3,id+' weapon swing leaves actual layered ghosts');
+    }
   }
   if(requireCg && ['melee','ranged'].includes(styles[id])){
     const held=active.filter(frame=>frame.media?.held);
@@ -211,7 +222,8 @@ function summarize(frames,id,rate,{power,requireCg,returning}){
       const previous=active[i];
       return next.media?.held && previous.media?.held && next.clock===previous.clock &&
         next.media.frame===previous.media.frame &&
-        Math.abs(next.rig.weapon.rotation-previous.rig.weapon.rotation)<1e-6 &&
+        (embedded ? next.rig.animation.frame===previous.rig.animation.frame :
+          Math.abs(next.rig.weapon.rotation-previous.rig.weapon.rotation)<1e-6) &&
         Math.abs(next.rig.jumpY-previous.rig.jumpY)<1e-6;
     });
     assert(frozen,id+' skeletal pose and weapon freeze on the same decode frame');
@@ -220,7 +232,7 @@ function summarize(frames,id,rate,{power,requireCg,returning}){
   if(styles[id]==='melee' && !power){
     const max=Math.max(...active.map(frame=>frame.rig.weapon.rotation));
     const min=Math.min(...active.map(frame=>frame.rig.weapon.rotation));
-    assert(max-min>=2.35,id+' weapon makes a large melee arc');
+    if(!embedded)assert(max-min>=2.35,id+' weapon makes a large melee arc');
     assert(frames.some(frame=>frame.rig.trails>=4),id+' melee lunge displays four body afterimages');
   }
   if(styles[id]==='shield' && !power)
@@ -296,7 +308,8 @@ async function runRigUpgrade(browser,origin,spec,{root,out},{action,battle,geome
         await p.waitForFunction(id=>rigProbe.capture?.id===id,id);
         try {
           const frame=await p.evaluate(()=>rigProbe.capture);
-          assert(frame.paintedWeapon>=80,id+' independent weapon materially contributes to the final canvas');
+          if(frame.rig.animation)assert(frame.paintedAnimation,id+' uses the authored texture and keeps the weapon layer hidden');
+          else assert(frame.paintedWeapon>=80,id+' independent weapon materially contributes to the final canvas');
           captures[id]=frame;
           await shot('rig-'+id);
         } finally {await p.evaluate(()=>rigProbe.resume());}
@@ -307,11 +320,15 @@ async function runRigUpgrade(browser,origin,spec,{root,out},{action,battle,geome
       runs[id]=summarize(record.frames,id,rate,{power,requireCg:realCG,returning:record.returning});
     }
     if(full && formation===firstTeam){
-      await p.waitForFunction(()=>rigProbe.basic.h01?.maxTrail>=2,null,{timeout:20000});
-      await p.waitForFunction(()=>rigProbe.basic.h01?.tilts.some(angle=>angle<-.02) &&
-        rigProbe.basic.h01?.tilts.some(angle=>angle>.02),null,{timeout:20000});
+      await p.waitForFunction(()=>{
+        const basic=rigProbe.basic.h01;
+        return basic && (basic.embedded || basic.maxTrail>=2 && basic.tilts.some(angle=>angle<-.02) &&
+          basic.tilts.some(angle=>angle>.02));
+      },null,{timeout:20000});
       const check=await p.evaluate(()=>({basic:rigProbe.basic.h01,idle:rigProbe.idle}));
-      assert.equal(check.basic.maxTrail,2,'basic dash has two body ghosts');
+      if(check.basic.embedded)assert(check.basic.maxTrail===0 && check.basic.tilts.length===0,
+        'authored basic dash keeps the original shape and draws no procedural ghosts');
+      else assert.equal(check.basic.maxTrail,2,'basic dash has two body ghosts');
       assert(check.idle.length>=6 && new Set(check.idle.map(row=>row.y.toFixed(3))).size>=3,
         'idle actors breathe at visibly different phases');
       assert(check.idle.every(row=>Math.abs(row.x-1)<=.013 && Math.abs(row.y-1)<=.023),
@@ -338,8 +355,9 @@ async function runRigUpgrade(browser,origin,spec,{root,out},{action,battle,geome
       await cast(firstTeam,'h01');
       await p.locator('.battle-result').waitFor();
       const sample=await p.evaluate(()=>rigProbe.skip);
-      assert(sample?.rig.jumpY>sample.stage[1]*.045 && sample.rig.weapon.visible,
-        'skip click lands during an actual airborne weapon pose');
+      assert(sample?.rig.jumpY>sample.stage[1]*.045 &&
+        (sample.rig.animation ? !sample.rig.weapon.visible : sample.rig.weapon.visible),
+        'skip click lands during an actual airborne attack pose');
       const result=await settle(true);
       skip={...sample,reconciled:result.reconciled,slots:result.positions.length};
     }

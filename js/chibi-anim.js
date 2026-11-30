@@ -2,6 +2,7 @@
 window.Sky = window.Sky || {};
 window.Sky.chibiAnim = {
   "h01": {
+    "scale": 1.42,
     "idle": {
       "src": "assets/chibi/anim/h01_idle.webp",
       "cols": 5,
@@ -31,7 +32,13 @@ window.Sky.chibiAnim = {
       "heightRatio": 0.7208,
       "fps": 24,
       "durationMs": 1200,
-      "hitProgress": 0.5
+      "hitProgress": 0.5,
+      "stopOffset": 0.16,
+      "beats": [
+        { "at": 0.27, "share": 0.25, "emphasis": "light" },
+        { "at": 0.50, "share": 0.25, "emphasis": "light" },
+        { "at": 0.77, "share": 0.50, "emphasis": "heavy" }
+      ]
     }
   }
 };

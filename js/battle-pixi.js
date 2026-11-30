@@ -1109,16 +1109,16 @@
       this.flashStart=start;
       this.impactFlash.style.opacity=String(this.flashPeak);
     }
-    returnPulse(actorKey) {
+    returnPulse(actorKey,targetKey) {
       if(this.powerSave || this.disposed)return;
-      const n=this.byKey[actorKey], start=this.feedbackClock;
+      const actorNode=this.byKey[actorKey], anchor=this.byKey[targetKey] || actorNode, start=this.feedbackClock;
       const flashAlpha=.34, ringScale=1.55, power=.0155;
-      const contact=n ? this.impactContact(n,palette[Sky.D.hero(n.heroId).element] || palette.light) :
-        {x:.5,y:.58,chest:0,color:palette.light};
+      const color=palette[Sky.D.hero(actorNode?.heroId)?.element] || palette.light;
+      const contact=anchor ? this.impactContact(anchor,color) : {x:.5,y:.58,chest:0,color};
       this.startImpactFlash(start,flashAlpha,returnFlashMs);
       this.impactRings.push({...contact,start,heavy:true,scale:ringScale});
-      this.camera.strike({x:n?.side==='enemy'?-.85:.85,y:-.35},power,start);
-      this.lastReturnPulse={actor:actorKey,at:start,flashAlpha,flashDuration:returnFlashMs,ringScale,power};
+      this.camera.strike({x:actorNode?.side==='enemy'?-.85:.85,y:-.35},power,start);
+      this.lastReturnPulse={actor:actorKey,target:anchor?.key ?? null,at:start,flashAlpha,flashDuration:returnFlashMs,ringScale,power};
 
       // Cutins can finish between battle ticks. Present the handoff without advancing the action clock.
       this.render(performance.now(),this.actionStart);

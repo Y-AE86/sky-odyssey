@@ -337,7 +337,11 @@
       clearCutin(s);
       if(s.scene.hasCinema)openDomain(s,hero.id);
       startImpact(s);
-      s.scene.returnPulse?.(s.action?.actor);
+      const {actor,hits}=s.action, {byKey}=s.scene;
+      const actorNode=byKey[actor];
+      const target=s.countKind==='damage' && actorNode ? [hits[s.primaryHits[0]]?.target,s.contact].find(key=>
+        byKey[key] && byKey[key].side!==actorNode.side) : undefined;
+      s.scene.returnPulse?.(actor,target);
     };
     element.querySelector('.battle-cut-skip').addEventListener('click',complete,{once:true});
     document.addEventListener('click',event=>{

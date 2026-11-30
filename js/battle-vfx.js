@@ -3,7 +3,13 @@
   const Sky=window.Sky, P=window.PIXI;
   const cells=3, cell=418, size=cells*cell;
   const supportOpacity=.65;
-  const emberTailMs=500;
+  const emberTailMs=1300;
+  const emberFlashMs=80, emberRingMs=320;
+  const emberGroups=[
+    {size:[4,7],lifeMs:350,delayMs:20,speed:1.4,lift:.038,gravity:.032,stretch:.004,opacity:1,textures:['hard','streak']},
+    {size:[6,10],lifeMs:800,delayMs:60,speed:.8,lift:.046,gravity:.26,stretch:.0016,opacity:.88,textures:['soft','hard']},
+    {size:[12,20],lifeMs:emberTailMs,delayMs:0,speed:.45,lift:.029,gravity:.026,stretch:0,opacity:.32,textures:['puff'],normal:true}
+  ];
   const videoDefaults={duration:2850,beats:[260,1080,1920]};
   const comboVideo=(cues,weights,stagger)=>({
     duration:videoDefaults.duration,beats:cues,presentation:{cues,weights,stagger}
@@ -81,7 +87,8 @@
   function mixTint(tint,target,ratio){
     const channel=shift=>{
       const value=(tint>>>shift)&255;
-      return Math.round(value+(target-value)*ratio);
+      const channelTarget=(target>>>shift)&255;
+      return Math.round(value+(channelTarget-value)*ratio);
     };
     return (channel(16)<<16)|(channel(8)<<8)|channel(0);
   }
@@ -199,11 +206,11 @@
     return canvases.get(url);
   }
 
-  function lightSprite(texture){
+  function lightSprite(texture,blendMode=P.BLEND_MODES.ADD){
     const sprite=new P.Sprite(texture);
     sprite.anchor.set(.5);
     sprite.eventMode='none';
-    sprite.blendMode=P.BLEND_MODES.ADD;
+    sprite.blendMode=blendMode;
     return sprite;
   }
   function unitAnchor(n,w,h){
@@ -583,7 +590,7 @@
         const finisher=index===lastIndex && role!=='group';
         const entry=this.create(atlas,{actor:action.actor,target,targets:keys,role,hitIndex:index,finisher,
           due:due[index],start:Math.max(minClock,clock+due[index]-windup),scale:magnification,alpha});
-        // Start one shower during the final flare, then carry it past the whole cast.
+        // One explosion starts at the final contact and outlives the atlas.
         entry.emberPending=finisher && !!this.screenLayer;
         if(!byHit.has(index))byHit.set(index,[]);
         byHit.get(index).push(entry);
@@ -1022,7 +1029,7 @@
           if(!art)continue;
           const view=new P.Container(),sprite=lightSprite(art.texture),ring=lightSprite(art.texture),inner=lightSprite(art.texture);
           view.eventMode='none';
-          const tint=ally ? mixTint(emberColors[Sky.D.hero(n.heroId).element] ?? emberColors.light,255,.55) :
+          const tint=ally ? mixTint(emberColors[Sky.D.hero(n.heroId).element] ?? emberColors.light,0xffffff,.55) :
             n.boss?0xffb8cf:0xd8b8ff;
           sprite.tint=ring.tint=inner.tint=tint;
           ring.visible=false;
@@ -1160,7 +1167,7 @@
       const cached=this.emberTextures.get(kind);
       if(cached)return cached;
       const canvas=document.createElement('canvas');
-      const size=kind==='soft' ? 24 : 32;
+      const size=kind==='ring' ? 96 : kind==='soft' ? 24 : 32;
       const width=canvas.width=kind==='streak' ? 64 : size;
       const height=canvas.height=kind==='streak' ? 16 : size;
       const ctx=canvas.getContext('2d');
@@ -1183,6 +1190,12 @@
         ctx.globalCompositeOperation='destination-in';
         ctx.fillStyle=across;
         ctx.fillRect(0,0,width,height);
+      }else if(kind==='ring'){
+        ctx.beginPath();
+        ctx.arc(size/2,size/2,size*.45,0,2*Math.PI);
+        ctx.lineWidth=1.75;
+        ctx.strokeStyle='#fff';
+        ctx.stroke();
       }else if(kind==='puff'){
         for(let i=0;i<7;i++){
           const seed=i*31+5;
@@ -1226,23 +1239,39 @@
       const slot=this.nodes[info.actor].slot;
       const shift=(1+slot)*.63+info.hitIndex*.41;
       const seed=(Math.imul(sequence,0x9e3779b1)+Math.imul(slot,0x85ebca6b)+Math.imul(info.hitIndex,0xc2b2ae35))>>>0;
-      const highlightTint=caster.element==='ink' ? 0xe8c8ff : mixTint(tint,255,.35);
+      const highlightTint=caster.element==='ink' ? 0xe8c8ff : mixTint(tint,0xffffff,.35);
       const darkTint=caster.element==='ink' ? 0x7a4bb8 : mixTint(tint,0,.42);
-      const particles=Array.from({length:count},(_,index)=>{
-        const h1=hash01(index*7+13+seed), h2=hash01(index*11+57+seed);
-        const h3=hash01(index*17+331+seed);
-        const angle=shift+index*2.39996+(h1-.5)*1.8;
-        const spread=.35+h2*.95;
-        const lifeSec=.55+h3*.4;
-        const x=Math.cos(angle), y=Math.sin(angle);
-        const kindRoll=hash01(index*13+971+seed);
-        const kind=kindRoll<.40 ? 'soft' : kindRoll<.65 ? 'hard' : kindRoll<.85 ? 'streak' : 'puff';
-        const light=lightSprite(this.emberTextureFor(kind));
-        light.visible=false;
-        view.addChild(light);
-        return {light,x,y,spread,delay:(index*31)%94,size:4+spread*6,lifeSec};
+      const core=lightSprite(this.emberTextureFor('soft'));
+      const ring=lightSprite(this.emberTextureFor('ring'),P.BLEND_MODES.NORMAL);
+      ring.tint=highlightTint;
+      const fast=Math.round(count*.55), medium=Math.round(count*.30);
+      const counts=[fast,medium,count-fast-medium];
+      const tints=[[0xffffff,highlightTint],[highlightTint,darkTint],[darkTint,darkTint]];
+      let index=0;
+      const groups=emberGroups.map((settings,i)=>{
+        const {size:[min,max],delayMs,textures,normal}=settings;
+        const [from,to]=tints[i];
+        const particles=Array.from({length:counts[i]},()=>{
+          const n=index++;
+          const h1=hash01(n*7+13+seed), h2=hash01(n*11+57+seed);
+          const angle=shift+n*2.39996+(2*h1-1)*1.8;
+          const spread=.35+h2*.95;
+          const size=min+(max-min)*hash01(n*17+331+seed);
+          const kind=textures[Math.floor(hash01(n*13+971+seed)*textures.length)];
+          const light=lightSprite(this.emberTextureFor(kind),normal?P.BLEND_MODES.NORMAL:undefined);
+          light.visible=false;
+          light.tint=from;
+          return {light,x:Math.cos(angle)*spread,y:Math.sin(angle)*spread,delay:delayMs*(n*31%94)/94,size};
+        });
+        return {settings,from,to,particles,visible:0};
       });
-      const burst={key:info.key,actor:info.actor,count,tint,highlightTint,darkTint,visible:0,view,particles,
+      // Keep translucent dust and the ring behind the additive layers.
+      for(let i=groups.length-1;i>=0;i--){
+        for(const {light} of groups[i].particles)view.addChild(light);
+      }
+      view.addChildAt(ring,counts[2]);
+      view.addChild(core);
+      const burst={key:info.key,actor:info.actor,count,tint,visible:0,view,core,ring,groups,
         x:sprite.x/w,y:sprite.y/h,startedAt:time,atlasEndedAt:null,remainingMs:null};
       entry.emberBurst=burst;
       this.embers.add(burst);
@@ -1250,36 +1279,56 @@
     }
     drawEmbers(time,w,h){
       for(const burst of this.embers){
-        const {atlasEndedAt,particles,startedAt,highlightTint,darkTint}=burst;
-        const tail=atlasEndedAt===null ? 0 : bound((time-atlasEndedAt)/emberTailMs,0,1);
-        burst.remainingMs=atlasEndedAt===null ? null : emberTailMs*(1-tail);
-        if(tail>=1){this.removeEmbers(burst);continue;}
-        const envelope=1-smooth(0,1,tail);
+        const {atlasEndedAt,startedAt,core,ring,groups}=burst;
         const age=time-startedAt;
-        let visible=0;
+        const tail=atlasEndedAt===null ? 0 : bound((time-atlasEndedAt)/emberTailMs,0,1);
+        // A tail ends when its last dust puff expires, within the atlas tail limit.
+        const remaining=Math.min(emberTailMs-age,emberTailMs*(1-tail));
+        burst.remainingMs=atlasEndedAt===null ? null : Math.max(0,remaining);
+        if(remaining<=0){this.removeEmbers(burst);continue;}
+        const envelope=1-smooth(0,1,tail);
+        const unit=h/720;
         burst.view.position.set(burst.x*w,burst.y*h);
-        for(const {light,x,y,spread,delay,size,lifeSec} of particles){
-          if(age<delay)continue;
-          const t=(age-delay)/1000;
-          const k=bound(1-t/lifeSec,0,1);
-          if(k<=0){light.visible=false;continue;}
-          const decay=Math.exp(-3.5*t), travel=1-decay;
-          light.position.set(h*x*spread*(.039+.16*travel),
-            h*(y*spread*(.029+.102*travel)-.038*t+.016*t*t));
-          const vx=h*x*spread*.16*3.5*decay;
-          const vy=h*(y*spread*.102*3.5*decay-.038+.032*t);
-          const sp=Math.hypot(vx,vy);
-          const stretch=1+Math.min(sp*.004,3.2);
-          light.rotation=Math.atan2(vy,vx);
-          const baseScale=h*size*1.35/(720*24);
-          const sizeScale=baseScale*(.35+.65*k);
-          light.scale.set(sizeScale*stretch,sizeScale);
-          light.alpha=envelope*smooth(0,.065,t)*Math.min(1,k*1.8);
-          light.tint=k>.72 ? 0xffffff : k>.42 ? highlightTint : darkTint;
-          light.visible=true;
-          visible++;
+        const flash=Math.max(0,1-age/emberFlashMs), shock=Math.max(0,1-age/emberRingMs);
+        core.visible=flash>0;
+        if(core.visible){
+          core.scale.set(unit*(44+174*(1-flash**3))/core.texture.width);
+          core.alpha=flash**1.6;
         }
-        burst.visible=visible;
+        ring.visible=shock>0;
+        if(ring.visible){
+          ring.scale.set(unit*(32+218*(1-shock**2.4))/ring.texture.width);
+          ring.alpha=.72*shock**1.5;
+        }
+        burst.visible=0;
+        for(const group of groups){
+          const {settings:{lifeMs,speed,lift,gravity,stretch,opacity},from,to,particles}=group;
+          const radialX=.16*speed, radialY=.102*speed;
+          group.visible=0;
+          for(const {light,x,y,delay,size} of particles){
+            const ms=age-delay;
+            const k=1-ms/lifeMs;
+            if(ms<=0 || k<=0){light.visible=false;continue;}
+            const t=ms/1000;
+            const decay=Math.exp(-3.5*t), travel=1-decay;
+            light.position.set(h*x*(.039+radialX*travel),h*(y*(.029+radialY*travel)-lift*t+.5*gravity*t*t));
+            let elongation=1;
+            if(stretch){
+              // Differentiate the same path to align and stretch the spark along its motion.
+              const vx=h*x*radialX*3.5*decay;
+              const vy=h*(y*radialY*3.5*decay-lift+gravity*t);
+              elongation+=Math.min(Math.hypot(vx,vy)*stretch,3.2);
+              light.rotation=Math.atan2(vy,vx);
+            }
+            const pixels=unit*size*(.35+.65*k);
+            light.scale.set(pixels*elongation/light.texture.width,pixels/light.texture.height);
+            light.alpha=envelope*opacity*smooth(0,.045,t)*Math.min(1,1.8*k);
+            if(from!==to)light.tint=mixTint(from,to,1-k);
+            light.visible=true;
+            group.visible++;
+          }
+          burst.visible+=group.visible;
+        }
       }
     }
     removeEmbers(burst){
@@ -1305,7 +1354,6 @@
         const frame=impactClock===null ? localFrame : impactFrame+localFrame;
         const fade=entry.fadeAt===undefined?1:1-bound((effectTime-entry.fadeAt)/82,0,1);
         if(frame>=atlas.frames.length || !fade){
-          if(fade && entry.emberPending && info.renderedImpactAt!==null)this.spawnEmbers(entry,time,w,h);
           this.remove(entry,time);
           continue;
         }
@@ -1329,7 +1377,7 @@
         sprite.visible=true;
         next.visible=blend>0;
         this.position(entry,effectTime,w,h);
-        if(entry.emberPending && impactClock!==null && frame>=Math.max(5,impactFrame+1))
+        if(entry.emberPending && impactClock!==null)
           this.spawnEmbers(entry,time,w,h);
       }
       this.drawEmbers(time,w,h);
@@ -1368,8 +1416,12 @@
       return {ready,active:[...this.active].map(entry=>entry.info),last:this.last,
         vfxVideos:[...this.vfxVideos.values()].filter(v=>!v.failed && v.video.readyState>=2).map(v=>v.id),
         activeVideo,
-        embers:[...this.embers].map(({key,actor,count,visible,tint,startedAt,atlasEndedAt,remainingMs})=>
-          ({key,actor,count,visible,tint,startedAt,atlasEndedAt,remainingMs})),
+        embers:[...this.embers].map(({key,actor,count,visible,tint,startedAt,atlasEndedAt,remainingMs,core,ring,groups})=>
+          ({key,actor,count,visible,tint,startedAt,atlasEndedAt,remainingMs,layers:[
+            {id:'L1',count:1,visible:Number(core.visible)},
+            {id:'L2',count:1,visible:Number(ring.visible)},
+            ...groups.map((group,i)=>({id:'L'+(i+3),count:group.particles.length,visible:group.visible}))
+          ]})),
         artReady:[...this.artTextures.keys()],
         projectiles:[...this.flights].filter(f=>f.sprite).map(f=>({key:f.key,actor:f.actor,target:f.target,
           progress:f.progress,rotation:f.sprite.rotation,x:f.sprite.x,y:f.sprite.y,

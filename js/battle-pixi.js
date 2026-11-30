@@ -466,42 +466,64 @@
   class BattleCamera {
     constructor() {this.reset();}
     reset() {
-      this.zoom=1; this.x=this.y=this.focus=this.kickX=this.kickY=0;
-      this.aim={x:.5,y:.5}; this.kick=null; this.move=null;
+      this.zoom=this.backdropZoom=1;
+      this.x=this.y=this.focus=this.kickX=this.kickY=this.rebound=0;
+      this.aim={x:.5,y:.5}; this.kick=null; this.move=null; this.zoomImpact=null;
     }
     frame(aim,time) {
       const target=aim?1:0;
-      this.move={from:this.focus,to:target,start:time,ms:aim?180:260};
+      this.move={from:this.focus,to:target,start:time,ms:aim?250:260};
       if(aim)this.aim=aim;
     }
-    strike(dir,power,time,coalesce=false) {
+    strike(dir,power,time,coalesce=false,ultimate) {
       if(coalesce && this.kick?.start===time && this.kick.power>power)return;
       this.kick={dir,power,start:time};
+      if(ultimate!==undefined)this.zoomImpact={start:time,power,ultimate};
     }
-    update(time,w,h,left,right) {
+    update(time,w,h,left,right,top=Infinity,bottom=-Infinity) {
       if(this.move){
         const m=this.move,t=clamp((time-m.start)/m.ms);
         this.focus=m.from+(m.to-m.from)*t*t*(3-2*t);
         if(t===1)this.move=null;
       }
-      let dx=0,dy=0,punch=0;
+      let dx=0,dy=0;
       if(this.kick){
         const {start,dir,power}=this.kick, t=clamp((time-start)/190);
         const wave=Math.cos(t*tau*2.5)*Math.exp(-4*t)*(1-t);
         dx=dir.x*w*power*wave; dy=(dir.y+.25)*h*power*wave;
-        punch=.04*(power/.009)*Math.max(0,1-t*3)**2;
         if(t===1)this.kick=null;
       }
-      const zoom=1+.115*this.focus+punch;
+
+      // Keep the basic foreground punch and give ultimate impacts a separate lens spring.
+      this.rebound=0;
+      let punch=0;
+      if(this.zoomImpact){
+        const {start,power,ultimate}=this.zoomImpact;
+        const t=clamp((time-start)/(ultimate?210:190/3)), decay=(1-t)**2;
+        if(ultimate)this.rebound=Math.min(1,power/.0192)*decay*(.095*Math.sin(t*tau)-.026*Math.cos(t*tau));
+        else punch=.04*(power/.009)*decay;
+        if(t===1)this.zoomImpact=null;
+      }
+      this.backdropZoom=Math.max(1,1+.06*this.focus+this.rebound);
       const overflow=this.kick?9:0;
-      const gutter=Math.max(6,w*.007,overflow);
-      // Fit the lineup first, then let the kick spend the inset down to the screen edge.
-      this.zoom=right>left ? Math.min(zoom,(w-2*gutter)/(right-left)) : zoom;
-      const minX=gutter-left*this.zoom, maxX=w-gutter-right*this.zoom;
+      const edge=5, gutter=Math.max(6,w*.007,overflow+edge);
+      // Share the inset when the lineup fills the view. Keep room for the kick
+      // without making the zoom limit depend on the current shake direction.
+      const inset=Math.max(6,w*.007,edge+overflow/2);
+      const width=right-left, height=bottom-top;
+      const widthLimit=width>0 ? (w-2*inset)/width : Infinity;
+      const heightLimit=height>0 ? (h-2*inset)/height : Infinity;
+      this.zoom=Math.min(this.backdropZoom+punch,widthLimit,heightLimit);
+      const insetX=Math.min(gutter,(w-width*this.zoom)/2), insetY=Math.min(gutter,(h-height*this.zoom)/2);
+      const minX=insetX-left*this.zoom, maxX=w-insetX-right*this.zoom;
+      const minY=insetY-top*this.zoom, maxY=h-insetY-bottom*this.zoom;
       const desiredX=(1-this.zoom)*this.aim.x*w+(.5-this.aim.x)*.16*this.focus*w;
+      const desiredY=(1-this.zoom)*this.aim.y*h+(.51-this.aim.y)*.12*this.focus*h;
       const framedX=Math.max(minX,Math.min(maxX,desiredX));
-      this.x=Math.max(minX-overflow,Math.min(maxX+overflow,framedX+dx));
-      this.y=(1-this.zoom)*this.aim.y*h+(.51-this.aim.y)*.12*this.focus*h+dy;
+      const framedY=Math.max(minY,Math.min(maxY,desiredY));
+      const reachX=Math.min(overflow,insetX-edge), reachY=Math.min(overflow,insetY-edge);
+      this.x=Math.max(minX-reachX,Math.min(maxX+reachX,framedX+dx));
+      this.y=Math.max(minY-reachY,Math.min(maxY+reachY,framedY+dy));
       this.kickX=dx; this.kickY=dy;
     }
   }
@@ -569,6 +591,16 @@
           backgroundAlpha:0, autoDensity:true, antialias:true, powerPreference:'high-performance',
           autoStart:false, sharedTicker:false, eventMode:'none'});
         this.battleCamera = new P.Container();
+        // Keep the screen CG between the world and the camera-aligned contact pass.
+        this.cameraScales=[];
+        const scaleLayer=parent=>{
+          if(powerSave)return parent;
+          const layer=new P.Container();
+          parent.addChild(layer);
+          this.cameraScales.push(layer);
+          return layer;
+        };
+        const world=scaleLayer(this.battleCamera);
         this.groundFxLayer = new P.Container();
         this.unitLayer = new P.Container();
         this.unitLayer.sortableChildren=true;
@@ -582,7 +614,7 @@
         this.sparkInk=new Paint(this.sparks,null);
         this.overlay = new P.Graphics();
         this.overFxLayer.addChild(this.overlay,this.sparks);
-        this.battleCamera.addChild(this.groundFxLayer,this.unitLayer,this.overFxLayer);
+        world.addChild(this.groundFxLayer,this.unitLayer,this.overFxLayer);
         this.app.stage.addChild(this.battleCamera);
         if(!powerSave){
           this.screenFxLayer = new P.Container();
@@ -591,7 +623,8 @@
           this.contactFxLayer=new P.Container();
           this.contactFxLayer.eventMode='none';
           this.performerLayer=new P.Container();
-          this.contactFxLayer.addChild(this.performerLayer,this.sparks);
+          this.contactSpace=scaleLayer(this.contactFxLayer);
+          this.contactSpace.addChild(this.performerLayer,this.sparks);
           this.app.stage.addChild(this.screenFxLayer,this.contactFxLayer);
         }
         this.vfx=new Sky.BattleVfx(this.overFxLayer,this.app.renderer,this.byKey,this.groundFxLayer,this.screenFxLayer,host);
@@ -1176,13 +1209,13 @@
           const strong=finisher || hit.crit;
           const power=strong?.0192:heavy?.0136:light?.0037:ultimate?.0077:.0056;
           if(!hit.periodic && (!meta.sharedBeat || strong) && !presentation?.collapsed)
-            this.camera.strike(dir,power,this.feedbackClock,!!presentation);
+            this.camera.strike(dir,power,this.feedbackClock,!!presentation,ultimate);
           this.bursts.push({...contact,start:this.feedbackClock,dir,count:sparks,heavy,periodic:!!hit.periodic});
         }
       }else{
         if(hit.kind==='heal' && (!quietSupport || hit.amount>0))this.vfx?.healRing(n.key,effectClock);
         if(finisher && pulse.flashAlpha>0){
-          this.camera.strike({x:this.byKey[actor].side==='ally'?.70:-.70,y:-.52},.009,this.feedbackClock);
+          this.camera.strike({x:this.byKey[actor].side==='ally'?.70:-.70,y:-.52},.009,this.feedbackClock,false,true);
           this.lastImpact={actor,target:n.key,critical:false,finisher,hold,sparks:0,beat:meta.beat,beats:meta.beats,...pulse};
         }
       }
@@ -1192,7 +1225,7 @@
       const screenContact=!!plan?.videoVfx;
       const spark=damage && !hit.periodic && (!covered || screenContact) && (!ultimate || plan || hit.auxiliary) &&
         this.vfx?.spark(effectActor,n.key,index,due,effectClock,clock,{heavy,covered:screenContact,
-          layer:screenContact?this.contactFxLayer:undefined,feedbackClock:this.feedbackClock});
+          layer:screenContact?this.contactSpace:undefined,feedbackClock:this.feedbackClock});
       if(!covered && !spark && !hit.periodic){
         const fallbackUltimate=ultimate && !plan;
         this.effects.push({actor:effectActor,target:n.key,element,ultimate:fallbackUltimate,start:clock,duration:fallbackUltimate?625:325});
@@ -1459,15 +1492,18 @@
       const sign=n.mirror ? -1 : 1;
       const sx=sign*(actionPose?.sx ?? 1)*(1+.126*spring-.012*breath+.075*bounce);
       const sy=(actionPose?.sy ?? 1)*(1-.092*spring+.022*breath-.105*bounce);
-      const horizontal=width*Math.abs(sx)*Math.cos(tilt);
+      const cos=Math.cos(tilt), sin=Math.sin(tilt);
+      const horizontal=width*Math.abs(sx)*cos, vertical=size*sy*cos;
       const anchor=sign<0?1-model.footX:model.footX;
-      const slant=-Math.sin(tilt)*size*sy;
+      const slant=-sin*size*sy, rise=sin*width*sx;
       const upper=-model.footY*slant,lower=(1-model.footY)*slant;
+      const leading=-model.footX*rise,trailing=(1-model.footX)*rise;
       const shadow=this.shadowPose(n,ground,lift,clock);
       const visualHeight=size*(model.footY-model.eye);
       return {x,y,body:{x,y},ground,lift,shadow,model,visualHeight,size,width,sx,sy,tilt,
         weapon:this.weaponPose(n,size),white,flash,hue:n.reaction?.hue,shakeX,shakeY,age,
-        left:x-horizontal*anchor+Math.min(upper,lower),right:x+horizontal*(1-anchor)+Math.max(upper,lower)};
+        left:x-horizontal*anchor+Math.min(upper,lower),right:x+horizontal*(1-anchor)+Math.max(upper,lower),
+        top:y-vertical*model.footY+Math.min(leading,trailing),bottom:y+vertical*(1-model.footY)+Math.max(leading,trailing)};
     }
     weaponPose(n,size) {
       if(!n.grip || !n.rigArt.weapon)return null;
@@ -1490,7 +1526,7 @@
         alpha:n.rigBody?1:summon,trail:sweep,direction,
         step:direction*(.18+sweep*.24),gx,gy,path};
     }
-    drawRigWeapon(n) {
+    drawRigWeapon(n,tint) {
       const {weaponPivot,weaponSprite,weaponTrails,weaponArc}=n.rig;
       const p=n.pose.weapon;
       weaponPivot.visible=!!(p && weaponSprite);
@@ -1499,6 +1535,7 @@
       weaponPivot.rotation=p.angle;
       weaponPivot.alpha=p.alpha;
       weaponSprite.scale.set(p.pixels);
+      weaponSprite.tint=tint;
       for(const [i,trail] of weaponTrails.entries()){
         const lag=i+1;
         trail.visible=p.trail>.04;
@@ -1520,7 +1557,7 @@
         }
       }
     }
-    drawDomWeapon(n) {
+    drawDomWeapon(n,shadeFilter) {
       const img=n.dom.weapon,p=n.pose.weapon;
       if(!img)return;
       img.hidden=!p;
@@ -1529,9 +1566,9 @@
       const width=img.naturalWidth*p.pixels,height=img.naturalHeight*p.pixels;
       img.style.cssText='width:'+width+'px;height:'+height+'px;left:'+(dx*cos-dy*sin-width*p.gx)+'px;top:'+
         (dx*sin+dy*cos-height*p.gy)+'px;transform-origin:'+p.gx*100+'% '+p.gy*100+'%;transform:rotate('+tilt+
-        'rad) scale('+sx+','+sy+') rotate('+p.angle+'rad);opacity:'+p.alpha;
+        'rad) scale('+sx+','+sy+') rotate('+p.angle+'rad);opacity:'+p.alpha+';filter:'+(shadeFilter || 'none');
     }
-    drawCanvasWeapon(n) {
+    drawCanvasWeapon(n,shadeFilter) {
       const p=n.pose.weapon;
       if(!p)return;
       const {x,y,tilt,sx,sy}=n.pose,c=this.ctx,image=n.rigArt.weapon.image;
@@ -1550,6 +1587,7 @@
       }
       c.globalCompositeOperation='source-over';
       c.globalAlpha=p.alpha;
+      if(shadeFilter)c.filter=shadeFilter;
       c.rotate(p.angle);
       c.drawImage(image,-width*p.gx,-height*p.gy,width,height);
       c.restore();
@@ -1583,8 +1621,8 @@
         c.restore();
       }
     }
-    shakeBackdrop(dx,dy) {
-      const backdrop=this.backdrop, active=!!(dx || dy);
+    shakeBackdrop(dx,dy,zoom=1) {
+      const backdrop=this.backdrop, active=zoom>1 || !!(dx || dy);
       if(!backdrop || (!active && !this.backdropKick))return;
       const domain=active?backdrop.querySelector('.battle-domain img'):null;
       if(this.shakenDomain && this.shakenDomain!==domain){
@@ -1593,7 +1631,11 @@
       }
       this.shakenDomain=domain;
       if(!active){
-        this.backdropKick.hidden=true;
+        if(!this.backdropKick.hidden){
+          this.backdropKick.hidden=true;
+          this.backdropKick.style.translate='';
+          this.backdropKick.style.scale='';
+        }
         return;
       }
       if(!this.backdropKick){
@@ -1605,16 +1647,20 @@
         backdrop.prepend(layer);
         this.backdropKick=layer;
       }
-      // Keep the existing cover crop and expand only enough to cover the translated edges.
+      // The safe stage gives a conservative cover margin on a wider viewport.
       const overscan=1+2*Math.max(Math.abs(dx)/this.w,Math.abs(dy)/this.h);
+      const scale=Math.max(overscan,zoom);
       const translate=dx+'px '+dy+'px';
       this.backdropKick.hidden=false;
       this.backdropKick.style.translate=translate;
-      this.backdropKick.style.scale=overscan;
+      this.backdropKick.style.scale=scale;
       if(domain){
         domain.style.translate=translate;
-        domain.style.scale=overscan;
+        domain.style.scale=scale;
       }
+    }
+    depthTone(n) {
+      return n.slot<3 || this.action?.actor===n.key || this.focus?.has(n.key) ? 1 : .85;
     }
     render(time,effectClock=0,speed=1) {
       if (!this.ready || this.disposed || !this.w) return;
@@ -1623,21 +1669,30 @@
       if (this.app) {if(this.effects.length || this.drewEffects) this.overlay.clear();}
       else {c.setTransform(this.ratio,0,0,this.ratio,0,0); c.clearRect(0,0,w,h);}
       const cam=this.camera;
-      let left=Infinity,right=-Infinity;
+      let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
       for(const n of this.nodes){
         n.pose=this.actorPose(n,effectClock);
         if(!n.pose)continue;
         left=Math.min(left,n.pose.left);
         right=Math.max(right,n.pose.right);
+        top=Math.min(top,n.pose.top);
+        bottom=Math.max(bottom,n.pose.bottom);
       }
-      cam.update(this.feedbackClock,w,h,left,right);
-      this.shakeBackdrop(cam.kickX,cam.kickY);
+      if(!this.powerSave)cam.update(this.feedbackClock,w,h,left,right,top,bottom);
+      this.shakeBackdrop(cam.kickX,cam.kickY,cam.backdropZoom);
       if(this.app){
-        this.battleCamera.position.set(cam.x,cam.y); this.battleCamera.scale.set(cam.zoom);
-        this.contactFxLayer?.position.set(cam.x,cam.y); this.contactFxLayer?.scale.set(cam.zoom);
-        this.flags.position.set(cam.x,cam.y); this.flags.scale.set(cam.zoom);
-        if(this.domLayer.childElementCount)this.domLayer.style.transform='translate('+cam.x+'px,'+cam.y+'px) scale('+cam.zoom+')';
+        const cx=w/2, cy=h/2;
+        // Compensate for the center pivot so consumers retain cam.zoom * point + cam.x/y.
+        const panX=cam.x+(cam.zoom-1)*cx, panY=cam.y+(cam.zoom-1)*cy;
+        for(const layer of this.cameraScales){
+          layer.parent.position.set(panX,panY);
+          layer.position.set(cx,cy);
+          layer.pivot.set(cx,cy);
+          layer.scale.set(cam.zoom);
+        }
       }else{c.translate(cam.x,cam.y);c.scale(cam.zoom,cam.zoom);}
+      if(this.domLayer.childElementCount)
+        this.domLayer.style.transform='translate('+cam.x+'px,'+cam.y+'px) scale('+cam.zoom+')';
       if(this.rimStart!=null){
         const t=clamp((this.feedbackClock-this.rimStart)/40);
         this.rim.style.opacity=String(.52*(1-t));
@@ -1677,6 +1732,7 @@
         const {footX,footY,image}=model;
         const lit=this.focus || this.previousFocus;
         const alpha=lit && !lit.has(n.key) ? 1-.65*(this.powerSave?Number(!!this.focus):cam.focus) : 1;
+        const shade=alpha*this.depthTone(n);
         const shadowSize=h*.204*n.magnification*n.depth*n.poses.idle.heightFactor;
         const shadowWidth=shadowSize*.30*groundShadow.scale*(this.lighting?1:1-Math.min(.30,Math.abs(n.dx)));
         const shadowHeight=shadowSize*.050*groundShadow.scale;
@@ -1692,16 +1748,17 @@
           c.globalAlpha=shadowAlpha;this.footMark(this.shadowInk,n.side==='enemy');c.restore();
         }
         const portraitFilter=white?'brightness('+(1+2.2*flash)+') saturate(.65)':'';
+        const shadeFilter=!n.rig && !white && shade<1 ? 'brightness('+shade+')' : '';
         if(n.dom) {
           const {body,shadow,portrait}=n.dom;
           if(n.model!==model)portrait.src=image.src;
           body.style.cssText='left:'+x+'px;top:'+y+'px;z-index:'+Math.round(n.y*100);
           portrait.style.cssText='width:'+width+'px;height:'+size+'px;left:'+(-width*footX)+'px;top:'+(-size*footY)+
             'px;transform-origin:'+footX*100+'% '+footY*100+'%;transform:rotate('+tilt+'rad) scale('+sx+','+sy+
-            ');filter:'+(portraitFilter || 'brightness('+alpha+')');
+            ');filter:'+(portraitFilter || shadeFilter || 'none');
           shadow.style.cssText='width:'+shadowWidth*2+'px;height:'+shadowHeight*2+'px;opacity:'+shadowAlpha+
             ';left:'+(groundShadow.x-x)+'px;top:'+(groundShadow.y-y)+'px';
-          this.drawDomWeapon(n);
+          this.drawDomWeapon(n,shadeFilter);
         } else if(n.rig) {
           if(n.model!==model){
             n.sprite.texture=model.texture;
@@ -1712,17 +1769,18 @@
           bodyPivot.scale.set(sx,sy);
           bodyPivot.rotation=tilt;
           n.sprite.scale.set(size/model.h);
+          const tint=white ? 0xffffff : Math.max(8,Math.round(shade*255))*0x010101;
           if(backSprite){
             backSprite.anchor.set(footX,footY);
             backSprite.scale.set(size/model.h);
             backSprite.rotation=Math.sin(effectClock/460+n.slot)*.025;
-            backSprite.alpha=alpha;
+            backSprite.tint=tint;
+            backSprite.alpha=white?alpha:1;
           }
-          this.drawRigWeapon(n);
+          this.drawRigWeapon(n,tint);
           // Red zero identifies the encoded flash. Green carries strength and
           // blue selects neutral, gold or plum in the existing actor batch.
-          n.sprite.tint=white ? (Math.round(flash*255)<<8)|(hue==='gold'?128:hue==='plum'?255:0) :
-            Math.round(alpha*255)*0x010101;
+          n.sprite.tint=white ? (Math.round(flash*255)<<8)|(hue==='gold'?128:hue==='plum'?255:0) : tint;
           if(this.lighting){
             const [sunX,sunY]=this.lighting.direction;
             const phase=this.feedbackClock/585+n.slot*1.8+n.x*5;
@@ -1734,17 +1792,19 @@
           }
         } else {
           c.save(); c.translate(x,y);c.rotate(tilt); c.scale(sx,sy);
-          if(portraitFilter || alpha<1)c.filter=portraitFilter || 'brightness('+alpha+')';
+          if(portraitFilter || shadeFilter)c.filter=portraitFilter || shadeFilter;
           const back=n.rigArt.back?.image;
           if(back)c.drawImage(back,-width*footX,-size*footY,back.naturalWidth*size/model.h,back.naturalHeight*size/model.h);
           c.drawImage(image,-width*footX,-size*footY,width,size); c.restore();
-          this.drawCanvasWeapon(n);
+          this.drawCanvasWeapon(n,shadeFilter);
         }
         n.model=model;
         // Each flag and gauge is vector geometry at the canvas' actual backing density.
         n.pinX=x-shakeX; n.pinY=y-shakeY-size*sy*footY-h*.010;
         if(n.flag) {
-          n.flag.position.set(n.pinX,n.pinY); n.flag.alpha=alpha;
+          n.flag.position.set(n.pinX*cam.zoom+cam.x,n.pinY*cam.zoom+cam.y);
+          n.flag.scale.set(cam.zoom);
+          n.flag.alpha=alpha;
           if(n.flagHP!==n.hp || n.flagShield!==n.shield || n.flagRage!==n.rage || n.flagW!==w || n.flagH!==h) {
             n.flag.clear(); this.flagGeometry(n.flagInk,n,0,0,1);
             n.flagHP=n.hp; n.flagShield=n.shield; n.flagRage=n.rage; n.flagW=w; n.flagH=h;
@@ -1782,6 +1842,7 @@
       return {renderer:this.app?'pixi-webgl':'canvas2d',resolution:this.ratio, canvas:[this.canvas.width,this.canvas.height],
         lighting:this.lighting || null,
         camera:{zoom:this.camera.zoom,x:this.camera.x,y:this.camera.y,kick:!!this.camera.kick,focus:this.camera.focus,
+          backdropZoom:this.camera.backdropZoom,rebound:this.camera.rebound,
           hitstopRemaining:this.hitstopRemaining,filters:this.impulses?.inspect() || {active:[],shockwave:null,chromatic:null,bloom:null},
           flashStart:this.flashStart,flashAlpha:Number(this.impactFlash.style.opacity),flashDuration:impactFlashMs,
           pulseClock:this.impactRings.at(-1)?.start ?? null,ringCount:this.impactRings.length,ringDuration:impactRingMs,
@@ -1790,7 +1851,7 @@
         cinema:{supported:this.hasCinema,impact:null},
         layers:this.app?['groundFxLayer','unitLayer','overFxLayer']:[],
         stage:[this.w,this.h],positions:this.nodes.map(n=>({key:n.key,heroId:n.heroId,x:n.x,y:n.y,mirror:n.mirror,
-          sourceFacing:n.sourceFacing,depth:n.depth,boss:n.boss,magnification:n.magnification,
+          sourceFacing:n.sourceFacing,depth:n.depth,depthTone:this.depthTone(n),boss:n.boss,magnification:n.magnification,
           artwork:'original',source:n.dom?'native-image':this.app?'pixi-texture':'canvas-image',
           rig:this.inspectRig(n),
           pose:n.model?.state,poseTexture:n.model?.key,footAnchor:n.model?[n.model.footX,n.model.footY]:null,

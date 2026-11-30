@@ -11,6 +11,9 @@
     frostShatter:'寒星碎裂',frostSplash:'冰伤溅射',shieldBreak:'碎盾回生',
     undying:'免死庇护',lastStand:'圣翼庇护',lastStandShield:'圣翼护盾'};
   const shortCutMs=850, cinematicRates=[1,3/1.9,3/1.25], ultimateHitDelay=80;
+  const cutPalette={ink:'#c18aff',ice:'#8fefff',water:'#69ebcd',light:'#ffdf87',
+    gear:'#ffae61',blood:'#ff698f',thunder:'#75bfff',fire:'#ff8449'};
+  const cutDustRate=12, cutDustLife=1.2, cutChargeEnd=.65;
   const cgHitstopBudget=1100, finalHitReserve=125, minCgBeatHold=55;
   const openingMs=2200, openingSweepAt=2100, openingSweepMs=220, openingBannerMs=420;
   const openingPhases=[[300,'scrim'],[900,'arrays'],[1400,'buffs'],[1900,'pillars'],[2100,'pulse'],[openingMs,'sweep']];
@@ -209,14 +212,76 @@
       domain.timer=setTimeout(()=>clearDomain(s),domainOut);
     },hold);
   }
-  function clearCutTitle(cut){
-    cut.titleVideo=cut.titleMotion=null;
+  function cutDustHash(n){
+    n=Math.imul(n^(n>>>16),0x7feb352d);
+    n=Math.imul(n^(n>>>15),0x846ca68b);
+    return ((n^(n>>>16))>>>0)/0x100000000;
+  }
+  function mountCutCharge(element,heroId){
+    const layer=document.createElement('div'), canvas=document.createElement('canvas');
+    const type=Sky.D.hero(heroId)?.element;
+    const color=Object.hasOwn(cutPalette,type)?cutPalette[type]:cutPalette.light;
+    layer.className='battle-cut-charge';
+    layer.setAttribute('aria-hidden','true');
+    layer.style.setProperty('--cut-charge-color',color);
+    layer.append(canvas);
+    element.querySelector('.battle-cut-title').before(layer);
+    const ctx=canvas.getContext('2d'), charge={layer,canvas,ctx,color,time:null,duration:null};
+    const resize=()=>{
+      const {clientWidth:width,clientHeight:height}=canvas;
+      if(canvas.width===width && canvas.height===height)return;
+      canvas.width=width;canvas.height=height;
+      charge.time=null;
+    };
+    resize();
+    charge.resize=new ResizeObserver(resize);
+    charge.resize.observe(canvas);
+    return charge;
+  }
+  function drawCutCharge(cut,time,duration,progress){
+    const charge=cut.charge;
+    if(charge.time===time && charge.duration===duration)return;
+    charge.time=time;charge.duration=duration;
+    const rise=unitProgress(progress/cutChargeEnd);
+    charge.layer.style.setProperty('--cut-vignette',.6*(1-(1-rise)**2));
+    charge.layer.style.setProperty('--cut-glow',.3-.15*Math.cos(time*2*Math.PI/.9));
+    cut.element.style.setProperty('--cut-scale',1+.02*progress);
+    const {canvas,ctx,color}=charge, {width,height}=canvas;
+    if(!ctx || !width || !height)return;
+    ctx.clearRect(0,0,width,height);
+    ctx.globalCompositeOperation='lighter';
+    ctx.fillStyle=color;
+    // Derive live particles from media time so dropped frames and speed changes
+    // cannot add or lose emissions. The canvas only covers the rise distance.
+    const first=Math.max(1,Math.ceil((time-cutDustLife)*cutDustRate));
+    const last=Math.floor(Math.min(time,duration*cutChargeEnd)*cutDustRate);
+    for(let index=first;index<=last;index++){
+      const age=time-index/cutDustRate, seed=index*4;
+      const speed=50+60*cutDustHash(seed+1), phase=2*Math.PI*cutDustHash(seed+2);
+      const x=width*cutDustHash(seed+3)+8*Math.sin(age*5+phase);
+      const radius=1+1.2*cutDustHash(seed+4);
+      ctx.globalAlpha=.55*unitProgress((cutDustLife-age)/.4);
+      ctx.beginPath();
+      ctx.arc(x,height-age*speed,radius,0,2*Math.PI);
+      ctx.fill();
+    }
+  }
+  function clearCutFrame(cut){
+    cut.frameVideo=cut.titleMotion=null;
+    if(cut.charge){
+      const {resize,canvas,layer}=cut.charge;
+      resize.disconnect();
+      canvas.width=canvas.height=0;
+      layer.remove();
+      cut.charge=null;
+    }
+    cut.element.style.removeProperty('--cut-scale');
     delete cut.element.dataset.titlePlaying;
     delete cut.element.dataset.titleRetreat;
     cut.element.style.removeProperty('--cut-rate');
   }
-  function updateCutTitle(s){
-    const cut=s.cutin, video=cut?.titleVideo;
+  function updateCutFrame(s){
+    const cut=s.cutin, video=cut?.frameVideo;
     if(s.powerSave || !video)return;
     const {currentTime,duration,playbackRate}=video;
     if(!Number.isFinite(currentTime))return;
@@ -227,8 +292,10 @@
       for(const animation of motion.animations)animation.currentTime=Math.min(elapsed,motion.end);
       if(elapsed>=motion.end)cut.titleMotion=null;
     }
-    if(!cut.element.hasAttribute('data-title-retreat') && Number.isFinite(duration) && duration>0 && currentTime/duration>=.5)
-      cut.element.dataset.titleRetreat='';
+    if(!Number.isFinite(duration) || duration<=0)return;
+    const progress=unitProgress(currentTime/duration);
+    if(!cut.element.hasAttribute('data-title-retreat') && progress>=.5)cut.element.dataset.titleRetreat='';
+    drawCutCharge(cut,currentTime,duration,progress);
   }
   function showCutin(s) {
     const image=posterImage(s,s.hero.id);
@@ -267,7 +334,7 @@
       clearTimeout(cut.startup);
       cut.video?.rewind();
       cut.video=null;
-      clearCutTitle(cut);
+      clearCutFrame(cut);
       const remaining=shortCutMs-(performance.now()-cut.started);
       if(remaining<=0){complete();return;}
       element.dataset.media='poster';
@@ -302,13 +369,14 @@
           const remaining=Number.isFinite(video.duration) ? video.duration-video.currentTime : 3;
           cut.timer=setTimeout(complete,Math.max(0,remaining)*1000/rate+300);
         }
-        if(!cut.titleVideo){
-          cut.titleVideo=video;
+        if(!cut.frameVideo){
+          cut.frameVideo=video;
           if(!s.powerSave){
+            cut.charge=mountCutCharge(element,hero.id);
             element.dataset.titlePlaying='';
             const animations=element.querySelector('.battle-cut-title').getAnimations({subtree:true});
             cut.titleMotion={animations,end:Math.max(0,...animations.map(animation=>animation.effect.getComputedTiming().endTime))};
-            updateCutTitle(s);
+            updateCutFrame(s);
           }
         }
       },
@@ -325,7 +393,7 @@
     clearTimeout(cut.timer);
     clearTimeout(cut.startup);
     cut.video?.rewind();
-    clearCutTitle(cut);
+    clearCutFrame(cut);
     cut.element.remove();
     Sky.ui.cinematic(null);
   }
@@ -662,7 +730,7 @@
       elapsed=toHit;
     }
     s.effectClock+=mediaTime===null?elapsed:available;
-    if(s.phase==='cutin'){updateCutTitle(s);return;}
+    if(s.phase==='cutin'){updateCutFrame(s);return;}
     s.elapsed=reached?Math.max(s.elapsed,due):s.elapsed+elapsed;
     if(s.phase==='ready') {
       if(s.opening?.active){

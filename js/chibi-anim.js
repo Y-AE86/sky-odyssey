@@ -40,5 +40,87 @@ window.Sky.chibiAnim = {
         { "at": 0.77, "share": 0.50, "emphasis": "heavy" }
       ]
     }
+  },
+  "h02": {
+    "scale": 1.42,
+    "idle": {
+      "src": "assets/chibi/anim/h02_idle.webp",
+      "cols": 5,
+      "rows": 4,
+      "frames": 20,
+      "cellW": 265,
+      "cellH": 340,
+      "sheetW": 1325,
+      "sheetH": 1360,
+      "footX": 0.5545,
+      "footY": 0.9926,
+      "heightRatio": 0.9836,
+      "fps": 10,
+      "loop": "loop"
+    },
+    "atk": {
+      "src": "assets/chibi/anim/h02_atk.webp",
+      "cols": 6,
+      "rows": 5,
+      "frames": 30,
+      "cellW": 512,
+      "cellH": 288,
+      "sheetW": 3072,
+      "sheetH": 1440,
+      "footX": 0.2971,
+      "footY": 0.9014,
+      "heightRatio": 0.7222,
+      "fps": 20,
+      "durationMs": 1500,
+      "hitProgress": 0.69,
+      "stopOffset": 0.16,
+      "audio": { "src": "assets/chibi/anim/h02_atk.wav", "durationMs": 2980 },
+      "beats": [
+        { "at": 0.14, "share": 0.25, "emphasis": "light" },
+        { "at": 0.31, "share": 0.25, "emphasis": "light" },
+        { "at": 0.69, "share": 0.50, "emphasis": "heavy" }
+      ]
+    }
+  },
+  "h04": {
+    "scale": 1.66,
+    "idle": {
+      "src": "assets/chibi/anim/h04_idle.webp",
+      "cols": 5,
+      "rows": 4,
+      "frames": 20,
+      "cellW": 250,
+      "cellH": 340,
+      "sheetW": 1250,
+      "sheetH": 1360,
+      "footX": 0.4982,
+      "footY": 0.987,
+      "heightRatio": 0.829,
+      "fps": 10,
+      "loop": "loop"
+    },
+    "atk": {
+      "src": "assets/chibi/anim/h04_atk.webp",
+      "cols": 6,
+      "rows": 5,
+      "frames": 30,
+      "cellW": 512,
+      "cellH": 288,
+      "sheetW": 3072,
+      "sheetH": 1440,
+      "footX": 0.2841,
+      "footY": 0.9,
+      "heightRatio": 0.7139,
+      "fps": 20,
+      "durationMs": 1500,
+      "hitProgress": 0.59,
+      "stopOffset": 0.16,
+      "audio": { "src": "assets/chibi/anim/h04_atk.wav", "durationMs": 2980 },
+      "beats": [
+        { "at": 0.14, "share": 0.25, "emphasis": "light" },
+        { "at": 0.31, "share": 0.25, "emphasis": "light" },
+        { "at": 0.59, "share": 0.50, "emphasis": "heavy" }
+      ]
+    }
   }
 };

@@ -1241,7 +1241,7 @@ async function checkCutWatchdog(p) {
       const voice=voices.find(v=>v.id==='h06');
       return {ended:mediaEnded.includes('h06'),skips:cutSkips.length,rate:voice?.rate};
     });
-    assert.equal(results[scenario].rate,2.4,'the dedicated clip entered at the 3× game speed');
+    assert(Math.abs(results[scenario].rate-2.4)<.001,'the dedicated clip entered at the 3× game speed');
     assert.equal(results[scenario].skips,0);
     assert.equal(results[scenario].ended,scenario==='slow','a progressing clip ends naturally, a stalled clip yields to the real hit');
     await settleVfxFixture(p);
@@ -1600,6 +1600,11 @@ async function runVfxFocus(browser,origin,spec) {
       if(basicHudOnly || (hudOnly && spec.name==='desktop'))outcome[powerSave?'basicPower':'basic']=await checkBasicHud(p,powerSave);
       if(basicHudOnly)continue;
       if(powerSave){
+        // Exercise missing basic art and a present ultimate atlas in the same light-mode battle.
+        await p.evaluate(()=>{
+          const lookup=Sky.art.battleVfx;
+          Sky.art.battleVfx=key=>key==='spark'?null:lookup(key);
+        });
         await startFullVfxFixture(p,{formation:leads,powerSave:true});
         await recordUltimateVfx(p);
         await p.waitForFunction(()=>window.__skyVfxProbe.hits.some(hit=>!hit.ultimate));
@@ -1607,10 +1612,18 @@ async function runVfxFocus(browser,origin,spec) {
         await p.waitForFunction(()=>window.__skyVfxProbe.hits.some(hit=>hit.ultimate && hit.heroId==='h06' && hit.actor[0]==='a'));
         const hits=await p.evaluate(()=>[window.__skyVfxProbe.hits.find(hit=>!hit.ultimate),
           window.__skyVfxProbe.hits.find(hit=>hit.ultimate && hit.heroId==='h06' && hit.actor[0]==='a')]);
-        assert(hits.every(hit=>hit.procedural && hit.effects.length===0));
-        assert.deepEqual((await status(p)).vfx.ready,[]);
-        assert.deepEqual(artRequests(),[],'power saving uses no VFX atlas resources');
-        outcome.powerSave={hits,requests:0};
+        assert(hits[0].procedural && hits[0].effects.length===0,'missing spark uses the procedural hit');
+        assertVfxPeak(hits[1],'h06','single',3,spec);
+        assert(hits.every(hit=>!hit.camera.filters.active.length && !hit.camera.hitstopRemaining));
+        const {vfx}=await status(p);
+        assert(vfx.ready.includes('h06') && !vfx.ready.includes('spark'));
+        assert.deepEqual(vfx.embers,[]);
+        assert.deepEqual(vfx.artReady,[]);
+        const loaded=artRequests();
+        assert(loaded.length && loaded.every(url=>/\/(?:vfx_ult_h\d\d\.png|vfx_hit_spark\.png|offline-vfx\.js)$/.test(url)),
+          'power saving loads only the lightweight hit and ultimate atlases');
+        assert(!requested.some(url=>/\/videos\/vfx_h\d\d\.mp4$/.test(url)));
+        outcome.powerSave={hits,requests:loaded.length};
         if(hudOnly)outcome.powerSave.hud=await checkPowerHud(p);
         await settleVfxFixture(p);
       } else {

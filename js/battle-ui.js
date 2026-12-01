@@ -102,7 +102,7 @@
       number.dataset.hitIndex=part.index;
       number.dataset.hitPart=part.part;
     }
-    const caption=combatLabels[hit.effect] || (hit.periodic?'灼烧':critical?'暴击':part?.targetFinisher?'终结':'');
+    const caption=combatLabels[hit.effect] || (hit.periodic?'灼烧':critical?'暴击':part?.targetFinisher?(part.basic?'重击':'终结'):'');
     if(caption){
       const prefix=document.createElement('small');
       prefix.textContent=caption; number.append(prefix);
@@ -461,7 +461,8 @@
     const a=s.action,n=s.scene.byKey[hit.target];
     const source=s.scene.byKey[hit.source];
     const element=hit.periodic?'fire':source?Sky.D.hero(source.heroId).element:s.hero.element;
-    s.scene.hit(a.actor,hit,element,a.kind==='ultimate',now,s.effectClock,index,due,meta);
+    if(meta.basicCompanion)s.scene.applyHitState(hit);
+    else s.scene.hit(a.actor,hit,element,a.kind==='ultimate',now,s.effectClock,index,due,meta);
     if(hit.kind!=='state' && !meta.presentation?.stateOnly &&
       (!meta.presentation?.support || hit.amount>0 || hit.kind==='damage'))popup(s,n,hit,meta.presentation);
     if(hit.rage!==undefined)s.rage[hit.target]=hit.rage;
@@ -477,7 +478,7 @@
       button.hitFlash.onfinish=()=>button.classList.remove('taking-hit');
     }
     if(count)countImpact(s,hit,meta.finisher,!!meta.presentation);
-    if(hit.kind==='damage')Sky.sound(hit.amount===0?'shield':hit.crit?'crit':'hit');
+    if(hit.kind==='damage')Sky.sound(meta.basicFinisher && meta.emphasis==='heavy'?'crit':hit.amount===0?'shield':hit.crit?'crit':'hit');
     else if(hit.kind!=='state' && hit.amount>0)Sky.sound(hit.kind);
     refreshUI(s);
   }
@@ -505,12 +506,43 @@
     const ultimate=s.action.kind==='ultimate';
     s.scene.resetMotion(); s.root.classList.remove('spotlight');
     s.phase='ready'; s.duration=ultimate?185:75; s.elapsed=0;
-    if(ultimate){
-      if(s.hitsShown)hideTotal(s,true);
-      if(s.scene.byKey[s.action.actor].side==='ally')endDomain(s,s.impactPlan?.videoVfx);
-    }
-    s.presentation=null;
+    if((ultimate || s.basicCombo) && s.hitsShown)hideTotal(s,true);
+    if(ultimate && s.scene.byKey[s.action.actor].side==='ally')endDomain(s,s.impactPlan?.videoVfx);
+    s.basicCombo=s.presentation=null;
     sync(s);
+  }
+  function prepareBasicCombo(s,index) {
+    const {actor,hits}=s.action;
+    const original=hits[index];
+    const beats=s.scene.basicAttack(actor)?.beats;
+    if(!original || !(beats?.length>=2))return null;
+    const weight=beats.reduce((sum,beat)=>sum+beat.share,0);
+    const shieldLost=Math.max(0,s.scene.byKey[original.target].shield-original.shield);
+    const events=[],companions=[];
+    for(const [index,hit] of hits.entries()){
+      if(hit.timing==='before')events.push({hit,index,due:0});
+      else if(hit!==original)companions.push({hit,index});
+    }
+    let paid=0,share=0;
+    beats.forEach((beat,part)=>{
+      const finisher=part===beats.length-1;
+      const amount=finisher ? original.amount-paid : Math.floor(original.amount*beat.share/weight);
+      paid+=amount;
+      share+=beat.share/weight;
+      // Intermediate snapshots only move the two displayed damage gauges.
+      const hit=finisher ? {...original,amount} : {kind:'damage',target:original.target,source:original.source,amount,
+        hp:original.hp+original.amount-paid,shield:original.shield+shieldLost-Math.floor(shieldLost*share)};
+      const presentation={basic:true,index,part,parts:beats.length,count:true,targetFinisher:finisher};
+      events.push({hit,index,due:s.duration*beat.at,meta:{basicBeat:true,basicFinisher:finisher,finisher,
+        beat:part+1,beats:beats.length,emphasis:beat.emphasis,presentation}});
+    });
+    return {events,companions};
+  }
+  function settleBasicCombo(s) {
+    s.scene.hitstopRemaining=0;
+    s.carry=0;
+    finishImpact(s);
+    hideTotal(s);
   }
   function preparePresentation(plan) {
     if(!plan?.presentation)return null;
@@ -580,6 +612,12 @@
     s.firstHit=ultimate?ultimateHitDelay:action.kind==='passive'?60:action.kind==='stun'?100:
       s.scene.basicHitTime(action.actor)-(basicDuration ? Math.max(0,contactIndex)*36 : 0);
     s.contact=hits[contactIndex]?.target;
+    s.basicCombo=action.kind==='basic' ? prepareBasicCombo(s,contactIndex) : null;
+    if(s.basicCombo){
+      s.firstHit=s.basicCombo.events.find(event=>event.meta).due;
+      s.countKind='damage';
+      hideTotal(s);
+    }
     s.impactPlan=ultimate ? s.scene.planUltimate(action,s.effectClock,s.speed) : null;
     s.presentation=preparePresentation(s.impactPlan);
     if(s.impactPlan)s.duration=s.impactPlan.duration;
@@ -720,6 +758,11 @@
     const scaled=dt*s.speed;
     s.hudClock+=scaled;
     const available=s.scene.advanceClock(scaled,dt);
+    const combo=s.basicCombo, cue=combo?.events[s.hitIndex];
+    if(cue?.meta && s.scene.byKey[cue.hit.target].hp<=0){
+      settleBasicCombo(s);
+      return;
+    }
     let elapsed=available;
     if(s.phase==='motion'){
       // Pause at contact and resume before consuming the next decoded cue.
@@ -742,9 +785,9 @@
       elapsed+=s.carry; s.carry=0;
     }
     const a=s.action, ultimate=a?.kind==='ultimate';
-    const pending=s.phase==='motion' ? a.hits[s.hitIndex] : null;
-    const due=pending ? (pending.timing==='before'?0:
-      s.impactPlan?.due[s.hitIndex] ?? s.firstHit+s.hitIndex*(ultimate?108:36)):Infinity;
+    const pending=s.phase==='motion' ? (combo ? cue?.hit : a.hits[s.hitIndex]) : null;
+    const due=pending ? (cue?.due ?? (pending.timing==='before'?0:
+      s.impactPlan?.due[s.hitIndex] ?? s.firstHit+s.hitIndex*(ultimate?108:36))):Infinity;
     // Present each real contact before spending the rest of a slow frame.
     // Carried motion resumes only after the live feedback ticker releases hitstop.
     const reached=Number.isFinite(due) && elapsed+s.elapsed>=due-.000001;
@@ -773,7 +816,14 @@
       s.attackCue=true;
       Sky.sound(s.scene.attackSound(a.actor));
     }
-    if(reached) {
+    if(reached && cue){
+      showHit(s,cue.hit,cue.index,due,now,cue.meta || {},!!cue.meta);
+      s.hitIndex++;
+      if(cue.meta?.basicFinisher){
+        for(const {hit,index} of combo.companions)showHit(s,hit,index,due,now,{basicCompanion:true},false);
+        sync(s);
+      }
+    }else if(reached) {
       const hit=a.hits[s.hitIndex];
       const primary=ultimate?s.primaryHits.indexOf(s.hitIndex):-1;
       const beats=ultimate?Math.min(4,s.primaryHits.length):1;
@@ -783,7 +833,7 @@
       s.hitIndex++;
       syncMediaHold(s,now);
     }
-    if(progress===1 && s.hitIndex>=a.hits.length && !s.scene.hitstopRemaining)finishImpact(s);
+    if(progress===1 && s.hitIndex>=(combo?.events.length ?? a.hits.length) && !s.scene.hitstopRemaining)finishImpact(s);
   }
   function loop(s,now) {
     if(current!==s || s.phase==='result') return;
@@ -811,6 +861,7 @@
   function finish(s) {
     if(s.phase==='result') return;
     flushPresentation(s,performance.now(),false);
+    s.basicCombo=null;
     s.phase='result';
     cancelAnimationFrame(s.frame);
     endOpening(s);
@@ -878,7 +929,10 @@
     if(key==='auto'||key==='speed') {
       if(s.phase==='result') return;
       if(key==='auto'){s.auto=!s.auto;s.queued.clear();}
-      else s.speed=s.speed%3+1;
+      else{
+        if(s.basicCombo)settleBasicCombo(s);
+        s.speed=s.speed%3+1;
+      }
       refreshUI(s); return;
     }
     if(key==='skip'){finish(s);return;}

@@ -30,6 +30,7 @@
   };
   const actionStates=['windup','atk','hurt'];
   const poseWindupMs=90, hurtPoseMs=240, landingMs=265, hitFlashMs=65, contactMs=235;
+  const tallActorScale=1.42;
   const impactFlashMs=80, returnFlashMs=110, impactRingMs=240;
   const sceneLights={
     battle:{rim:0x8cc8ff,direction:[-.65,-.76],shade:0x101b38,dust:0xa8d3ff},
@@ -883,6 +884,7 @@
           n.anim=anim;
           n.rigArt=art;
           n.rigBody=rigBody;
+          if(n.side==='ally' && (anim || rigBody))n.magnification*=anim ? Sky.chibiAnim[id].scale || tallActorScale : tallActorScale;
           n.grip=weaponGrips[id];
           n.weaponColor=palette[Sky.D.hero(id).element] || palette.light;
           n.model=anim?.idle.frames[0] || rigBody || idle;
@@ -933,11 +935,15 @@
       this.hitstopRemaining-=held;
       return delta-held;
     }
+    basicAttack(actorKey) {
+      const n=this.byKey[actorKey], fallback=Sky.chibiAnim?.[n?.heroId]?.atk;
+      return n?.anim?.atk || (fallback?.beats?.length>=2 ? fallback : null);
+    }
     basicDuration(actorKey) {
-      return this.byKey[actorKey]?.anim?.atk?.durationMs;
+      return this.basicAttack(actorKey)?.durationMs;
     }
     basicHitTime(actorKey) {
-      const atk=this.byKey[actorKey]?.anim?.atk;
+      const atk=this.basicAttack(actorKey);
       return atk ? Math.round(atk.durationMs*atk.hitProgress) : this.basicHitMs;
     }
     beginAction(action,clock,duration,firstHit=this.basicHitTime(action.actor)) {
@@ -1039,10 +1045,11 @@
       const n=this.byKey[actor],dest=this.byKey[target];
       if(!n || !dest || !dash)return;
       const dir=n.side==='ally'?1:-1, close=melee.has(n.heroId);
-      if(n.anim?.atk){
-        const duration=n.anim.atk.durationMs,t=progress*duration;
+      const atk=this.basicAttack(actor);
+      if(atk){
+        const duration=atk.durationMs,t=progress*duration;
         const step=close ? ease(0,duration*.14,t)*(1-ease(duration*.84,duration,t)) : 0;
-        n.dx=(dest.x-dir*.14-n.x)*step;
+        n.dx=(dest.x-dir*(atk.stopOffset ?? .14)-n.x)*step;
         n.dy=(dest.y-n.y)*step;
         n.actionLift=0;
         n.basicPose={progress,phase:progress<.14?'launch':progress<.84?'strike':'return',tilt:0,sx:1,sy:1};
@@ -1090,7 +1097,7 @@
       const model=n.anim ? this.actorModel(n,start,Infinity) :
         n.rigBody || (n.poses.atk?.texture ? n.poses.atk : n.poses.idle);
       const ghost=new P.Sprite(model.texture);
-      const scale=this.h*.204*n.magnification*n.depth*model.heightFactor/model.h;
+      const scale=this.h*.204*n.magnification*n.depth*model.heightFactor*(model.heightScale ?? 1)/model.h;
       ghost.eventMode='none';
       ghost.anchor.set(model.footX,model.footY);
       ghost.scale.set((n.mirror?-1:1)*pose.sx*scale,pose.sy*scale);
@@ -1205,12 +1212,14 @@
 
       if(!damage && (!finisher || quietSupport))return result;
       const start=this.feedbackClock;
-      this.impactRings.push({...contact,start,heavy:heavy || finisher});
+      const scale=meta.basicBeat && heavy ? 1.35 : 1;
+      this.impactRings.push({...contact,start,heavy:heavy || finisher,scale});
+      if(meta.basicBeat && heavy)this.impulses?.shockwave(clock,[n],false);
       result.pulseClock=start;
       result.ringTriggered=true;
       if(meta.sharedBeat)return result;
 
-      result.flashAlpha=heavy || finisher ? .28 : ultimate ? .18 : .10;
+      result.flashAlpha=meta.basicBeat ? (heavy?.24:.12) : heavy || finisher ? .28 : ultimate ? .18 : .10;
       this.startImpactFlash(start,result.flashAlpha,impactFlashMs);
       if(heavy){
         this.rimStart=start;
@@ -1218,8 +1227,9 @@
       }
 
       const progression=meta.beats>1?clamp((meta.beat-1)/(meta.beats-1)):0;
-      const requested=!damage?100:finisher?120:guardBreak?100:hit.crit?90:accent?85:
-        split?55+Math.round(10*progression):45+Math.round(4*progression);
+      const requested=meta.basicBeat ? (heavy?85:38+Math.round(8*progression)) :
+        !damage?100:finisher?120:guardBreak?100:hit.crit?90:accent?85:
+          split?55+Math.round(10*progression):45+Math.round(4*progression);
       result.hold=Math.min(requested,meta.holdLimit ?? Infinity);
       this.hitstopRemaining=Math.max(this.hitstopRemaining,result.hold);
       return result;
@@ -1240,10 +1250,11 @@
       const presentation=meta.presentation;
       const quietSupport=presentation?.support && !damage;
       const split=presentation?.count && !presentation.collapsed && !presentation.support;
-      const light=split && presentation.emphasis==='light';
+      const light=meta.basicBeat ? meta.emphasis==='light' : split && presentation.emphasis==='light';
       const accent=split && presentation.emphasis==='accent';
       const guardBreak=damage && previousShield>0 && hit.shield===0;
-      const heavy=damage && !hit.periodic && !presentation?.collapsed && (finisher || accent || hit.crit || guardBreak);
+      const heavy=damage && !hit.periodic && !presentation?.collapsed &&
+        (meta.basicBeat ? meta.emphasis==='heavy' : finisher || accent || hit.crit || guardBreak);
       // A deferred rage update keeps its ledger open after the heal has played.
       const painted=presentation?.support || presentation?.commit!==false;
       if(plan?.videoVfx && painted)this.vfx.markVideoHit(index);
@@ -1257,19 +1268,24 @@
         const source=this.byKey[hit.source] || attacker;
         const dx=(n.x-source.x)*this.w,dy=(n.y-source.y)*this.h,dist=Math.hypot(dx,dy)||1;
         const dir={x:dx/dist,y:dy/dist};
-        const strength=hit.periodic?.34:heavy?1:light?.69:.82;
-        const hue=hit.crit || guardBreak ? 'gold' : ['h01','h11'].includes(source.heroId) ? 'plum' : 'white';
+        const strength=meta.basicBeat ? (heavy?1.15:.55) : hit.periodic?.34:heavy?1:light?.69:.82;
+        const hue=meta.basicBeat ? 'white' : hit.crit || guardBreak ? 'gold' : ['h01','h11'].includes(source.heroId) ? 'plum' : 'white';
         n.reaction={dir,start:this.feedbackClock,motionStart:effectClock,strength,hue};
-        const sparks=this.powerSave?0:heavy?14:hit.periodic?3:light?5:8;
-        this.lastImpact={actor,target:n.key,critical:!!hit.crit,finisher,guardBreak,heavy,hold,sparks,
+        if(meta.basicBeat && !this.powerSave)n.reaction.flashPeak=pulse.flashAlpha;
+        const basicBurst=meta.basicBeat && !this.powerSave &&
+          this.vfx?.triggerImpactBurst(source.key,n.key,element,heavy,clock,contact);
+        const sparks=this.powerSave?0:basicBurst?(heavy?20:10):heavy?14:hit.periodic?3:light?5:8;
+        this.lastImpact={actor,target:n.key,critical:!!hit.crit,finisher:finisher || !!meta.basicFinisher,guardBreak,heavy,hold,sparks,
           localSpark:!this.powerSave,beat:meta.beat,beats:meta.beats,...pulse};
         if(!this.powerSave){
           const strong=finisher || hit.crit;
-          const power=strong?.0192:heavy?.0136:light?.0037:ultimate?.0077:.0056;
+          const power=meta.basicBeat ? (heavy?.0135:meta.beat===1?.005:.006) :
+            strong?.0192:heavy?.0136:light?.0037:ultimate?.0077:.0056;
           if(!hit.periodic && (!meta.sharedBeat || strong) && !presentation?.collapsed)
             this.camera.strike(dir,power,this.feedbackClock,!!presentation,ultimate);
-          this.bursts.push({...contact,start:this.feedbackClock,dir,count:sparks,heavy,periodic:!!hit.periodic});
+          if(!basicBurst)this.bursts.push({...contact,start:this.feedbackClock,dir,count:sparks,heavy,periodic:!!hit.periodic});
         }
+        if(basicBurst)return;
       }else{
         if(hit.kind==='heal' && (!quietSupport || hit.amount>0))this.vfx?.healRing(n.key,effectClock);
         if(finisher && pulse.flashAlpha>0){
@@ -1535,7 +1551,8 @@
       const model=this.actorModel(n,clock,age);
       const force=n.reaction?.strength ?? 0;
       const white=age<hitFlashMs;
-      const flash=white?.94*Math.sqrt(1-age/hitFlashMs)*(.88+.12*Math.cos(age*.34))*(.61+.39*force):0;
+      const flashPeak=n.reaction?.flashPeak ?? .94*(.61+.39*force);
+      const flash=white?flashPeak*Math.sqrt(1-age/hitFlashMs)*(.88+.12*Math.cos(age*.34)):0;
       const w=this.w,h=this.h,t=clamp(poseAge/(force<.8 && n.hp>0?112:190));
       const push=(1-t)**2*Math.cos(t*Math.PI*1.55);
       const recoil=push*w*(this.powerSave?.004:.016)*force;
@@ -1811,7 +1828,7 @@
         const shadowAlpha=(n.side==='enemy' ? Math.max(.68,alpha) : alpha)*groundShadow.alpha;
         if(n.shadow) {
           n.rig.root.position.set(n.pose.ground.x,n.pose.ground.y);
-          n.rig.root.zIndex=n.pose.ground.y;
+          n.rig.root.zIndex=n.pose.ground.y+(n.anim && model.state==='atk' ? h : 0);
           n.shadow.position.set(groundShadow.x-n.pose.ground.x,groundShadow.y-n.pose.ground.y);
           n.shadow.scale.set(shadowWidth/100,shadowHeight/12);
           n.shadow.alpha=shadowAlpha;

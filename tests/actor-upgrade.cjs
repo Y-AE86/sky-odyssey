@@ -3,9 +3,9 @@ const assert=require('node:assert/strict');
 const path=require('node:path');
 const {pathToFileURL}=require('node:url');
 
-const leads=['h01','h02'];
+const leads=['h01','h02','h08'];
 const poses=['idle','windup','atk','hurt'];
-const formation=['h02','h01','h04','h10','h05','h06'];
+const formation=['h02','h01','h08','h10','h05','h06'];
 const offlineFormation=['h02','h01','h08','h03','h05','h04'];
 const pixi=/\/lib\/pixi\.min\.js$/;
 const mp3=/\/assets\/audio\/.*\.mp3$/;
@@ -36,7 +36,7 @@ function installStartupProbe(){
 function installActorProbe(heroes){
   const proto=Sky.BattleScene.prototype;
   const {render,advanceClock,beginAction,destroy}=proto;
-  const probe=window.actorProbe={held:null,capture:null,stages:{},frames:[],retired:null};
+  const probe=window.actorProbe={held:null,capture:null,samples:{},frames:[],retired:null};
   proto.advanceClock=function(){
     return probe.held ? 0 : advanceClock.apply(this,arguments);
   };
@@ -52,23 +52,35 @@ function installActorProbe(heroes){
     const scene=this.inspect();
     const leads=scene.positions.filter(unit=>unit.key.startsWith('a') && heroes.includes(unit.heroId));
     const embers=scene.vfx.embers.filter(item=>item.key==='h01' && item.atlasEndedAt!==null && item.visible>0);
-    const airborne=leads.find(unit=>unit.heroId==='h01' && unit.pose==='atk' && unit.lift>8 &&
+    const airborne=leads.find(unit=>unit.heroId==='h08' && unit.pose==='atk' && unit.lift>8 &&
       Math.abs(unit.body.x-unit.shadow.x)>16);
-    const landing=leads.find(unit=>unit.heroId==='h01' && unit.landing &&
+    const landing=leads.find(unit=>unit.heroId==='h08' && unit.landing &&
       this.feedbackClock-this.byKey[unit.key].landing.start>60);
     const row={now,clock,leads,embers,airborne,landing,action:probe.action};
+    for(const unit of leads){
+      if(!unit.body)continue;
+      const samples=probe.samples[unit.heroId] ||= {};
+      const ownBasic=this.action?.actor===unit.key && this.action.kind==='basic';
+      const {animation,phase,bodySource}=unit.rig;
+      if(unit.reaction){
+        if(unit.reaction.flash>0)samples.hurt ||= unit;
+      }else if(ownBasic){
+        if(phase==='windup')samples.windup ||= unit;
+        if(animation ? animation.state==='atk' && animation.frame>0 :
+          bodySource!=='classic' ? ['launch','strike','return'].includes(phase) : unit.pose==='atk'){
+          samples.atk ||= unit;
+        }
+      }else if(unit.pose==='idle' && phase==='idle' && (!animation || this.powerSave || animation.frame>0)){
+        samples.idle ||= unit;
+      }
+    }
     probe.frames.push(row);
     if(probe.frames.length>800)probe.frames.shift();
     const request=probe.capture;
     if(!request)return;
-    const selected=leads.find(unit=>{
-      if(unit.heroId!==request.id || unit.pose!==request.pose)return false;
-      const pose=this.byKey[unit.key]?.pose;
-      return request.pose!=='hurt' || !(pose?.white || pose?.red);
-    });
-    if(selected || request.mode==='air' && airborne || request.mode==='land' && landing ||
+    if(request.mode==='air' && airborne || request.mode==='land' && landing ||
       request.mode==='tail' && embers.some(ember=>ember.remainingMs<350)){
-      probe.held={...row,label:request.label,selected};
+      probe.held={...row,label:request.label};
       probe.capture=null;
     }
   };
@@ -177,7 +189,6 @@ async function runActorUpgrade(browser,origin,spec,{root,out},helpers){
     const stage=await geometry(p,spec);
     const packs=()=>requests.flatMap(url=>actorPack.exec(url)?.[1] || []);
     assert.deepEqual(packs(),[],'idle lobby and menus do not load actor packs');
-    const capturedHeroes=spec.file?[...leads,'h08']:leads;
     const powerSave=spec.name==='power';
     const lightweight=powerSave || spec.name==='canvas';
     let rendererLoadingScreen=false;
@@ -193,7 +204,7 @@ async function runActorUpgrade(browser,origin,spec,{root,out},helpers){
         await entering;
       }
     } else await startFullVfxFixture(p,{formation:spec.file?offlineFormation:formation,powerSave});
-    await p.evaluate(installActorProbe,capturedHeroes);
+    await p.evaluate(installActorProbe,leads);
     const inspect=()=>p.evaluate(()=>Sky.battlePage.inspect());
     const boss=await inspect();
     assert.equal(boss.renderer,spec.name==='canvas'?'canvas2d':'pixi-webgl');
@@ -201,12 +212,16 @@ async function runActorUpgrade(browser,origin,spec,{root,out},helpers){
     assert.equal(boss.positions.length,12);
     assert.equal(boss.lighting?.key ?? null,lightweight?null:'battle_boss');
     const sha256=spec.file ? await checkEmbedded(p) : null;
-    if(spec.file){
-      const actionKeys=offlineFormation.flatMap(id=>poses.slice(1).map(pose=>id+'_'+pose)).sort();
-      assert.deepEqual([...boss.actionTextures].sort(),actionKeys,'all 18 poses are loaded into offline WebGL');
-    }
-    if(!spec.file)for(const id of leads)for(const pose of poses.slice(1))
-      assert(requests.some(url=>url.endsWith('/assets/chibi/chibi_'+id+'_'+pose+'.png')));
+    const routeC=!spec.file && spec.name!=='canvas';
+    const unit=id=>boss.positions.find(node=>node.heroId===id);
+    assert.equal(!!unit('h01').rig.animation,routeC,'Route C runs on HTTP WebGL');
+    for(const id of ['h01','h02'])if(id!=='h01' || !routeC)
+      assert.equal(unit(id).rig.bodySource,'assets/chibi/rig/'+id+'_body.png');
+    assert.equal(unit('h08').rig.bodySource,'classic');
+    const actionKeys=poses.slice(1).map(pose=>'h08_'+pose).sort();
+    assert.deepEqual([...boss.actionTextures].sort(),spec.name==='canvas'?[]:actionKeys);
+    for(const id of leads)for(const pose of poses.slice(1))
+      assert.equal(requests.some(url=>url.endsWith('/assets/chibi/chibi_'+id+'_'+pose+'.png')),id==='h08');
     if(spec.name==='desktop' || spec.mobile)await shot('actor-light-altar');
     const captured={};
     const capture=async(label,request)=>{
@@ -220,36 +235,34 @@ async function runActorUpgrade(browser,origin,spec,{root,out},helpers){
       }
       return captured[label];
     };
-    const poseSamples={};
-    if(spec.name==='desktop' || spec.file){
-      for(const id of capturedHeroes){
-        poseSamples[id]={};
-        for(const pose of poses){
-          const sample=await capture(id+'-'+pose,{id,pose});
-          poseSamples[id][pose]=sample.selected;
-        }
-      }
-      if(spec.name==='desktop'){
-        await capture('shadow-air',{mode:'air'});
-        await capture('landing',{mode:'land'});
-      }
-    } else{
-      await p.waitForFunction(({leads,poses})=>leads.every(id=>poses.every(pose=>
-        actorProbe.frames.some(frame=>frame.leads.some(unit=>unit.heroId===id && unit.pose===pose)))),{leads,poses},{timeout:16000});
-      Object.assign(poseSamples,await p.evaluate(({leads,poses})=>Object.fromEntries(leads.map(id=>[id,
-        Object.fromEntries(poses.map(pose=>[pose,actorProbe.frames.flatMap(frame=>frame.leads)
-          .find(unit=>unit.heroId===id && unit.pose===pose)]))])),{leads,poses}));
+    if(spec.name==='desktop'){
+      await capture('shadow-air',{mode:'air'});
+      await capture('landing',{mode:'land'});
     }
+    const expected={h01:['idle','atk','hurt'],h02:poses,h08:poses};
+    await p.waitForFunction(expected=>Object.entries(expected).every(([id,states])=>
+      states.every(state=>actorProbe.samples[id]?.[state])),expected,{timeout:45000});
+    const poseSamples=await p.evaluate(()=>actorProbe.samples);
     for(const [id,samples] of Object.entries(poseSamples)){
-      for(const pose of poses){
-        assert.equal(samples[pose].poseTexture,pose==='idle'?id:id+'_'+pose);
+      for(const pose of expected[id]){
+        const actor=samples[pose];
+        if(id==='h08')assert.equal(actor.poseTexture,pose==='idle'?id:id+'_'+pose);
+        else if(id==='h01' && routeC){
+          assert.equal(actor.poseTexture,pose==='atk'?id+'_atk':id);
+          assert.equal(actor.rig.animation.state,pose==='atk'?'atk':'idle');
+          assert(!actor.rig.weapon.visible);
+        }else{
+          assert.equal(actor.poseTexture,id+'_body');
+          assert(actor.rig.weapon.visible);
+        }
         if(spec.file)assert.equal(samples[pose].source,'pixi-texture',id+' '+pose+' renders through offline WebGL');
         assert(Object.values(samples[pose].footAnchor || {}).length===2);
         assert(Object.values(samples[pose].footAnchor).every(value=>value>0 && value<=1),id+' '+pose+' foot anchor');
         assert(samples[pose].visualHeight>0);
         assert(Math.abs(samples[pose].visualHeight/samples.idle.visualHeight-1)<.17,id+' '+pose+' body height');
-        const {body,ground,lift}=samples[pose];
-        assert(Math.abs(body.y+lift-ground.y)<.01 && Math.abs(body.x-ground.x)<.01,id+' '+pose+' foot attachment');
+        const {body,ground,lift,reaction}=actor;
+        assert(Math.abs(body.y+lift-ground.y-(reaction?.shakeY || 0))<.01 &&
+          Math.abs(body.x-ground.x-(reaction?.shakeX || 0))<.01,id+' '+pose+' foot attachment');
       }
     }
     if(spec.name==='desktop'){
@@ -268,7 +281,7 @@ async function runActorUpgrade(browser,origin,spec,{root,out},helpers){
         await p.evaluate(()=>actorProbe.frames=[]);
         await queueVfxCast(p,slot,id,powerSave);
         await p.waitForFunction(id=>actorProbe.frames.some(frame=>frame.action?.kind==='ultimate' && frame.leads
-          .some(unit=>unit.heroId===id && unit.key===frame.action.actor && unit.pose==='atk')),id);
+          .some(unit=>unit.heroId===id && unit.key===frame.action.actor && unit.rig.style)),id);
         castsObserved.push(id);
       };
       if(spec.name==='desktop'){
@@ -301,10 +314,35 @@ async function runActorUpgrade(browser,origin,spec,{root,out},helpers){
     const lighting={altar:boss.lighting};
     const onStage=new Set(boss.positions.map(unit=>unit.heroId));
     if(spec.name==='desktop'){
+      // A 2048px GPU can upload h01's idle sheet but not its attack sheet.
+      // Exercise the whole fallback chain using two real stage entries.
+      await p.evaluate(()=>{
+        actorProbe.atlasAssignments=[];
+        const source=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
+        Object.defineProperty(HTMLImageElement.prototype,'src',{...source,set(value){
+          if(new URL(value,document.baseURI).pathname.includes('/assets/chibi/anim/'))
+            actorProbe.atlasAssignments.push(value);
+          return source.set.call(this,value);
+        }});
+        const original=Sky.BattleScene.prototype.animImages;
+        Sky.BattleScene.prototype.animImages=function(id,maxSize){
+          return original.call(this,id,Math.min(2048,maxSize));
+        };
+      });
       for(const [label,encounter,key] of [['port',1,'battle'],['cloud',6,'battle_ch2']]){
-        await startFullVfxFixture(p,{formation:['h03','h07','h08','h09','h11','h01'],encounter});
+        if(label==='cloud')await p.evaluate(()=>{
+          Sky.chibiRigParts=Sky.chibiRigParts.filter(part=>part!=='h01_body');
+        });
+        await startFullVfxFixture(p,{formation:['h03','h07','h04','h09','h11','h01'],encounter});
         const state=await inspect();
         assert.equal(state.lighting?.key,key);
+        const fallback=state.positions.find(unit=>unit.heroId==='h01');
+        assert.deepEqual(await p.evaluate(()=>actorProbe.atlasAssignments),[],
+          'an unsupported atlas set must not start either image, even from browser cache');
+        assert.equal(fallback.rig.animation,null);
+        assert.equal(fallback.rig.bodySource,label==='port'?'assets/chibi/rig/h01_body.png':'classic');
+        assert.deepEqual(state.actionTextures.filter(key=>key.startsWith('h01_')).sort(),
+          label==='port'?[]:['h01_atk','h01_hurt','h01_windup']);
         lighting[label]=state.lighting;
         for(const unit of state.positions)onStage.add(unit.heroId);
         await shot('actor-light-'+label);

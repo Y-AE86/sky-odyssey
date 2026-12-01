@@ -35,6 +35,7 @@
   }
   function refreshUI(s) {
     const allies=s.battle.units.filter(u=>u.side==='ally');
+    const settled=s.phase==='result';
     allies.forEach((u,i)=>{
       const button=s.cards[i], display=s.scene.byKey[u.key];
       const hp=display.hp, rage=s.rage[u.key], queued=s.queued.has(u.slot);
@@ -42,10 +43,10 @@
       const frozen=!!display.status?.freeze;
       const conditions=[['undying','免死庇护'],['stealth','潜影'],['moonGrace','月华免控']]
         .filter(([id])=>display.status?.[id]).map(([,name])=>name);
-      const stamp=[hp,rage,s.auto,queued,acting,frozen,conditions.join('、')].join('/');
+      const stamp=[hp,rage,s.auto,queued,acting,frozen,settled,conditions.join('、')].join('/');
       if(button.dataset.state===stamp) return;
       button.dataset.state=stamp;
-      const charged=hp>0 && rage===100, canCast=charged && !frozen;
+      const charged=hp>0 && rage===100, canCast=charged && !frozen && !settled;
       button.disabled=s.auto || !canCast;
       button.classList.toggle('is-charged',charged);
       button.classList.toggle('is-frozen',frozen);
@@ -58,7 +59,7 @@
         pip.style.setProperty('--charge',charge*100+'%');
         pip.classList.toggle('lit',charge===1);
       });
-      const availability=hp<=0?'阵亡':frozen?'冰冻中':queued?'必杀已排队':canCast?'可释放必杀':'必杀蓄能中';
+      const availability=hp<=0?'阵亡':settled?'战斗已结束':frozen?'冰冻中':queued?'必杀已排队':canCast?'可释放必杀':'必杀蓄能中';
       button.setAttribute('aria-label',[Sky.D.hero(u.heroId).name,'生命 '+hp+' / '+u.maxHp,
         '怒气 '+rage,availability,...conditions].join('，'));
       button.title=Sky.D.hero(u.heroId).name+' · '+availability;
@@ -89,9 +90,9 @@
     for(const u of s.battle.units) s.rage[u.key]=u.rage;
     refreshUI(s);
   }
-  function popup(s,n,hit,presentation) {
+  function popup(s,n,hit,presentation,resisted) {
     const number=document.createElement('span');
-    const resisted=hit.kind==='damage' && !hit.amount, critical=hit.crit && !resisted;
+    const critical=hit.crit && hit.amount>0;
     const part=presentation?.count && !presentation.collapsed && !presentation.support ? presentation : null;
     number.className='battle-float '+hit.kind+(resisted?' resist':'')+(critical?' critical':'')+
       (hit.periodic?' periodic':'');
@@ -108,7 +109,7 @@
       prefix.textContent=caption; number.append(prefix);
     }
     const value=document.createElement('b');
-    value.textContent=resisted?'抵挡':amountPrefix[hit.kind]+pretty(hit.amount);
+    value.textContent=resisted?'抵挡':hit.kind==='damage' && hit.amount===0?'0':amountPrefix[hit.kind]+pretty(hit.amount);
     value.dataset.value=value.textContent;
     number.append(value);
     const group=s.action.hits.filter(other=>other.target===hit.target);
@@ -387,7 +388,16 @@
         Sky.audio.duck(!video.muted && video.volume>0);
         if(cut.timer===undefined) {
           const remaining=Number.isFinite(video.duration) ? video.duration-video.currentTime : 3;
-          cut.timer=setTimeout(complete,Math.max(0,remaining)*1000/rate+300);
+          let lastTime=video.currentTime;
+          // A decoder can still be advancing past the estimated end, especially at 3×.
+          // Let the ended event hand off to the stage while frames keep progressing.
+          function checkProgress(){
+            if(!active())return;
+            if(video.currentTime<=lastTime){complete();return;}
+            lastTime=video.currentTime;
+            cut.timer=setTimeout(checkProgress,850);
+          }
+          cut.timer=setTimeout(checkProgress,Math.max(0,remaining)*1000/rate+300);
         }
         if(!cut.frameVideo){
           cut.frameVideo=video;
@@ -461,10 +471,13 @@
     const a=s.action,n=s.scene.byKey[hit.target];
     const source=s.scene.byKey[hit.source];
     const element=hit.periodic?'fire':source?Sky.D.hero(source.heroId).element:s.hero.element;
+    // A displayed slice can round to zero even when its engine hit dealt damage.
+    const resisted=hit.kind==='damage' && !hit.amount && !a.hits[index].amount &&
+      (meta.basicBeat ? meta.blocked : n.shield>hit.shield);
     if(meta.basicCompanion)s.scene.applyHitState(hit);
     else s.scene.hit(a.actor,hit,element,a.kind==='ultimate',now,s.effectClock,index,due,meta);
     if(hit.kind!=='state' && !meta.presentation?.stateOnly &&
-      (!meta.presentation?.support || hit.amount>0 || hit.kind==='damage'))popup(s,n,hit,meta.presentation);
+      (!meta.presentation?.support || hit.amount>0 || hit.kind==='damage'))popup(s,n,hit,meta.presentation,resisted);
     if(hit.rage!==undefined)s.rage[hit.target]=hit.rage;
     if(hit.kind==='damage' && n.side==='ally' && !s.powerSave) {
       const button=s.cards[n.slot];
@@ -474,11 +487,14 @@
       button.hitFlash=badge.animate([
         {translate:'0',filter:'drop-shadow(0 0 4px #ff3e52)'},
         {translate:'3% 0',offset:.22},{translate:'-3% 0',offset:.5},{translate:'0',filter:'none'}
-      ],{duration:meta.presentation?.emphasis==='light'?110:180});
+      ],{duration:(meta.emphasis ?? meta.presentation?.emphasis)==='light'?110:180});
       button.hitFlash.onfinish=()=>button.classList.remove('taking-hit');
     }
     if(count)countImpact(s,hit,meta.finisher,!!meta.presentation);
-    if(hit.kind==='damage')Sky.sound(meta.basicFinisher && meta.emphasis==='heavy'?'crit':hit.amount===0?'shield':hit.crit?'crit':'hit');
+    if(hit.kind==='damage'){
+      const heavy=hit.amount>0 && (hit.crit || meta.basicFinisher && meta.emphasis==='heavy');
+      Sky.sound(resisted?'shield':heavy?'crit':'hit');
+    }
     else if(hit.kind!=='state' && hit.amount>0)Sky.sound(hit.kind);
     refreshUI(s);
   }
@@ -534,7 +550,7 @@
         hp:original.hp+original.amount-paid,shield:original.shield+shieldLost-Math.floor(shieldLost*share)};
       const presentation={basic:true,index,part,parts:beats.length,count:true,targetFinisher:finisher};
       events.push({hit,index,due:s.duration*beat.at,meta:{basicBeat:true,basicFinisher:finisher,finisher,
-        beat:part+1,beats:beats.length,emphasis:beat.emphasis,presentation}});
+        beat:part+1,beats:beats.length,emphasis:beat.emphasis,blocked:shieldLost>0,presentation}});
     });
     return {events,companions};
   }
@@ -866,7 +882,8 @@
     cancelAnimationFrame(s.frame);
     endOpening(s);
     Sky.Battle.finish(s.battle);
-    s.scene.resetMotion(true); s.scene.state(s.battle.units); s.scene.render(performance.now(),s.effectClock);
+    s.queued.clear();
+    s.scene.resetMotion(true); sync(s); s.scene.render(performance.now(),s.effectClock);
     releaseVideos(s); hideTotal(s); s.numbers.replaceChildren(); s.labels.length=0;
     s.root.classList.remove('spotlight');
     const loot=Sky.Save.settle(Sky.ui.state,s.battle);

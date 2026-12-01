@@ -172,7 +172,11 @@ async function runVfxUpgrade(browser,origin,spec,options,helpers){
     const idleEnd=await p.evaluate(()=>performance.now());
     await queueVfxCast(p,1,'h01',fallback);
     await waitHit();
-    await p.waitForTimeout(fallback?340:1150);
+    if(fallback || baseline)await p.waitForTimeout(fallback?340:1150);
+    else await p.waitForFunction(()=>{
+      const last=effectUpgrade.hits.findLast(item=>item.hero==='h01' && item.target==='e1' && item.finisher);
+      return last && effectUpgrade.frames.at(-1)?.now>=last.at+1300;
+    });
     const trace=await p.evaluate(()=>({frames:effectUpgrade.frames,hits:effectUpgrade.hits}));
     const deadline=trace.hits.findLast(item=>item.hero==='h01' && item.target==='e1' && item.finisher);
     const cinematic=trace.hits.filter(item=>item.hero==='h01' && item.ultimate && item.target==='e1');
@@ -187,8 +191,9 @@ async function runVfxUpgrade(browser,origin,spec,options,helpers){
     const impactSamples=cinematic.map(item=>({amount:item.amount,at:item.at,drawAt:item.drawAt,info:item.atlas.find(info=>info.key==='h01') || null,
       filters:item.filters}));
     if(fallback){
-      assert(trace.frames.every(row=>!row.filters && !row.embers.length && !row.atlas.length));
-      assert(!requests.some(url=>url.includes('/assets/vfx/') || /offline-(vfx|battle-art)/.test(url)));
+      assert(trace.frames.every(row=>!row.filters && !row.embers.length));
+      assert(impactSamples.every(({info})=>info?.frame===3 && info.blend===0),'lightweight modes keep the nine-cell impact');
+      assert(!requests.some(url=>/\/assets\/(vfx\/(?:proj_|status_)|videos\/vfx_)|offline-battle-art/.test(url)));
     }else if(!baseline){
       for(const {at,drawAt,info} of impactSamples){
         assert(info,'authored h01 hit');
@@ -209,7 +214,14 @@ async function runVfxUpgrade(browser,origin,spec,options,helpers){
       assert(phases.some(row=>row.filterState.chromatic?.duration===100 && row.filterState.chromatic.offset>=3));
       assert(phases.some(row=>row.filterState.shockwave?.duration===260 && row.filterState.shockwave.radius>30));
       assert(tail.length && tail.some(row=>row.embers.some(item=>item.count>=14 && item.count<=22)));
-      assert(h01.some(row=>row.now>tail[0].now+450 && !row.embers.length),'ember group retires on its own');
+      // B4 slow dust lives for 1.3s from impact, including the time the atlas is still visible.
+      const burst=tail[0].embers.find(item=>item.atlasEndedAt!=null);
+      const expiresAt=burst.startedAt+1300;
+      const hasBurst=row=>row.embers.some(item=>item.startedAt===burst.startedAt);
+      assert(trace.frames.filter(row=>row.now>=burst.startedAt && row.now<expiresAt).every(hasBurst),
+        'the burst stays alive through its full dust lifetime');
+      const expired=trace.frames.find(row=>row.now>=expiresAt);
+      assert(expired && !hasBurst(expired),'the burst retires on the first rendered frame at expiry');
     }
     const cleanup=await settle();
 

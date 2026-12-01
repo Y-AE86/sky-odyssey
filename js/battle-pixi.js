@@ -800,18 +800,19 @@
     async animImages(id,maxSize) {
       const entry=Sky.chibiAnim?.[id];
       if(!entry?.idle || !maxSize)return null;
-      const sheets=await Promise.all(['idle','atk'].map(async state=>{
+      const sheetsToLoad=['idle','atk'].filter(state=>entry[state]).map(state=>{
         const meta=entry[state];
-        if(!meta)return null;
-        const {cols,rows,cellW,cellH,frames}=meta;
-        const w=cols*cellW,h=rows*cellH;
-        if(!frames || frames>cols*rows || w>maxSize || h>maxSize)return null;
+        return {state,meta,w:meta.cols*meta.cellW,h:meta.rows*meta.cellH};
+      });
+      if(!sheetsToLoad.every(({meta,w,h})=>meta.frames>0 && meta.frames<=meta.cols*meta.rows &&
+        w>0 && w<=maxSize && h>0 && h<=maxSize))return null;
+      const sheets=await Promise.all(sheetsToLoad.map(async ({state,meta,w,h})=>{
         const image=new Image();
         image.src=meta.src;
         try{await image.decode();}catch{return null;}
         return image.naturalWidth===w && image.naturalHeight===h ? {image,meta,state} : null;
       }));
-      return sheets[0] ? sheets.filter(Boolean) : null;
+      return sheets.every(Boolean) ? sheets : null;
     }
     cacheAnimation(id,sheets,standing) {
       const anim={};
@@ -845,12 +846,16 @@
         const rigReady=this.rigImages(id);
         const animReady=this.animImages(id,maxAnimSize);
         await catalog;
-        const models=await Promise.all(actionStates.map(state=>{
+        // The atlas, rig and standing image all start in parallel. Only request
+        // legacy poses if a usable replacement body did not win selection.
+        const hasBody=Sky.art.rig(id,'body') && (await rigReady).body;
+        const needsPoses=!hasBody && !(await animReady);
+        const models=needsPoses ? await Promise.all(actionStates.map(state=>{
           const url=Sky.art.pose(id,state);
           if(!url)return null;
           if(this.app)offlinePoses??=Sky.art.loadOfflinePoses();
           return this.actorImage(id,state,url,offlinePoses).catch(()=>null);
-        }));
+        })) : [];
         return {models:[await idleReady,...models.filter(Boolean)],art:await rigReady,sheets:await animReady};
       }));
       if (this.disposed) return;

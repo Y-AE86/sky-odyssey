@@ -1,5 +1,5 @@
 'use strict';
-// Run with Node and Playwright installed. --vfx-only and --hud-only run focused battle suites.
+// Run with Node and Playwright installed. --basic-hud checks basic hits and skipped settlements.
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
@@ -15,6 +15,8 @@ const root=path.resolve(option('root',path.resolve(__dirname,'..')));
 const out=option('out',null),selected=option('case',null);
 const vfxOnly=args.includes('--vfx-only');
 const hudOnly=args.includes('--hud-only');
+const basicHudOnly=args.includes('--basic-hud');
+const cutWatchdogOnly=args.includes('--cut-watchdog');
 const wave6Only=args.includes('--wave6-only');
 const actorUpgrade=args.includes('--actor-upgrade');
 const rigUpgrade=args.includes('--rig');
@@ -1213,6 +1215,111 @@ async function exerciseVfxCutSkip(p,spec) {
   await battle(p,'return').click();await action(p,'home').click();
   return {...trace,heal,frames,settled:true};
 }
+async function checkCutWatchdog(p) {
+  const results={};
+  for(const scenario of ['slow','stalled']){
+    await startFullVfxFixture(p,{formation:leads,encounter:1});
+    await recordUltimateVfx(p);
+    await battle(p,'speed').click();await battle(p,'speed').click();
+    await p.locator('[data-cast="5"]:enabled').click();
+    await p.waitForFunction(scenario=>{
+      const video=document.querySelector('.battle-cutin[data-hero="h06"] video.is-playing');
+      if(!video || !video.src.endsWith('/ult_h06.mp4') || video.currentTime<=.08 || video.paused)return false;
+      const rate=video.playbackRate;
+      if(scenario==='stalled')video.pause();
+      else{
+        // Lose >300ms of wall time but keep decoding active, then restore the game's rate.
+        video.playbackRate=.6;
+        setTimeout(()=>{if(video.isConnected)video.playbackRate=rate;},950);
+      }
+      return true;
+    },scenario,{timeout:15000});
+    await p.waitForFunction(()=>window.__skyVfxProbe.hits.some(hit=>
+      hit.ultimate && hit.heroId==='h06' && hit.actor==='a5' && hit.kind==='damage'),null,{timeout:12000});
+    results[scenario]=await p.evaluate(()=>{
+      const {mediaEnded,cutSkips,voices}=window.__skyVfxProbe;
+      const voice=voices.find(v=>v.id==='h06');
+      return {ended:mediaEnded.includes('h06'),skips:cutSkips.length,rate:voice?.rate};
+    });
+    assert.equal(results[scenario].rate,2.4,'the dedicated clip entered at the 3× game speed');
+    assert.equal(results[scenario].skips,0);
+    assert.equal(results[scenario].ended,scenario==='slow','a progressing clip ends naturally, a stalled clip yields to the real hit');
+    await settleVfxFixture(p);
+  }
+  return results;
+}
+async function checkBasicHud(p,powerSave) {
+  const report={};
+  for(const scenario of ['lowHp','shield','skip']){
+    await p.evaluate(()=>{
+      const step=Sky.Battle.step;
+      Sky.Battle.step=(fight,auto)=>{
+        Sky.Battle.step=step;
+        // Give the first real turn to h01 so the two fixtures differ only in their target's HP/shield.
+        fight.order=['a0',...fight.order.filter(key=>key!=='a0')];
+        const sound=Sky.sound,probe=window.__basicHud={fight,labels:[],sounds:[],sound};
+        const numbers=document.querySelector('.battle-numbers'),strike='.battle-float.cg-hit[data-target="e0"]';
+        let lastSoundLabel;
+        Sky.sound=(...args)=>{
+          const label=numbers.lastElementChild;
+          if(label?.matches(strike) && label!==lastSoundLabel && ['hit','shield','crit'].includes(args[0])){
+            probe.sounds.push(args[0]);
+            lastSoundLabel=label;
+          }
+          return sound(...args);
+        };
+        const observer=new MutationObserver(records=>{
+          for(const record of records)for(const el of record.addedNodes){
+            if(el.matches?.(strike))probe.labels.push(el.querySelector('b').textContent);
+          }
+          if(probe.labels.length>=3)observer.disconnect();
+        });
+        observer.observe(numbers,{childList:true});
+        probe.observer=observer;
+        return step(fight,auto);
+      };
+    });
+    await startFullVfxFixture(p,{formation:leads,encounter:1,powerSave,
+      unitOverrides:{a0:{rage:0},e0:scenario==='shield'?{shield:5000}:{hp:2}}});
+    await p.waitForFunction(parts=>window.__basicHud?.labels.length>=parts,scenario==='skip'?1:3);
+    report[scenario]=await p.evaluate(()=>{
+      const {fight,labels,sounds,sound,observer}=window.__basicHud;
+      observer.disconnect();
+      Sky.sound=sound;
+      document.querySelector('[data-battle="skip"]').click();
+      const cards=[...document.querySelectorAll('.battle-card')];
+      const hud=cards.map((card,index)=>{
+        const unit=fight.units.find(u=>u.key==='a'+index);
+        const label=card.getAttribute('aria-label');
+        const width=parseFloat(card.querySelector('.badge-hp i').style.width);
+        const charges=[...card.querySelectorAll('.badge-rage i')].map(pip=>parseFloat(pip.style.getPropertyValue('--charge')));
+        return {disabled:card.disabled,label,width,charges,hp:unit.hp,maxHp:unit.maxHp,rage:unit.rage};
+      });
+      const settled=JSON.stringify(Sky.ui.state);
+      document.querySelector('[data-battle="skip"]').click();
+      delete window.__basicHud;
+      return {labels:labels.map(label=>label.replace(/^−/,'')),sounds,hud,
+        paidOnce:fight.settled && settled===JSON.stringify(Sky.ui.state) && document.querySelectorAll('.battle-result').length===1};
+    });
+    await battle(p,'return').click();await action(p,'home').click();
+  }
+  assert.deepEqual(report.lowHp.labels,['0','0','2'],'two rounded damage slices show zero without a shield');
+  assert.deepEqual(report.shield.labels,['抵挡','抵挡','抵挡'],'a shield absorbs all three hits');
+  assert.deepEqual(report.lowHp.sounds,['hit','hit','crit'],'rounded slices retain their light hit sound');
+  assert.deepEqual(report.shield.sounds,['shield','shield','shield'],'a fully absorbed finisher uses the shield sound');
+  assert.deepEqual(report.skip.labels,['0'],'skip after the first of three beats');
+  for(const result of Object.values(report)){
+    assert.equal(result.hud.length,6);
+    for(const card of result.hud){
+      assert(card.disabled && card.label.includes('生命 '+card.hp+' / '+card.maxHp+'，怒气 '+card.rage+'，'),JSON.stringify(card));
+      assert(Math.abs(card.width-100*card.hp/card.maxHp)<.001,JSON.stringify(card));
+      assert(card.charges.length===4 && card.charges.every((charge,i)=>
+        Math.abs(charge-Math.max(0,Math.min(100,card.rage*4-i*100)))<.001),JSON.stringify(card));
+    }
+    assert(result.paidOnce,'repeated skip pays the settlement once');
+  }
+  return Object.fromEntries(Object.entries(report).map(([key,row])=>[key,{labels:row.labels,sounds:row.sounds,cardsVerified:row.hud.length,paidOnce:row.paidOnce}]));
+}
 async function startFullVfxFixture(p,{formation,powerSave=false,shield=false,statuses=false,encounter='boss',enemyRage=false,unitOverrides={}}) {
   const fixture=await p.evaluate(({formation,powerSave,encounter})=>{
     const save=Sky.Save.fresh();
@@ -1466,7 +1573,7 @@ async function exerciseVfxSpeeds(p,spec) {
 }
 async function runVfxFocus(browser,origin,spec) {
   const issues=[], outcome={name:spec.name};
-  for(const powerSave of [false,true]){
+  for(const powerSave of (cutWatchdogOnly?[false]:[false,true])){
     const context=await browser.newContext({viewport:{width:spec.width,height:spec.height},deviceScaleFactor:spec.dpr,
       isMobile:!!spec.mobile,hasTouch:!!spec.mobile});
     try {
@@ -1488,6 +1595,10 @@ async function runVfxFocus(browser,origin,spec) {
       await p.evaluate(()=>{Sky.vfxVideoIds=[];});
       const artRequests=()=>requested.filter(url=>url.includes('/assets/vfx/') || /\/offline-(vfx|battle-art)\.js$/.test(url));
       assert.deepEqual(artRequests(),[],'no atlas requests from the lobby');
+      if(cutWatchdogOnly || (hudOnly && spec.name==='desktop' && !powerSave))outcome.cutWatchdog=await checkCutWatchdog(p);
+      if(cutWatchdogOnly)continue;
+      if(basicHudOnly || (hudOnly && spec.name==='desktop'))outcome[powerSave?'basicPower':'basic']=await checkBasicHud(p,powerSave);
+      if(basicHudOnly)continue;
       if(powerSave){
         await startFullVfxFixture(p,{formation:leads,powerSave:true});
         await recordUltimateVfx(p);
@@ -1901,7 +2012,7 @@ async function replacementCheck(browser) {
     const origin='http://127.0.0.1:'+server.address().port;
     const reports=[];
     const chosen=presets.filter(x=>selected ? selected.split(',').includes(x.name) : !x.extra);
-    const replacements=!vfxOnly && !hudOnly && !wave6Only && !effectsUpgrade && !actorUpgrade && !domainCinema && !progression && !rigUpgrade &&
+    const replacements=!vfxOnly && !hudOnly && !basicHudOnly && !cutWatchdogOnly && !wave6Only && !effectsUpgrade && !actorUpgrade && !domainCinema && !progression && !rigUpgrade &&
       (!selected || selected.split(',').includes('replacement'));
     assert(chosen.length||replacements,'unknown --case');
     for(const spec of chosen) {
@@ -1920,10 +2031,10 @@ async function replacementCheck(browser) {
         {action,panel,battle,geometry,startFullVfxFixture:startAtlasFixture,screenshot,queueVfxCast,checkEmbedded}) : effectsUpgrade ?
         await runVfxUpgrade(browser,origin,spec,{baseline:upgradeBaseline,root,out},
           {action,panel,battle,geometry,startFullVfxFixture:startAtlasFixture,screenshot,queueVfxCast}) :
-        await (wave6Only?runWave6Focus:vfxOnly||hudOnly?runVfxFocus:run)(browser,origin,spec);
+        await (wave6Only?runWave6Focus:vfxOnly||hudOnly||basicHudOnly||cutWatchdogOnly?runVfxFocus:run)(browser,origin,spec);
       reports.push(result);console.log(JSON.stringify(result));
       if(out)fs.writeFileSync(path.join(out,spec.name+(rigUpgrade?'-rig':progression?'-progression':impact?(impactBaseline?'-impact-before':'-impact'):domainCinema?'-cinema':actorUpgrade?'-actor':effectsUpgrade ?
-        upgradeBaseline?'-before':'-after' : wave6Only?'-wave6':hudOnly?'-hud':vfxOnly?'-vfx':'')+'-report.json'),JSON.stringify(result,null,2));
+        upgradeBaseline?'-before':'-after' : wave6Only?'-wave6':hudOnly?'-hud':basicHudOnly?'-basic-hud':cutWatchdogOnly?'-cut-watchdog':vfxOnly?'-vfx':'')+'-report.json'),JSON.stringify(result,null,2));
     }
     if(replacements)await replacementCheck(browser);
   } finally {await browser?.close();await new Promise(resolve=>server.close(resolve));}

@@ -19,7 +19,7 @@ async function observeBattle(p){
       try{return cast(fight,slot);}finally{fight.rng=rng;}
     };
     const log=window.__hudTest={
-      requested:null,held:null,photos:{},projectiles:{},statuses:{},gaps:[],impacts:[],camera:[],finals:[],criticals:0,
+      requested:null,held:null,photos:{},projectiles:{},statuses:{},gaps:[],impacts:[],maxZoom:1,maxHold:0,finals:[],criticals:0,
       composition:{rightEdge:null,allEdges:null,kickEdge:null,freezeTop:null}
     };
     const infoFor=(node)=>{
@@ -82,7 +82,8 @@ async function observeBattle(p){
         if(state.key==='status_freeze' && bounds.height>0)pickMin('freezeTop',sample,'relativeTop');
         return [sample];
       });
-      if(c && log.camera.length<600)log.camera.push({t,zoom:c.zoom,kick:c.kick,hold:c.hitstopRemaining});
+      log.maxZoom=Math.max(log.maxZoom,c.zoom);
+      log.maxHold=Math.max(log.maxHold,c.hitstopRemaining);
       const impact=view.impact;
       if(impact?.actor){
         const stamp=[impact.actor,impact.target,impact.hold,impact.critical,impact.finisher].join('/');
@@ -200,10 +201,10 @@ async function exerciseHud(p,spec,{startFullVfxFixture,queueVfxCast,battle,actio
     await p.waitForFunction(names=>names.every(name=>Object.values(window.__hudTest.statuses)
       .some(status=>status.first.key===name && status.phases.includes('release'))),statuses,{timeout:25000});
     const report=await p.evaluate(()=>{
-      const {photos,projectiles,statuses,impacts,camera,gaps,criticals,finals,composition}=window.__hudTest;
+      const {photos,projectiles,statuses,impacts,maxZoom,maxHold,gaps,criticals,finals,composition}=window.__hudTest;
       const sorted=[...gaps].sort((a,b)=>a.gap-b.gap);
       return {photos,projectiles,statuses,impacts,finals,criticals,composition,gapCount:gaps.length,worstGaps:sorted.slice(0,5),
-        maxZoom:Math.max(...camera.map(c=>c.zoom)),maxHold:Math.max(...camera.map(c=>c.hold))};
+        maxZoom,maxHold};
     });
     const source=spec.file?'embedded':'png';
     for(const samples of Object.values(report.projectiles)){
@@ -220,7 +221,7 @@ async function exerciseHud(p,spec,{startFullVfxFixture,queueVfxCast,battle,actio
       assert(placed.every(s=>s.first.source===source && s.first.blendMode===1 && s.first.layer===(floor?'ground':'over')));
       if(floor)assert(placed.some(s=>Math.abs(s.first.perspective-.36)<.02 && s.motion>0),key+' spins inside a flattened plane');
     }
-    assert(report.maxZoom>=1.09 && report.maxHold>0);
+    assert(report.maxZoom>=1.09 && report.maxHold>0,'camera peaks: '+JSON.stringify({zoom:report.maxZoom,hold:report.maxHold}));
     assert(report.criticals>0 && report.impacts.some(i=>i.finisher && i.hold>=65));
     assert(report.photos['combo-finish'].positions.filter(n=>n.kind.includes('combo-hit') && n.text.includes('暴击')).length===2);
     assert(report.finals.some(f=>f.key==='h01' && f.magnification===1.45));

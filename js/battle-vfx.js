@@ -248,7 +248,7 @@
       this.last=null;
       this.vfxVideos=new Map();
       this.activeVideo=null;
-      this.rotationSeed=Math.floor(performance.now()*1000)>>>0;
+      this.sparkSequence=0;
     }
     preloadVideoFx(id){
       // Chromium gives file: video an opaque origin for WebGL. Use the
@@ -780,10 +780,9 @@
       this.landBasic(actor,target,index);
       const atlas=this.atlases.get('spark');
       if(!atlas)return false;
-      // A private sequence leaves the battle's seeded damage and target RNG alone.
-      this.rotationSeed=(Math.imul(this.rotationSeed,1664525)+1013904223)>>>0;
+      // Vary successive contacts without tying a replay to its wall-clock start time.
       const direction=this.nodes[target].x>=this.nodes[actor].x?1:-1;
-      const rotation=(this.rotationSeed/4294967296-.5)*.44-direction*.32;
+      const rotation=(hash01(++this.sparkSequence)-.5)*.44-direction*.32;
       const start=feedbackClock ?? clock;
       const entry=this.create(atlas,{actor,target,role:'spark',hitIndex:index,due,start,scale:atlas.layout.scale*scale,
         rotation,alpha,parent:layer,liveClock:feedbackClock!==undefined});

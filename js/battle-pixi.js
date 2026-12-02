@@ -6,6 +6,9 @@
   const palette = {ink: 0xc18aff, ice: 0x8fefff, water: 0x69ebcd, light: 0xffdf87, gear: 0xffae61,
     blood: 0xff698f, thunder: 0x75bfff, fire: 0xff8449};
   const melee = new Set(['h01','h06','h08','h10','h11','enemy_vanguard']);
+  const isMelee = id => melee.has(id) || Sky.chibiAnim?.[id]?.melee === true;
+  const activeAnimation = n => n?.form==='awakened' && n.anim?.awakened ? n.anim.awakened : n?.anim;
+  const awakenedTint = n => n?.form==='awakened' ? Sky.chibiAnim?.[n.heroId]?.awakened?.tint : undefined;
   const execution = new Set(['h01','h06','h11']);
   const imageCache = new Map();
   // Width, height and midpoint between the boots in the standing PNG.
@@ -544,7 +547,7 @@
         }
         return {...position,key:u.key,slot:u.slot,side:u.side,heroId:u.heroId,sourceFacing,mirror,
           boss:u.boss,magnification:u.boss ? 1.52 : 1,hp:u.hp,maxHp:u.maxHp,shield:u.shield,rage:u.rage,
-          status:{...u.status},sprite:null,dx:0,dy:0,actionLift:0};
+          status:{...u.status},form:'base',sprite:null,dx:0,dy:0,actionLift:0};
       });
       this.byKey = Object.fromEntries(this.nodes.map(n => [n.key,n]));
       this.nodes.sort((a,b) => a.y-b.y);
@@ -800,38 +803,73 @@
     async animImages(id,maxSize) {
       const entry=Sky.chibiAnim?.[id];
       if(!entry?.idle || !maxSize)return null;
-      const sheetsToLoad=['idle','atk'].filter(state=>entry[state]).map(state=>{
-        const meta=entry[state];
-        return {state,meta,w:meta.cols*meta.cellW,h:meta.rows*meta.cellH};
-      });
-      if(!sheetsToLoad.every(({meta,w,h})=>meta.frames>0 && meta.frames<=meta.cols*meta.rows &&
-        w>0 && w<=maxSize && h>0 && h<=maxSize))return null;
-      const sheets=await Promise.all(sheetsToLoad.map(async ({state,meta,w,h})=>{
-        const image=new Image();
-        image.src=meta.src;
-        try{await image.decode();}catch{return null;}
-        return image.naturalWidth===w && image.naturalHeight===h ? {image,meta,state} : null;
-      }));
-      return sheets.every(Boolean) ? sheets : null;
+      const loadForm=async (spec,states)=>{
+        if(!states.every(state=>spec?.[state]))return null;
+        const assets=states.map(state=>{
+          const meta=spec[state];
+          return {state,meta,w:meta.cols*meta.cellW,h:meta.rows*meta.cellH};
+        });
+        if(!assets.every(({meta,w,h})=>meta.frames>0 && meta.frames<=meta.cols*meta.rows &&
+          meta.heightRatio>0 && w>0 && w<=maxSize && h>0 && h<=maxSize))return null;
+        const sheets=await Promise.all(assets.map(async ({state,meta,w,h})=>{
+          const image=new Image();
+          image.src=meta.src;
+          try{await image.decode();}catch{return null;}
+          return image.naturalWidth===w && image.naturalHeight===h ? {image,meta,state} : null;
+        }));
+        return sheets.every(Boolean) ? sheets : null;
+      };
+      const [base,awakened]=await Promise.all([
+        loadForm(entry,entry.atk?['idle','atk']:['idle']),
+        loadForm(entry.awakened,['idle','atk'])
+      ]);
+      return base ? {base,awakened} : null;
     }
     cacheAnimation(id,sheets,standing) {
-      const anim={};
-      const idle=sheets[0].meta;
-      for(const {image,meta,state} of sheets){
-        const {cols,cellW:w,cellH:h,footX,footY,heightRatio}=meta;
-        const heightScale=idle.heightRatio/heightRatio;
-        const eye=footY-(idle.footY-standing.eye)/heightScale;
-        const base=new P.BaseTexture(image,{mipmap:P.MIPMAP_MODES.OFF,scaleMode:P.SCALE_MODES.LINEAR});
-        const key=state==='idle' ? id : id+'_atk';
-        const frames=Array.from({length:meta.frames},(_,frame)=>{
-          const rect=new P.Rectangle((frame%cols)*w,Math.floor(frame/cols)*h,w,h);
-          return {...standing,key,state,frame,w,h,footX,footY,eye,heightScale,texture:new P.Texture(base,rect)};
-        });
-        anim[state]={...meta,frames,base};
-        this.app.renderer.texture.bind(base);
-      }
+      const {texture,gl}=this.app.renderer, entry=Sky.chibiAnim[id];
+      const referenceScale=entry.scale || tallActorScale;
+      const referenceHeight=(sheets.base[0].meta.footY-standing.eye)*referenceScale;
+      const cacheForm=(source,spec,formKey)=>{
+        if(!source)return null;
+        const {scale=referenceScale,tint,ultVideo,vfxParts}=spec;
+        const form={scale,tint,ultVideo,vfxParts};
+        const idle=source[0].meta;
+        try{
+          for(const {image,meta,state} of source){
+            const {cols,cellW:w,cellH:h,footX,footY,heightRatio}=meta;
+            const heightScale=idle.heightRatio/heightRatio;
+            // Keep the eye-to-sole height constant across both sheets and forms.
+            const eye=footY-referenceHeight/(scale*heightScale);
+            const base=new P.BaseTexture(image,{mipmap:P.MIPMAP_MODES.OFF,scaleMode:P.SCALE_MODES.LINEAR});
+            const frames=[],key=state==='idle'?formKey:formKey+'_atk';
+            form[state]={...meta,frames,base};
+            texture.bind(base);
+            if(gl.isContextLost() || gl.getError()===gl.OUT_OF_MEMORY)throw new Error('Animation texture unavailable');
+            for(let frame=0;frame<meta.frames;frame++){
+              const rect=new P.Rectangle((frame%cols)*w,Math.floor(frame/cols)*h,w,h);
+              frames.push({...standing,key,state,frame,w,h,footX,footY,eye,heightScale,src:meta.src,
+                texture:new P.Texture(base,rect)});
+            }
+          }
+        }catch{
+          this.destroyAnimationForm(form);
+          return null;
+        }
+        return form;
+      };
+      const anim=cacheForm(sheets.base,entry,id);
+      if(!anim)return null;
+      anim.awakened=cacheForm(sheets.awakened,entry.awakened,id+'_awakened');
       this.animTextures.set(id,anim);
       return anim;
+    }
+    destroyAnimationForm(form) {
+      for(const state of ['idle','atk']){
+        const sheet=form?.[state];
+        if(!sheet)continue;
+        for(const {texture} of sheet.frames)texture.destroy();
+        sheet.base.destroy();
+      }
     }
     async load() {
       const heroes=[...new Set(this.nodes.map(n=>n.heroId))];
@@ -845,21 +883,21 @@
         const idleReady=this.actorImage(id,'idle',Sky.art(id,'chibi'),offlineTextures);
         const rigReady=this.rigImages(id);
         const animReady=this.animImages(id,maxAnimSize);
-        await catalog;
-        // The atlas, rig and standing image all start in parallel. Only request
-        // legacy poses if a usable replacement body did not win selection.
-        const hasBody=Sky.art.rig(id,'body') && (await rigReady).body;
-        const needsPoses=!hasBody && !(await animReady);
+        const [idle,art,sheets]=await Promise.all([idleReady,rigReady,animReady,catalog]);
+        if(this.disposed)return null;
+        const anim=sheets ? this.cacheAnimation(id,sheets,idle) : null;
+        // Legacy poses are needed when decoding or GPU upload rejects the replacement.
+        const needsPoses=!art.body && !anim;
         const models=needsPoses ? await Promise.all(actionStates.map(state=>{
           const url=Sky.art.pose(id,state);
           if(!url)return null;
           if(this.app)offlinePoses??=Sky.art.loadOfflinePoses();
           return this.actorImage(id,state,url,offlinePoses).catch(()=>null);
         })) : [];
-        return {models:[await idleReady,...models.filter(Boolean)],art:await rigReady,sheets:await animReady};
+        return {models:[idle,...models.filter(Boolean)],art,anim};
       }));
       if (this.disposed) return;
-      for(const {models,art,sheets} of sources) {
+      for(const {models,art,anim} of sources) {
         const idle=models[0],id=idle.id;
         for(const model of models){
           if(this.app && !model.direct){
@@ -874,7 +912,6 @@
             model.heightFactor=idle.heightFactor*(idle.footY-idle.eye)/(model.footY-model.eye);
           }
         }
-        const anim=sheets ? this.cacheAnimation(id,sheets,idle) : null;
         if(this.app && !anim)for(const part of Object.values(art))if(part)part.texture=this.rigTexture(part.image);
         const poses=Object.fromEntries(models.map(model=>[model.state,model]));
         let rigBody=null;
@@ -889,7 +926,7 @@
           n.anim=anim;
           n.rigArt=art;
           n.rigBody=rigBody;
-          if(n.side==='ally' && (anim || rigBody))n.magnification*=anim ? Sky.chibiAnim[id].scale || tallActorScale : tallActorScale;
+          if(n.side==='ally' && (anim || rigBody))n.magnification*=anim?.scale ?? tallActorScale;
           n.grip=weaponGrips[id];
           n.weaponColor=palette[Sky.D.hero(id).element] || palette.light;
           n.model=anim?.idle.frames[0] || rigBody || idle;
@@ -932,7 +969,15 @@
     state(units) {
       for(const u of units) Object.assign(this.byKey[u.key],{hp:u.hp,shield:u.shield,rage:u.rage,status:{...u.status}});
     }
-    attackSound(key) {return melee.has(this.byKey[key].heroId)?'slash':'cast';}
+    setForm(actorKey,form) {
+      const n=this.byKey[actorKey];
+      if(!n || n.form===form || form!=='awakened' || !Sky.chibiAnim?.[n.heroId]?.awakened)return false;
+      n.form=form;
+      n.awakenedAt=this.feedbackClock;
+      if(n.anim?.awakened)n.magnification*=n.anim.awakened.scale/n.anim.scale;
+      return true;
+    }
+    attackSound(key) {return isMelee(this.byKey[key].heroId)?'slash':'cast';}
     advanceClock(delta,wallDelta=delta) {
       // Contact glints and camera feedback use real time at every battle speed.
       this.feedbackClock+=wallDelta;
@@ -942,7 +987,7 @@
     }
     basicAttack(actorKey) {
       const n=this.byKey[actorKey], fallback=Sky.chibiAnim?.[n?.heroId]?.atk;
-      return n?.anim?.atk || (fallback?.beats?.length>=2 ? fallback : null);
+      return activeAnimation(n)?.atk || (fallback?.beats?.length>=2 ? fallback : null);
     }
     basicDuration(actorKey) {
       return this.basicAttack(actorKey)?.durationMs;
@@ -1049,15 +1094,16 @@
     elapsedAction(actor,target,progress,dash,elapsed=progress*430) {
       const n=this.byKey[actor],dest=this.byKey[target];
       if(!n || !dest || !dash)return;
-      const dir=n.side==='ally'?1:-1, close=melee.has(n.heroId);
+      const dir=n.side==='ally'?1:-1, close=isMelee(n.heroId);
       const atk=this.basicAttack(actor);
       if(atk){
         const duration=atk.durationMs,t=progress*duration;
-        const step=close ? ease(0,duration*.14,t)*(1-ease(duration*.84,duration,t)) : 0;
+        const returnAt=Math.min(.98,Math.max(.84,atk.beats?.at(-1)?.at ?? 0));
+        const step=close ? ease(0,duration*.14,t)*(1-ease(duration*returnAt,duration,t)) : 0;
         n.dx=(dest.x-dir*(atk.stopOffset ?? .14)-n.x)*step;
         n.dy=(dest.y-n.y)*step;
         n.actionLift=0;
-        n.basicPose={progress,phase:progress<.14?'launch':progress<.84?'strike':'return',tilt:0,sx:1,sy:1};
+        n.basicPose={progress,phase:progress<.14?'launch':progress<returnAt?'strike':'return',tilt:0,sx:1,sy:1};
         return;
       }
       const windup=this.basicWindupMs;
@@ -1132,6 +1178,7 @@
       this.trails.length=0;
       this.ultimatePlan=null;
       this.vfx?.stopVideoFx();
+      this.vfx?.stopPartsFx();
       if(clearEffects){
         this.effects.length=0;
         this.landings.length=0;
@@ -1183,7 +1230,7 @@
       if(this.powerSave || this.disposed)return;
       const actorNode=this.byKey[actorKey], anchor=this.byKey[targetKey] || actorNode, start=this.feedbackClock;
       const flashAlpha=.34, ringScale=1.55, power=.0155;
-      const color=palette[Sky.D.hero(actorNode?.heroId)?.element] || palette.light;
+      const color=awakenedTint(actorNode) ?? palette[Sky.D.hero(actorNode?.heroId)?.element] ?? palette.light;
       const contact=anchor ? this.impactContact(anchor,color) : {x:.5,y:.58,chest:0,color};
       this.startImpactFlash(start,flashAlpha,returnFlashMs);
       this.impactRings.push({...contact,start,heavy:true,scale:ringScale});
@@ -1266,7 +1313,8 @@
       if(presentation?.stateOnly)return;
       const entries=plan?.byHit.get(index);
       const attacker=this.byKey[actor];
-      const contact=this.impactContact(n,palette[element] || palette.light);
+      const tint=damage && hit.source===actor && !hit.periodic ? awakenedTint(attacker) : undefined;
+      const contact=this.impactContact(n,tint ?? palette[element] ?? palette.light);
       const {hold,...pulse}=this.impactPulse(n,hit,clock,
         {attacker,ultimate,index,meta,entries,contact,finisher,heavy,guardBreak,split,accent,quietSupport});
       if(damage){
@@ -1301,19 +1349,20 @@
       if(plan)this.vfx.impact(entries,effectClock,clock);
       const covered=plan && (plan.targets.has(index) || !damage);
       const effectActor=hit.source || actor;
-      const screenContact=!!plan?.videoVfx;
+      const screenContact=!!(plan?.videoVfx || plan?.partsVfx);
       const spark=damage && !hit.periodic && (!covered || screenContact) && (!ultimate || plan || hit.auxiliary) &&
         this.vfx?.spark(effectActor,n.key,index,due,effectClock,clock,{heavy,covered:screenContact,
-          layer:screenContact?this.contactSpace:undefined,feedbackClock:this.feedbackClock});
+          layer:screenContact?this.contactSpace:undefined,feedbackClock:this.feedbackClock,tint});
       if(!covered && !spark && !hit.periodic){
         const fallbackUltimate=ultimate && !plan;
-        this.effects.push({actor:effectActor,target:n.key,element,ultimate:fallbackUltimate,start:clock,duration:fallbackUltimate?625:325});
+        this.effects.push({actor:effectActor,target:n.key,element,tint,ultimate:fallbackUltimate,
+          start:clock,duration:fallbackUltimate?625:325});
       }
     }
     effect(p,e,time) {
       const actor=this.byKey[e.actor], target=this.byKey[e.target];
       const w=this.w,h=this.h, x=(target.x+target.dx)*w,y=(target.y+target.dy-.10)*h;
-      const t=clamp((time-e.start)/e.duration), fade=1-t, color=palette[e.element] || palette.light;
+      const t=clamp((time-e.start)/e.duration), fade=1-t, color=e.tint ?? palette[e.element] ?? palette.light;
       const dir=actor.side==='ally' ? 1 : -1, cx=(actor.x+actor.dx)*w,cy=(actor.y+actor.dy-.1)*h;
       const r=h*(e.ultimate ? .19 : .07), k=t*r;
       if(e.periodic){
@@ -1323,7 +1372,7 @@
             color,fade,h*.004*fade);
         }
       } else if (!e.ultimate) {
-        p.path([x-dir*r*.7,y+r*.4,x+dir*r*.5*fade,y-r*.35],0xffefc5,fade,h*.005*fade);
+        p.path([x-dir*r*.7,y+r*.4,x+dir*r*.5*fade,y-r*.35],e.tint ?? 0xffefc5,fade,h*.005*fade);
       } else if (e.element==='ice') {
         for(let i=0;i<6;i++) {
           const xx=x+(i-2.5)*r*.24, yy=y-r*(1.7+Math.sin(i)*.5)*(1-t);
@@ -1505,8 +1554,9 @@
     }
     actorModel(n,clock,hurtAge) {
       const action=this.action?.actor===n.key ? this.action : null;
-      if(n.anim){
-        const {idle,atk}=n.anim;
+      const anim=activeAnimation(n);
+      if(anim){
+        const {idle,atk}=anim;
         if(action?.kind==='basic' && atk){
           const progress=n.basicPose?.progress ?? clamp((clock-this.actionStart)/atk.durationMs);
           return atk.frames[Math.min(atk.frames.length-1,Math.floor(progress*atk.frames.length))];
@@ -1700,6 +1750,21 @@
           0xffd882,.65*fade,Math.max(1,this.h*.002));
       }
     }
+    drawAwakening(n) {
+      const tint=awakenedTint(n);
+      if(tint===undefined || !n.pose || n.hp<=0)return;
+      const ink=this.groundInk || this.ink, {x,y}=n.pose.shadow;
+      const pulse=.5+.5*Math.sin(this.feedbackClock/219+n.slot*1.3);
+      const radius=n.pose.size*(.25+.045*pulse);
+      ink.ellipse(x,y,radius,radius*.25,tint,.28+.21*pulse,Math.max(1,this.h*.003));
+      ink.ellipse(x,y,radius*.80,radius*.20,tint,.18+.17*pulse,Math.max(.65,this.h*.0014));
+      const age=clamp((this.feedbackClock-n.awakenedAt)/510);
+      if(age<1){
+        const spread=radius*(.72+1.78*(1-(1-age)**2.4)), fade=(1-age)**1.55;
+        ink.ellipse(x,y,spread,spread*.27,tint,.93*fade,Math.max(1,this.h*.007*fade));
+        ink.ellipse(x,y,spread,spread*.27,0xffc4ce,.84*fade,Math.max(.55,this.h*.0026*fade));
+      }
+    }
     drawCanvasAtlases(support) {
       const c=this.ctx;
       if(!this.vfx?.active.size)return;
@@ -1798,14 +1863,16 @@
         if(t===1){this.flashStart=null; this.flashPeak=0; this.flashDuration=impactFlashMs;}
       }
       const rigWave=this.ultimateMotion?.node.rigPose?.groundWave!=null;
-      if(this.bursts.length || this.impactRings.length || this.landings.length || this.drewBursts || rigWave){
+      const awakening=!this.powerSave && this.nodes.some(n=>n.form==='awakened' && n.hp>0);
+      if(this.bursts.length || this.impactRings.length || this.landings.length || this.drewBursts || rigWave || awakening){
         this.groundRings?.clear();this.sparks?.clear();
       }
       this.bursts=this.bursts.filter(b=>this.feedbackClock-b.start<contactMs);
       if(this.impactRings.length)this.impactRings=this.impactRings.filter(ring=>this.feedbackClock-ring.start<impactRingMs);
-      this.drewBursts=this.bursts.length>0 || this.impactRings.length>0 || this.landings.length>0 || rigWave;
+      this.drewBursts=this.bursts.length>0 || this.impactRings.length>0 || this.landings.length>0 || rigWave || awakening;
       this.drawBursts(true);
       this.drawRigWave();
+      if(awakening)for(const n of this.nodes)this.drawAwakening(n);
       if(this.landings.length)this.drawLandings();
       if(!this.app){
         this.vfx?.draw(effectClock,time,w,h,speed,this.feedbackClock);
@@ -1896,7 +1963,7 @@
         }
         n.model=model;
         // Each flag and gauge is vector geometry at the canvas' actual backing density.
-        n.pinX=x-shakeX; n.pinY=y-shakeY-size*sy*(n.anim?.idle.footY ?? footY)-h*.010;
+        n.pinX=x-shakeX; n.pinY=y-shakeY-size*sy*(activeAnimation(n)?.idle.footY ?? footY)-h*.010;
         if(n.flag) {
           n.flag.position.set(n.pinX*cam.zoom+cam.x,n.pinY*cam.zoom+cam.y);
           n.flag.scale.set(cam.zoom);
@@ -1924,11 +1991,12 @@
     }
     inspectRig(n) {
       const pose=n.pose, weapon=pose?.weapon, motion=this.ultimateMotion?.node===n?this.ultimateMotion:null;
+      const anim=activeAnimation(n);
       return {style:motion?.style ?? null,phase:n.rigPose?.phase ?? n.basicPose?.phase ?? 'idle',
         jumpY:pose?.lift ?? 0,tilt:pose?.tilt ?? 0,scaleX:Math.abs(pose?.sx ?? 1),scaleY:pose?.sy ?? 1,
         elapsed:motion?.elapsed ?? null,bodySource:n.rigBody?n.rigArt.body.path:'classic',
         trails:this.trails.filter(trail=>trail.node===n).length,landingWave:n.rigPose?.groundWave!=null,
-        animation:n.anim ? {state:n.model.state,frame:n.model.frame,hasAttack:!!n.anim.atk} : null,
+        animation:anim ? {state:n.model.state,frame:n.model.frame,hasAttack:!!anim.atk,source:n.model.src} : null,
         weapon:{visible:!!weapon,rotation:weapon?.angle ?? 0,scale:weapon?.scale ?? 1,
           trails:n.rig?.weaponTrails.filter(trail=>weapon && trail.visible).length ?? 0,
           path:n.rigArt?.weapon?.path ?? null}};
@@ -1947,7 +2015,7 @@
         impact:this.lastImpact||null,
         cinema:{supported:this.hasCinema,impact:null},
         layers:this.app?['groundFxLayer','unitLayer','overFxLayer']:[],
-        stage:[this.w,this.h],positions:this.nodes.map(n=>({key:n.key,heroId:n.heroId,x:n.x,y:n.y,mirror:n.mirror,
+        stage:[this.w,this.h],positions:this.nodes.map(n=>({key:n.key,heroId:n.heroId,x:n.x,y:n.y,mirror:n.mirror,form:n.form,
           sourceFacing:n.sourceFacing,depth:n.depth,depthTone:this.depthTone(n),boss:n.boss,magnification:n.magnification,
           artwork:'original',source:n.dom?'native-image':this.app?'pixi-texture':'canvas-image',
           rig:this.inspectRig(n),
@@ -1978,10 +2046,8 @@
         for(const t of this.actionTextures.values()) t.destroy(true);
         for(const t of this.rigTextures)t.destroy(true);
         for(const anim of this.animTextures.values()){
-          for(const {frames,base} of Object.values(anim)){
-            for(const {texture} of frames)texture.destroy();
-            base.destroy();
-          }
+          this.destroyAnimationForm(anim);
+          this.destroyAnimationForm(anim.awakened);
         }
         this.animTextures.clear();
         this.actionTextures.clear();

@@ -185,9 +185,9 @@ function installRigProbe(){
 function verifyHome(point,label){
   assert(point && Math.max(Math.abs(point.dx),Math.abs(point.dy),Math.abs(point.actionLift))<1e-6,
     label+' ended at its original battle slot');
-  const {sourceGround,root}=point;
-  assert(sourceGround && root && Math.hypot(root.x-sourceGround.x,root.y-sourceGround.y)<.5,
-    label+' Pixi root returns to the fixed world-space slot');
+  const {sourceGround,root,ground}=point,target=root || ground;
+  assert(sourceGround && target && Math.hypot(target.x-sourceGround.x,target.y-sourceGround.y)<.5,
+    label+' renderer returns to the fixed world-space slot');
 }
 
 function summarize(frames,id,rate,{power,requireCg,returning}){
@@ -317,7 +317,8 @@ async function runRigUpgrade(browser,origin,spec,{root,out},{action,battle,geome
       await p.waitForFunction(id=>!!rigProbe.finished[id],id);
       const record=await p.evaluate(id=>({frames:rigProbe.frames[id],returning:rigProbe.finished[id]}),id);
       verifyHome(record.returning,id+' after natural finish');
-      runs[id]=summarize(record.frames,id,rate,{power,requireCg:realCG,returning:record.returning});
+      runs[id]=canvas ? {renderer:'canvas2d',returning:record.returning} :
+        summarize(record.frames,id,rate,{power,requireCg:realCG,returning:record.returning});
     }
     if(full && formation===firstTeam){
       await p.waitForFunction(()=>{
@@ -345,7 +346,7 @@ async function runRigUpgrade(browser,origin,spec,{root,out},{action,battle,geome
     await p.goto(spec.file?pathToFileURL(path.join(root,'index.html')).href:origin+'/index.html');
     await p.locator('.route-tile').waitFor();
     const stage=await geometry(p,spec);
-    const firstSelection=full?firstTeam:power || spec.file?['h01']:leads;
+    const firstSelection=full?firstTeam:power || canvas || spec.file?['h01']:leads;
     await run(firstTeam,firstSelection);
     if(full)await run(secondTeam,secondTeam.filter(id=>id!=='h02'));
     let skip=null;
@@ -382,4 +383,9 @@ async function runRigUpgrade(browser,origin,spec,{root,out},{action,battle,geome
 }
 
 module.exports={runRigUpgrade};
+
+if(require.main===module){
+  process.argv.splice(2,0,'--rig');
+  require('./browser.cjs');
+}
 

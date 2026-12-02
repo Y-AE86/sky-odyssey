@@ -141,7 +141,7 @@
   });
 
   Sky.sound=(key='tap')=>{if(unlocked && !document.hidden)effects.play(key);};
-  Sky.audio={configure,scene:setScene,duck:setDucking,voiceVolume,inspect(){
+  Sky.audio={configure,scene:setScene,duck:setDucking,voiceVolume,playClip:effects.playClip,inspect(){
     return {scene,unlocked,ducked,tracks:Object.fromEntries([...tracks].map(([id,{media}])=>[id,{
       volume:media.volume,paused:media.paused,currentTime:media.currentTime,readyState:media.readyState,
       decodedBytes:media.webkitAudioDecodedByteCount,loop:media.loop,src:media.currentSrc || media.src

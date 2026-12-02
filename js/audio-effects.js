@@ -111,7 +111,7 @@
       // File URLs can't be sampled reliably by MediaElementAudioSourceNode. Reserve
       // headroom for its four native voices beside the compressed, synthesized mix.
       for(const clip of liveSamples)
-        if(!clip.connected)clip.media.volume=volume*.145;
+        if(!clip.connected)clip.media.volume=volume*.145*clip.gain;
     }
     function configure(settings){
       enabled=!!settings.enabled;
@@ -190,13 +190,18 @@
       if(context?.state==='running')play();
       else resuming?.then(play);
     }
-    function playSample(name,src,pitch){
+    function playSample(name,src,rate,{preservePitch=false,gain=1,onError=()=>synth(name,rate)}={}){
+      let media;
+      try{media=new Audio();}catch{return null;}
       if(liveSamples.size>=maxSamples)liveSamples.values().next().value.stop();
-      const media=new Audio();
       const events=new AbortController();
       let input;
-      const clip={media,connected:false,stop};
+      const clip={media,connected:false,gain,stop,setRate};
       liveSamples.add(clip);
+      function setRate(next){
+        if(!liveSamples.has(clip) || !Number.isFinite(next))return;
+        media.defaultPlaybackRate=media.playbackRate=Math.max(.75,Math.min(2.8,next));
+      }
       function stop(){
         if(!liveSamples.delete(clip))return;
         events.abort();
@@ -208,7 +213,7 @@
       function failed(){
         if(!liveSamples.has(clip))return;
         if(media.error)brokenSamples.add(src);
-        stop();synth(name,pitch);
+        stop();onError();
       }
       try{
         const url=new URL(src,document.baseURI);
@@ -218,24 +223,30 @@
           input.connect(compressor);
           clip.connected=true;
         }
-        media.volume=clip.connected?.55:volume*.145;
-        media.defaultPlaybackRate=pitch;
-        media.playbackRate=pitch;
-        media.preservesPitch=false;
+        media.volume=(clip.connected?.55:volume*.145)*gain;
+        setRate(rate);
+        media.preservesPitch=preservePitch;
         media.addEventListener('ended',stop,{once:true,signal:events.signal});
         media.addEventListener('error',failed,{once:true,signal:events.signal});
         media.src=url.href;
         Promise.resolve(media.play()).then(()=>{
-          if(liveSamples.has(clip))record(name,'asset',pitch);
+          if(liveSamples.has(clip))record(name,'asset',media.playbackRate);
         },failed);
       }catch{failed();}
+      return {stop,setRate};
+    }
+    function playClip(src,{rate=1,volume:gain=1,onError=()=>{}}={}){
+      if(!unlocked || !audible() || typeof src!=='string' || !src || brokenSamples.has(src))return null;
+      if(!Number.isFinite(rate) || !Number.isFinite(gain) || gain<=0)return null;
+      return playSample('clip',src,rate,{
+        preservePitch:true,gain:Math.min(1,gain),onError
+      });
     }
     function play(name='tap'){
       if(!unlocked || !audible() || !Object.hasOwn(effects,name))return;
       const pitch=.95+random()*.10;
       const src=manifest['sfx_'+name];
-      if(typeof src==='string' && !brokenSamples.has(src))playSample(name,src,pitch);
-      else synth(name,pitch);
+      if(typeof src!=='string' || brokenSamples.has(src) || !playSample(name,src,pitch))synth(name,pitch);
     }
     function inspect(){
       return {enabled,volume,context:context?.state??null,compressor:!!compressor,
@@ -244,6 +255,6 @@
     document.addEventListener('visibilitychange',()=>{
       if(document.hidden)for(const clip of liveSamples)clip.stop();
     });
-    return {unlock,configure,play,inspect};
+    return {unlock,configure,play,playClip,inspect};
   };
 })();

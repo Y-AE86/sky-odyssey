@@ -246,7 +246,7 @@
     const rise=unitProgress(progress/cutChargeEnd);
     charge.layer.style.setProperty('--cut-vignette',.6*(1-(1-rise)**2));
     charge.layer.style.setProperty('--cut-glow',.3-.15*Math.cos(time*2*Math.PI/.9));
-    cut.element.style.setProperty('--cut-scale',1+.02*progress);
+    cut.element.style.setProperty('--cut-scale',cut.cropScale*(1+.02*progress));
     const {canvas,ctx,color}=charge, {width,height}=canvas;
     if(!ctx || !width || !height)return;
     ctx.clearRect(0,0,width,height);
@@ -301,29 +301,32 @@
     if(s.powerSave || !video)return;
     const {currentTime,duration,playbackRate}=video;
     if(!Number.isFinite(currentTime))return;
+    const effectiveDuration=Math.min(duration,cut.endSec ?? Infinity);
+    if(!Number.isFinite(effectiveDuration) || effectiveDuration<=0)return;
+    const progress=unitProgress(currentTime/effectiveDuration);
     const motion=cut.titleMotion;
     if(motion){
       // Follow decoded media time even during a buffering pause.
-      const elapsed=currentTime*1000/playbackRate;
+      const elapsed=progress*duration*1000/playbackRate;
       for(const animation of motion.animations)animation.currentTime=Math.min(elapsed,motion.end);
       if(elapsed>=motion.end)cut.titleMotion=null;
     }
-    if(!Number.isFinite(duration) || duration<=0)return;
-    const progress=unitProgress(currentTime/duration);
     if(!cut.element.hasAttribute('data-title-retreat') && progress>=.5)cut.element.dataset.titleRetreat='';
-    drawCutCharge(cut,currentTime,duration,progress);
-    if(progress>=cutFinaleStart && !cut.finale)mountCutFinale(cut,currentTime-duration*cutFinaleStart,playbackRate);
+    drawCutCharge(cut,currentTime,effectiveDuration,progress);
+    if(progress>=cutFinaleStart && !cut.finale)mountCutFinale(cut,currentTime-effectiveDuration*cutFinaleStart,playbackRate);
+    if(cut.endSec && currentTime>=cut.endSec)cut.complete();
   }
   function showCutin(s) {
     const image=posterImage(s,s.hero.id);
     const hero=s.hero, element=document.createElement('div');
-    const media=s.videos.get(hero.id);
-    const dedicated=media?.ultimate && !media.ultimate.failed;
+    const media=s.videos.get(hero.id), anim=Sky.chibiAnim?.[hero.id];
+    const form=s.scene.byKey[s.action.actor].form;
+    const config=form==='awakened' ? anim?.awakened?.ultVideo : anim?.ultVideo;
+    const custom=media?.custom.get(config?.src);
     element.className='battle-cutin';
     element.dataset.hero=hero.id;
     const poster=image.src, hasPoster=image.complete && image.naturalWidth>0;
     if(hasPoster)element.classList.add('has-poster');
-    if(dedicated)Sky.ui.cinematic(poster,true);
     element.style.setProperty('--cut-image','url("'+poster+'")');
     element.innerHTML='<div class="battle-cut-content"><div class="battle-cut-image"></div><div class="battle-cut-streak"></div>'+
       '<div class="battle-cut-title"><span>'+hero.faction+'　/　'+hero.name+'</span><strong>'+hero.ult+'</strong></div></div>'+
@@ -333,7 +336,7 @@
     s.phase='cutin'; s.cutins++;
     s.root.append(element);
     const active=()=>current===s && s.cutin===cut;
-    const complete=()=>{
+    const complete=cut.complete=()=>{
       if(!active())return;
       clearCutin(s);
       if(s.scene.hasCinema)openDomain(s,hero.id);
@@ -368,51 +371,71 @@
       }
       cut.timer=setTimeout(complete,remaining);
     }
-    if(!dedicated){useShortCut();return;}
-
     // The original poster is visible while playback starts. Bound both the
     // wait for the first decoded frame and the total cinematic time.
     const rate=cinematicRates[s.speed-1];
-    element.style.setProperty('--cut-rate',rate);
-    element.dataset.media='ultimate';
-    cut.video=media.ultimate;
-    cut.startup=setTimeout(useShortCut,550);
     const voice=Sky.audio.voiceVolume();
-    cut.video.play(target,{
-      audible:voice>0 && navigator.userActivation?.hasBeenActive!==false,
-      volume:voice,
-      rate:()=>rate,
-      onFrame:video=>{
-        if(!active())return;
+    function playUltimate(clip,settings,fallback){
+      if(!clip || clip.failed){fallback();return;}
+      Sky.ui.cinematic(poster,true);
+      element.style.setProperty('--cut-rate',rate);
+      element.dataset.media='ultimate';
+      cut.endSec=settings?.endSec;
+      cut.cropScale=Math.max(1,settings?.cropScale ?? 1);
+      element.style.setProperty('--cut-scale',cut.cropScale);
+      cut.video=clip;
+      const playing=()=>active() && cut.video===clip;
+      const fail=()=>{
+        if(!playing())return;
         clearTimeout(cut.startup);
-        Sky.audio.duck(!video.muted && video.volume>0);
-        if(cut.timer===undefined) {
-          const remaining=Number.isFinite(video.duration) ? video.duration-video.currentTime : 3;
-          let lastTime=video.currentTime;
-          // A decoder can still be advancing past the estimated end, especially at 3×.
-          // Let the ended event hand off to the stage while frames keep progressing.
-          function checkProgress(){
-            if(!active())return;
-            if(video.currentTime<=lastTime){complete();return;}
-            lastTime=video.currentTime;
-            cut.timer=setTimeout(checkProgress,850);
+        clearTimeout(cut.timer);
+        cut.timer=undefined;
+        clip.rewind();
+        cut.video=null;
+        clearCutFrame(cut);
+        Sky.audio.duck(false);
+        fallback();
+      };
+      cut.startup=setTimeout(fail,550);
+      clip.play(target,{
+        audible:voice>0 && navigator.userActivation?.hasBeenActive!==false,
+        volume:voice,
+        rate:()=>rate,
+        endSec:cut.endSec,
+        onFrame:video=>{
+          if(!playing())return;
+          clearTimeout(cut.startup);
+          Sky.audio.duck(!video.muted && video.volume>0);
+          if(cut.timer===undefined) {
+            const limit=Math.min(video.duration,cut.endSec ?? Infinity);
+            const remaining=Number.isFinite(limit) ? limit-video.currentTime : 3;
+            let lastTime=video.currentTime;
+            function checkProgress(){
+              if(!playing())return;
+              if(video.currentTime<=lastTime){fail();return;}
+              lastTime=video.currentTime;
+              cut.timer=setTimeout(checkProgress,850);
+            }
+            cut.timer=setTimeout(checkProgress,Math.max(0,remaining)*1000/rate+300);
           }
-          cut.timer=setTimeout(checkProgress,Math.max(0,remaining)*1000/rate+300);
-        }
-        if(!cut.frameVideo){
-          cut.frameVideo=video;
-          if(!s.powerSave){
+          if(!cut.frameVideo){
+            cut.frameVideo=video;
             cut.charge=mountCutCharge(element,hero.id);
             element.dataset.titlePlaying='';
             const animations=element.querySelector('.battle-cut-title').getAnimations({subtree:true});
             cut.titleMotion={animations,end:Math.max(0,...animations.map(animation=>animation.effect.getComputedTiming().endTime))};
             updateCutFrame(s);
           }
-        }
-      },
-      onEnd:complete,
-      onError:useShortCut
-    });
+        },
+        onEnd:()=>{if(playing())complete();},
+        onError:fail
+      });
+    }
+    function useRegularCut(){
+      if(media)media.ultimate ??= Sky.posterVideo.preload(hero.id,'ultimate');
+      playUltimate(media?.ultimate,null,useShortCut);
+    }
+    playUltimate(custom,config,useRegularCut);
   }
   function clearCutin(s){
     const cut=s.cutin;
@@ -430,9 +453,10 @@
   function releaseVideos(s){
     clearCutin(s);
     clearDomain(s);
-    for(const {ultimate,lobby} of s.videos.values()){
+    for(const {ultimate,lobby,custom} of s.videos.values()){
       ultimate?.release();
       lobby?.release();
+      for(const clip of custom.values())clip.release();
     }
     s.videos.clear();
   }
@@ -519,13 +543,17 @@
     }
   }
   function finishImpact(s) {
-    const ultimate=s.action.kind==='ultimate';
+    const {actor,kind}=s.action, ultimate=kind==='ultimate';
+    stopAttackClip(s);
     s.scene.resetMotion(); s.root.classList.remove('spotlight');
     s.phase='ready'; s.duration=ultimate?185:75; s.elapsed=0;
     if((ultimate || s.basicCombo) && s.hitsShown)hideTotal(s,true);
-    if(ultimate && s.scene.byKey[s.action.actor].side==='ally')endDomain(s,s.impactPlan?.videoVfx);
+    if(ultimate && s.scene.byKey[actor].side==='ally')endDomain(s,s.impactPlan?.videoVfx || s.impactPlan?.partsVfx);
     s.basicCombo=s.presentation=null;
     sync(s);
+    const node=s.scene.byKey[actor];
+    if(ultimate && node.form!=='awakened' && Sky.chibiAnim?.[node.heroId]?.awakened?.trigger==='firstUltimate')
+      s.scene.setForm(actor,'awakened');
   }
   function prepareBasicCombo(s,index) {
     const {actor,hits}=s.action;
@@ -578,6 +606,14 @@
       s.scene.vfx?.setVideoHeld(s.scene.hitstopRemaining>0,now,s.speed);
     }
   }
+  function advancePartsTime(s,available){
+    const playback=s.presentation;
+    const elapsed=Math.min(s.duration,s.elapsed+available+(playback.partCarry ?? 0));
+    const next=s.impactPlan.presentation.events[playback.cursor]?.due ?? Infinity;
+    const reached=Math.min(elapsed,Math.max(s.elapsed,next));
+    playback.partCarry=elapsed-reached;
+    return reached;
+  }
   function advancePresentation(s,mediaTime,available,now) {
     const {events,interrupted}=s.impactPlan.presentation,playback=s.presentation;
     s.effectClock+=available;
@@ -614,7 +650,25 @@
       }
       syncMediaHold(s,now);
     }
+    if(s.impactPlan.partsVfx)s.scene.vfx?.setPartsElapsed(s.elapsed);
     if(s.elapsed>=s.duration && !s.scene.hitstopRemaining)finishImpact(s);
+  }
+  function clipRate(s,audio){
+    return Math.max(.75,Math.min(2.8,audio.durationMs/s.duration*s.speed));
+  }
+  function playAttackClip(s,action){
+    const audio=s.scene.basicAttack(action.actor)?.audio;
+    if(!audio?.src)return;
+    const fallback=()=>{
+      if(current===s && s.action===action && s.phase==='motion')Sky.sound(s.scene.attackSound(action.actor));
+    };
+    s.attackCue=true;
+    s.attackClip=Sky.audio.playClip?.(audio.src,{rate:clipRate(s,audio),onError:fallback});
+    if(!s.attackClip)fallback();
+  }
+  function stopAttackClip(s){
+    s.attackClip?.stop();
+    s.attackClip=null;
   }
   function startImpact(s) {
     s.phase='motion'; s.elapsed=0; s.hitIndex=0; s.sum=0; s.hitsShown=0;
@@ -638,6 +692,7 @@
     s.presentation=preparePresentation(s.impactPlan);
     if(s.impactPlan)s.duration=s.impactPlan.duration;
     s.scene.beginAction(action,s.effectClock,s.duration,s.firstHit);
+    if(action.kind==='basic')playAttackClip(s,action);
     announceSkill(s,action);
     if(ultimate) {
       hideTotal(s);
@@ -786,8 +841,9 @@
       syncMediaHold(s,now);
       if(s.scene.hitstopRemaining>0)return;
     }
-    const mediaTime=s.phase==='motion' && s.impactPlan?.videoVfx
-      ? s.scene.videoElapsed(now,s.speed,s.elapsed,s.effectClock) : null;
+    const plan=s.phase==='motion' ? s.impactPlan : null;
+    const mediaTime=plan?.videoVfx ? s.scene.videoElapsed(now,s.speed,s.elapsed,s.effectClock) :
+      plan?.partsVfx ? advancePartsTime(s,available) : null;
     if(s.phase==='motion' && s.presentation){
       s.carry=0;
       if(s.impactPlan.presentation){advancePresentation(s,mediaTime,available,now);return;}
@@ -876,6 +932,7 @@
   }
   function finish(s) {
     if(s.phase==='result') return;
+    stopAttackClip(s);
     flushPresentation(s,performance.now(),false);
     s.basicCombo=null;
     s.phase='result';
@@ -949,6 +1006,7 @@
       else{
         if(s.basicCombo)settleBasicCombo(s);
         s.speed=s.speed%3+1;
+        if(s.attackClip)s.attackClip.setRate(clipRate(s,s.scene.basicAttack(s.action.actor).audio));
       }
       refreshUI(s); return;
     }
@@ -1010,9 +1068,16 @@
     for(const id of ui.state.formation){
       posterImage(s,id);
       if(powerSave)continue;
-      const ultimate=Sky.posterVideo.preload(id,'ultimate');
-      const lobby=ultimate ? null : Sky.posterVideo.preload(id);
-      if(ultimate || lobby)s.videos.set(id,{ultimate,lobby});
+      const custom=new Map(), anim=Sky.chibiAnim?.[id];
+      if(location.protocol!=='file:'){
+        for(const config of [anim?.ultVideo,anim?.awakened?.ultVideo]){
+          if(config?.src && !custom.has(config.src))
+            custom.set(config.src,Sky.posterVideo.preload(id,'ultimate',config.src));
+        }
+      }
+      const ultimate=custom.size ? null : Sky.posterVideo.preload(id,'ultimate');
+      const lobby=custom.size || ultimate ? null : Sky.posterVideo.preload(id);
+      if(custom.size || ultimate || lobby)s.videos.set(id,{custom,ultimate,lobby});
     }
     const ready=()=>{
       if(current!==s || s.phase==='result')return;
@@ -1032,6 +1097,7 @@
     preparing=null;
     if(!current)return;
     endOpening(current);
+    stopAttackClip(current);
     releaseVideos(current);
     hideTotal(current);
     cancelAnimationFrame(current.frame);

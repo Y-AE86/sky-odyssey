@@ -212,11 +212,13 @@ async function runActorUpgrade(browser,origin,spec,{root,out},helpers){
     assert.equal(boss.positions.length,12);
     assert.equal(boss.lighting?.key ?? null,lightweight?null:'battle_boss');
     const sha256=spec.file ? await checkEmbedded(p) : null;
-    const routeC=!spec.file && spec.name!=='canvas';
+    const manifest=await p.evaluate(()=>Object.keys(Sky.chibiAnim || {}));
+    const routeC=new Set(!spec.file && spec.name!=='canvas' ? manifest : []);
     const unit=id=>boss.positions.find(node=>node.heroId===id);
-    assert.equal(!!unit('h01').rig.animation,routeC,'Route C runs on HTTP WebGL');
-    for(const id of ['h01','h02'])if(id!=='h01' || !routeC)
-      assert.equal(unit(id).rig.bodySource,'assets/chibi/rig/'+id+'_body.png');
+    for(const id of leads){
+      assert.equal(!!unit(id).rig.animation,routeC.has(id),id+' Route C runs on HTTP WebGL');
+      if(id!=='h08' && !routeC.has(id))assert.equal(unit(id).rig.bodySource,'assets/chibi/rig/'+id+'_body.png');
+    }
     assert.equal(unit('h08').rig.bodySource,'classic');
     const actionKeys=poses.slice(1).map(pose=>'h08_'+pose).sort();
     assert.deepEqual([...boss.actionTextures].sort(),spec.name==='canvas'?[]:actionKeys);
@@ -239,7 +241,9 @@ async function runActorUpgrade(browser,origin,spec,{root,out},helpers){
       await capture('shadow-air',{mode:'air'});
       await capture('landing',{mode:'land'});
     }
-    const expected={h01:['idle','atk','hurt'],h02:poses,h08:poses};
+    // The rig and offline painters still follow the authored attack's timing
+    // even when their sheet cannot be uploaded, so they have no windup phase.
+    const expected=Object.fromEntries(leads.map(id=>[id,manifest.includes(id) ? ['idle','atk','hurt'] : poses]));
     await p.waitForFunction(expected=>Object.entries(expected).every(([id,states])=>
       states.every(state=>actorProbe.samples[id]?.[state])),expected,{timeout:45000});
     const poseSamples=await p.evaluate(()=>actorProbe.samples);
@@ -247,7 +251,7 @@ async function runActorUpgrade(browser,origin,spec,{root,out},helpers){
       for(const pose of expected[id]){
         const actor=samples[pose];
         if(id==='h08')assert.equal(actor.poseTexture,pose==='idle'?id:id+'_'+pose);
-        else if(id==='h01' && routeC){
+        else if(routeC.has(id)){
           assert.equal(actor.poseTexture,pose==='atk'?id+'_atk':id);
           assert.equal(actor.rig.animation.state,pose==='atk'?'atk':'idle');
           assert(!actor.rig.weapon.visible);
@@ -375,3 +379,8 @@ async function runActorUpgrade(browser,origin,spec,{root,out},helpers){
 }
 
 module.exports={runActorUpgrade};
+
+if(require.main===module){
+  process.argv.splice(2,0,'--actor-upgrade');
+  require('./browser.cjs');
+}

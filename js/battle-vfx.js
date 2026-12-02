@@ -17,6 +17,20 @@
   const supportVideo=(beats,applyAt,opacity,rageAt)=>({
     duration:videoDefaults.duration,beats,support:{applyAt,opacity,rageAt}
   });
+  const awakenedStages=[
+    {part:'slash',start:0,end:540,cue:320,width:.95,angle:-.52,direction:1},
+    {part:'slash',start:460,end:1060,cue:720,width:.95,angle:.58,direction:-1},
+    {part:'rift',start:880,end:1960,cue:1120,width:.79},
+    {part:'ring',start:1160,end:2100,cue:1480,width:.82}
+  ];
+  const awakenedBeats=awakenedStages.map(stage=>stage.cue);
+  const awakenedSpec={
+    duration:awakenedStages.at(-1).end,beats:awakenedBeats,
+    presentation:{cues:awakenedBeats,weights:[18,22,25,35],stagger:0,accent:awakenedBeats[2]}
+  };
+  const configuredComboVideo=({beats,weights,durationMs,fadeOutStartMs})=>({
+    ...comboVideo(beats,weights,0),duration:durationMs,fadeOutStartMs
+  });
   const vfxVideoSpecs={
     h01:{...videoDefaults,earlyFinish:true,presentation:{
       cues:[240,370,880,1020,1160,1300,1760,1900,2060], weights:[7,8,9,10,11,11,12,14,18],
@@ -248,28 +262,27 @@
       this.last=null;
       this.vfxVideos=new Map();
       this.activeVideo=null;
+      this.activeParts=null;
       this.sparkSequence=0;
     }
-    preloadVideoFx(id){
+    preloadVideoFx(id,src=Sky.art.vfxVideo?.(id),key=id){
       // Chromium gives file: video an opaque origin for WebGL. Use the
       // embedded nine-cell atlas there, without starting a doomed upload.
-      if(!this.screenLayer || !this.host || location.protocol==='file:' || this.vfxVideos.has(id))return;
-      const src=Sky.art.vfxVideo?.(id);
-      if(!src)return;
+      if(!src || !this.screenLayer || !this.host || location.protocol==='file:' || this.vfxVideos.has(key))return;
       const video=document.createElement('video');
       video.defaultMuted=video.muted=video.playsInline=true;
       video.preload='auto';
       video.className='battle-vfx-decoder';
       video.setAttribute('aria-hidden','true');
       video.disablePictureInPicture=true;
-      const entry={id,video,failed:false};
+      const entry={id,src,video,failed:false};
       video.addEventListener('error',()=>{entry.failed=true;});
       // Keep a real layout box behind the Pixi canvas. Leaving the decoder
       // detached or display:none can starve video presentation callbacks.
       this.host.append(video);
       video.src=src;
       video.load();
-      this.vfxVideos.set(id,entry);
+      this.vfxVideos.set(key,entry);
     }
     preload(heroes){
       this.ultimateKeys=['spark',...heroes];
@@ -281,21 +294,33 @@
       if(this.screenLayer)
         for(const key of new Set([...statuses,...heroes.map(id=>'proj_'+(variants[id]?.projectile || id))]))
           if(Sky.art.battleArt(key))pending.push(this.load(key,null));
-      for(const id of new Set(heroes))this.preloadVideoFx(id);
+      for(const id of new Set(heroes)){
+        this.preloadVideoFx(id);
+        if(!this.screenLayer || location.protocol==='file:')continue;
+        const config=Sky.chibiAnim?.[id];
+        if(config?.vfxVideo)this.preloadVideoFx(id,config.vfxVideo.src,id+':base');
+        // Optional pieces can finish streaming during the first-form cut-in.
+        for(const url of new Set(Object.values(config?.awakened?.vfxParts || {})))
+          void this.load(url,null,url);
+      }
       return Promise.all(pending);
     }
-    async load(key,layout){
+    async load(key,layout,sourceUrl){
       const offline=location.protocol==='file:';
       let base;
       try {
-        const url=layout ? (offline ? await Sky.art.loadOfflineVfx(key) : layout.src) :
-          (offline ? await Sky.art.loadOfflineBattleArt(key) : Sky.art.battleArt(key));
+        const url=sourceUrl ?? (layout ? (offline ? await Sky.art.loadOfflineVfx(key) : layout.src) :
+          (offline ? await Sky.art.loadOfflineBattleArt(key) : Sky.art.battleArt(key)));
         if(!url || this.disposed)return;
         const {canvas,bounds}=await lightCanvas(url,!!layout);
         if(this.disposed)return;
+        const gl=sourceUrl ? this.renderer?.gl : null;
+        if(sourceUrl && (!gl || gl.isContextLost() ||
+          Math.max(canvas.width,canvas.height)>gl.getParameter(gl.MAX_TEXTURE_SIZE)))return;
         base=new P.BaseTexture(canvas,{mipmap:P.MIPMAP_MODES.OFF,scaleMode:P.SCALE_MODES.LINEAR});
         this.renderer?.texture.bind(base);
-        const source=offline?'embedded':'png';
+        if(gl && (gl.isContextLost() || gl.getError()===gl.OUT_OF_MEMORY))throw new Error('VFX texture unavailable');
+        const source=offline?'embedded':sourceUrl?'webp':'png';
         if(!layout){
           const texture=new P.Texture(base);
           const fragments=[];
@@ -386,9 +411,8 @@
       events.sort((a,b)=>a.due-b.due || a.index-b.index);
       return {events,interrupted:false,support:true};
     }
-    presentationPlan(action,targets,legacyDue){
+    presentationPlan(action,targets,legacyDue,spec=vfxVideoSpecs[this.nodes[action.actor].heroId]){
       const heroId=this.nodes[action.actor].heroId;
-      const spec=vfxVideoSpecs[heroId];
       if(spec?.support)return this.supportPlan(action,targets,legacyDue,spec.support);
       const design=spec?.presentation;
       if(!design)return null;
@@ -524,9 +548,26 @@
         if(targets.has(index))lastHit=windup+attackNumber++*stagger;
         return hit.timing==='before'?0:targets.has(index)?lastHit:lastHit+(hit.kind==='heal'?108:36);
       });
-      const videoEntry=this.vfxVideos.get(actor.heroId);
-      const spec=vfxVideoSpecs[actor.heroId] || videoDefaults;
-      if(videoEntry && !videoEntry.failed && videoEntry.video.readyState>=2 && !videoEntry.video.seeking){
+      const keys=[...new Set(targets.values())];
+      const anchor={x:0,y:0,groundY:0,targets:keys};
+      for(const key of keys){
+        const node=this.nodes[key], y=node.y ?? .58;
+        anchor.x+=(node.x ?? .5)/keys.length;
+        anchor.y+=(y-.09*(node.magnification ?? 1)*(node.depth ?? 1))/keys.length;
+        anchor.groundY+=y/keys.length;
+      }
+      if(actor.form==='awakened' && this.playPartsFx(actor,anchor)){
+        const due=action.hits.map(hit=>hit.timing==='before'?0:awakenedSpec.beats.at(-1));
+        return {due,duration:awakenedSpec.duration,firstHit,byHit:new Map(),targets,partsVfx:actor.heroId,
+          presentation:this.presentationPlan(action,targets,due,awakenedSpec)};
+      }
+      const configured=actor.form!=='awakened' && Sky.chibiAnim?.[actor.heroId]?.vfxVideo;
+      const entries=[
+        [this.vfxVideos.get(actor.heroId+':base'),configured && configuredComboVideo(configured)],
+        [this.vfxVideos.get(actor.heroId),vfxVideoSpecs[actor.heroId] || videoDefaults]
+      ];
+      for(const [videoEntry,spec] of entries){
+        if(!spec || !videoEntry || videoEntry.failed || videoEntry.video.readyState<2 || videoEntry.video.seeking)continue;
         const hitIndices=[...targets.keys()];
         const beats=hitIndices.length>spec.beats.length && spec.awakenedBeats || spec.beats;
         const hitTimeMap=new Map();
@@ -547,16 +588,9 @@
           return prevHit+(hit.kind==='heal'?108:36);
         });
         const plan={due,duration:spec.duration,firstHit,byHit:new Map(),targets,videoVfx:actor.heroId};
-        const keys=[...new Set(targets.values())];
-        const anchor={x:0,y:0,targets:keys};
-        for(const key of keys){
-          const node=this.nodes[key];
-          anchor.x+=(node.x ?? .5)/keys.length;
-          anchor.y+=((node.y ?? .58)-.09*(node.magnification ?? 1)*(node.depth ?? 1))/keys.length;
-        }
         const live=this.playVideoFx(videoEntry,actor.side==='enemy',clock,spec,speed,anchor);
         if(live){
-          plan.presentation=this.presentationPlan(action,targets,due);
+          plan.presentation=this.presentationPlan(action,targets,due,spec);
           live.fallback=(time,elapsed)=>{
             if(plan.presentation && !live.framesUploaded){
               plan.videoVfx=null;
@@ -579,6 +613,69 @@
         }
       }
       return this.planAtlas(action,clock,atlas,{due:atlasDue,duration:atlasDue.at(-1)+380,firstHit,byHit:new Map(),targets});
+    }
+    playPartsFx(actor,anchor){
+      const parts=Sky.chibiAnim?.[actor.heroId]?.awakened?.vfxParts;
+      if(!this.screenLayer || !this.partsReady(parts) || this.renderer.gl.isContextLost())return false;
+      this.stopVideoFx();
+      this.stopPartsFx();
+      const layers=awakenedStages.map(stage=>{
+        const {part}=stage,source=parts[part];
+        const sprite=lightSprite(this.artTextures.get(source).texture);
+        sprite.visible=false;
+        (part==='ring'?this.groundLayer:this.layer).addChild(sprite);
+        return {...stage,source,sprite};
+      });
+      this.activeParts={heroId:actor.heroId,mirror:actor.side==='enemy',anchor,layers,elapsed:0};
+      return true;
+    }
+    partsReady(parts){
+      return !!parts && awakenedStages.every(({part})=>this.artTextures.has(parts[part]));
+    }
+    setPartsElapsed(elapsed){
+      if(this.activeParts)this.activeParts.elapsed=elapsed;
+    }
+    stopPartsFx(){
+      if(!this.activeParts)return;
+      for(const {sprite} of this.activeParts.layers)sprite.destroy();
+      this.activeParts=null;
+    }
+    drawPartsFx(w,h){
+      const active=this.activeParts;
+      if(!active)return;
+      const {anchor,layers,elapsed,mirror}=active,face=mirror?-1:1;
+      const cx=anchor.x*w,cy=anchor.y*h;
+      for(const stage of layers){
+        const {part,start,end,cue,width,sprite}=stage,age=elapsed-start;
+        sprite.visible=elapsed>=start && elapsed<end;
+        if(!sprite.visible)continue;
+        const unit=h*width/sprite.texture.width;
+        if(part==='slash'){
+          const travel=smooth(start+30,cue+100,elapsed)-.5;
+          sprite.position.set(cx+stage.direction*face*travel*h*.49,cy+travel*h*.31);
+          sprite.scale.set(face*unit*(.38+.62*smooth(start,cue-45,elapsed)),unit*stage.direction);
+          sprite.rotation=stage.angle*face;
+          sprite.alpha=smooth(start,start+82,elapsed)*(1-smooth(cue+85,end,elapsed));
+        }else if(part==='rift'){
+          const lead=1-(1-bound(age/90,0,1))**3;
+          const settle=1.18-.15*smooth(start+90,1540,elapsed);
+          const decay=1-smooth(1540,end,elapsed);
+          const scale=unit*(.22+(settle-.22)*lead);
+          const shake=h*.006*lead*decay;
+          sprite.position.set(cx+shake*(Math.sin(age*.19)+.27*Math.sin(age*.41)),
+            cy+shake*.65*Math.sin(age*.23));
+          sprite.scale.set(face*scale,scale);
+          sprite.rotation=face*.012*Math.sin(age*.14)*lead*decay;
+          sprite.alpha=smooth(start,start+70,elapsed)*decay;
+        }else{
+          const growth=1-(1-bound(age/420,0,1))**2;
+          const scale=unit*(.25+1.30*growth);
+          sprite.position.set(cx,anchor.groundY*h);
+          sprite.scale.set(scale,.42*scale);
+          sprite.rotation=-age*.0021;
+          sprite.alpha=smooth(start,start+92,elapsed)*(1-smooth(1660,end,elapsed));
+        }
+      }
     }
     planAtlas(action,clock,atlas,plan,minClock=-Infinity){
       const {mode,impactFrame,frameMs,scale,groupScale,alpha=1,groupAlpha=.86,impactHold=0}=atlas.layout;
@@ -607,6 +704,7 @@
       return plan;
     }
     playVideoFx(entry,mirror,clock,spec,speed,anchor){
+      this.stopPartsFx();
       this.stopVideoFx();
       const {video}=entry;
       if(!video.videoWidth || !video.videoHeight || video.currentTime>.04)return null;
@@ -761,7 +859,8 @@
       const support=spec.support;
       const glow=support ? support.opacity*(.78+.22*Math.max(...spec.beats.map(beat=>
         1-smooth(0,230,Math.abs(age-beat))))) : 1;
-      active.alpha=shader.uniforms.uAlpha=glow*smooth(0,80,fadeInAge)*(1-smooth(spec.duration-420,spec.duration,age));
+      const fadeOutStart=spec.fadeOutStartMs ?? spec.duration-420;
+      active.alpha=shader.uniforms.uAlpha=glow*smooth(0,80,fadeInAge)*(1-smooth(fadeOutStart,spec.duration,age));
       this.screenLayer.visible=mesh.visible=active.alpha>.002;
     }
     impact(entries,clock,time){
@@ -775,11 +874,12 @@
         if(entry.info.role!=='spark')this.last=entry.info;
       }
     }
-    spark(actor,target,index,due,clock,time,{layer,heavy=false,covered=false,feedbackClock,
+    spark(actor,target,index,due,clock,time,{layer,heavy=false,covered=false,feedbackClock,tint,
       scale=covered?(heavy?.72:.55):1,alpha=covered?(heavy?.94:.82):1}={}){
       this.landBasic(actor,target,index);
-      const atlas=this.atlases.get('spark');
-      if(!atlas)return false;
+      const spark=this.atlases.get('spark');
+      if(!spark)return false;
+      const atlas=tint===undefined?spark:{...spark,tint};
       // Vary successive contacts without tying a replay to its wall-clock start time.
       const direction=this.nodes[target].x>=this.nodes[actor].x?1:-1;
       const rotation=(hash01(++this.sparkSequence)-.5)*.44-direction*.32;
@@ -1234,9 +1334,10 @@
       entry.emberBurst=this.createEmberBurst({key:info.key,actor:info.actor,hitIndex:info.hitIndex,element,
         tint:entry.atlas.tint,count,layer:entry.layer,x:sprite.x/w,y:sprite.y/h,time});
     }
-    triggerImpactBurst(actor,target,element,heavy,time,{x,y,chest}){
+    triggerImpactBurst(actor,target,element,heavy,time,{x,y,chest,color}){
       if(this.disposed || !this.renderer || !this.screenLayer)return false;
-      this.createEmberBurst({key:'basic-impact',actor,target,element,count:heavy?20:10,
+      const tint=this.nodes[actor].form==='awakened'?color:undefined;
+      this.createEmberBurst({key:'basic-impact',actor,target,element:tint===undefined?element:undefined,tint,count:heavy?20:10,
         layer:this.layer,x,y:y-chest,time,scale:heavy?.56:.47,crossFlash:!heavy});
       return true;
     }
@@ -1368,6 +1469,7 @@
         this.drawStates(clock,w,h);
         this.drawFlights(clock,w,h);
         this.drawVideoFx(w,h);
+        this.drawPartsFx(w,h);
       }
       for(const entry of this.active){
         const effectTime=entry.liveClock?feedbackClock:clock;
@@ -1422,6 +1524,7 @@
     clear(){
       this.setOpeningProgress(null);
       this.stopVideoFx();
+      this.stopPartsFx();
       for(const entry of this.active)this.remove(entry);
       for(const burst of this.embers)this.removeEmbers(burst);
       for(const texture of this.emberTextures.values())texture.destroy(true);
@@ -1437,10 +1540,18 @@
       const activeVideo=live ? {heroId:live.heroId,mirror:live.mirror,currentTime:live.video.currentTime,
         presentedMediaTime:live.mediaTime,firstPresentedTime:live.firstMediaTime,framesUploaded:live.framesUploaded,alpha:live.alpha,
         playing:!live.video.paused,held:live.heldAt!==null,playbackRate:live.video.playbackRate,
+        source:live.entry.src,duration:live.spec.duration,fadeOutStart:live.spec.fadeOutStartMs ?? live.spec.duration-420,
         anchor:live.anchor,crop:[...live.shader.uniforms.uCrop],offset:[...live.shader.uniforms.uOffset]} : null;
+      const active=this.activeParts;
+      const partsFx=active ? {heroId:active.heroId,elapsed:active.elapsed,mirror:active.mirror,
+        layers:active.layers.map(({part,source,start,end,cue,sprite})=>({part,source,start,end,cue,
+          visible:sprite.visible,alpha:sprite.visible?sprite.alpha:0,x:sprite.x,y:sprite.y,
+          scaleX:sprite.scale.x,scaleY:sprite.scale.y,rotation:sprite.rotation,blendMode:sprite.blendMode
+        }))} : null;
+      const partsReady=this.ultimateKeys?.filter(id=>this.partsReady(Sky.chibiAnim?.[id]?.awakened?.vfxParts)) ?? [];
       return {ready,active:[...this.active].map(entry=>entry.info),last:this.last,
-        vfxVideos:[...this.vfxVideos.values()].filter(v=>!v.failed && v.video.readyState>=2).map(v=>v.id),
-        activeVideo,
+        vfxVideos:[...new Set([...this.vfxVideos.values()].filter(v=>!v.failed && v.video.readyState>=2).map(v=>v.id))],
+        activeVideo,partsFx,partsReady,
         embers:[...this.embers].map(({key,actor,target,count,visible,tint,startedAt,atlasEndedAt,remainingMs,core,ring,groups})=>
           ({key,actor,target,count,visible,tint,startedAt,atlasEndedAt,remainingMs,layers:[
             {id:'L1',count:1,visible:Number(core.visible)},

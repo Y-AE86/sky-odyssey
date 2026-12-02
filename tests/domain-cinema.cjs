@@ -926,6 +926,14 @@ async function runDomainCinema(browser,origin,spec,{root,out,newCinema,impact,im
     }
     await p.goto(spec.file?pathToFileURL(path.join(root,'index.html')).href:origin+'/index.html');
     await p.locator('.route-tile').waitFor();
+    if(newCinema)await p.evaluate(()=>{
+      // This fixture compares the original h07 clips with their authored
+      // pixel probes. The Wangshu suite covers the Flow and awakened media.
+      const wangshu=Sky.chibiAnim?.h07;
+      if(!wangshu)return;
+      delete wangshu.ultVideo;
+      delete wangshu.vfxVideo;
+    });
     await p.locator('.backdrop.current').evaluate(img=>img.decode());
     await p.waitForFunction(()=>document.querySelector('.lobby-video.is-playing'));
     assert.deepEqual(newRequests(),[],'no new art requests at idle lobby startup');

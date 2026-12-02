@@ -19,6 +19,7 @@ const basicHudOnly=args.includes('--basic-hud');
 const cutWatchdogOnly=args.includes('--cut-watchdog');
 const wave6Only=args.includes('--wave6-only');
 const actorUpgrade=args.includes('--actor-upgrade');
+const wangshu=args.includes('--wangshu');
 const rigUpgrade=args.includes('--rig');
 const progression=args.includes('--progression');
 const newCinema=args.includes('--cinema-new');
@@ -31,6 +32,7 @@ const effectsUpgrade=upgradeBaseline || args.includes('--vfx-upgrade');
 const {exerciseHud,checkPowerHud}=require('./battle-hud.cjs');
 const {runVfxUpgrade}=require('./vfx-upgrade.cjs');
 const {runActorUpgrade}=require('./actor-upgrade.cjs');
+const {runWangshu}=require('./wangshu-browser.cjs');
 const {runRigUpgrade}=require('./rig-browser.cjs');
 const {runDomainCinema}=require('./domain-cinema.cjs');
 const {runProgression}=require('./progression-browser.cjs');
@@ -40,11 +42,11 @@ const presets=[
   {name:'retina',width:1440,height:900,dpr:2,full:true},
   {name:'mobile',width:844,height:390,dpr:3,mobile:true,full:true},
   {name:'file',width:1280,height:720,dpr:1,file:true,full:true},
-  ...(effectsUpgrade && !upgradeBaseline || actorUpgrade || domainCinema || rigUpgrade) ? [
+  ...(effectsUpgrade && !upgradeBaseline || actorUpgrade || wangshu || domainCinema || rigUpgrade) ? [
     {name:'power',width:1280,height:720,dpr:1,full:true},
     {name:'canvas',width:1280,height:720,dpr:1,full:true}
   ] : [],
-  ...(domainCinema || rigUpgrade ? [
+  ...(domainCinema || rigUpgrade || wangshu ? [
     {name:'speed2',width:1280,height:720,dpr:1,speed:2,extra:true},
     {name:'speed3',width:1280,height:720,dpr:1,speed:3,extra:true}
   ] : []),
@@ -2025,7 +2027,7 @@ async function replacementCheck(browser) {
     const origin='http://127.0.0.1:'+server.address().port;
     const reports=[];
     const chosen=presets.filter(x=>selected ? selected.split(',').includes(x.name) : !x.extra);
-    const replacements=!vfxOnly && !hudOnly && !basicHudOnly && !cutWatchdogOnly && !wave6Only && !effectsUpgrade && !actorUpgrade && !domainCinema && !progression && !rigUpgrade &&
+    const replacements=!vfxOnly && !hudOnly && !basicHudOnly && !cutWatchdogOnly && !wave6Only && !effectsUpgrade && !actorUpgrade && !wangshu && !domainCinema && !progression && !rigUpgrade &&
       (!selected || selected.split(',').includes('replacement'));
     assert(chosen.length||replacements,'unknown --case');
     for(const spec of chosen) {
@@ -2035,7 +2037,8 @@ async function replacementCheck(browser) {
         browser=await chromium.launch(disableWebgl ? {...config,args:[...config.args,'--disable-webgl']} : config);
         webglDisabled=disableWebgl;
       }
-      const result=rigUpgrade ? await runRigUpgrade(browser,origin,spec,{root,out},
+      const result=wangshu ? await runWangshu(browser,origin,spec,{root},{battle,startFullVfxFixture,screenshot}) :
+        rigUpgrade ? await runRigUpgrade(browser,origin,spec,{root,out},
         {action,battle,geometry,startFullVfxFixture,screenshot}) : progression ? await runProgression(browser,origin,spec,root,
         {action,panel,state,geometry,importProgress,screenshot}) : domainCinema ? await runDomainCinema(browser,origin,spec,{root,out,newCinema,impact,impactBaseline},
         {action,panel,battle,geometry,startFullVfxFixture,screenshot,importProgress,
@@ -2046,7 +2049,7 @@ async function replacementCheck(browser) {
           {action,panel,battle,geometry,startFullVfxFixture:startAtlasFixture,screenshot,queueVfxCast}) :
         await (wave6Only?runWave6Focus:vfxOnly||hudOnly||basicHudOnly||cutWatchdogOnly?runVfxFocus:run)(browser,origin,spec);
       reports.push(result);console.log(JSON.stringify(result));
-      if(out)fs.writeFileSync(path.join(out,spec.name+(rigUpgrade?'-rig':progression?'-progression':impact?(impactBaseline?'-impact-before':'-impact'):domainCinema?'-cinema':actorUpgrade?'-actor':effectsUpgrade ?
+      if(out)fs.writeFileSync(path.join(out,spec.name+(wangshu?'-wangshu':rigUpgrade?'-rig':progression?'-progression':impact?(impactBaseline?'-impact-before':'-impact'):domainCinema?'-cinema':actorUpgrade?'-actor':effectsUpgrade ?
         upgradeBaseline?'-before':'-after' : wave6Only?'-wave6':hudOnly?'-hud':basicHudOnly?'-basic-hud':cutWatchdogOnly?'-cut-watchdog':vfxOnly?'-vfx':'')+'-report.json'),JSON.stringify(result,null,2));
     }
     if(replacements)await replacementCheck(browser);

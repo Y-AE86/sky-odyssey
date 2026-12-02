@@ -122,5 +122,98 @@ window.Sky.chibiAnim = {
         { "at": 0.59, "share": 0.50, "emphasis": "heavy" }
       ]
     }
+  },
+  "h07": {
+    "scale": 1.46,
+    "melee": true,
+    "ultVideo": { "src": "assets/videos/ult_h07_flow.mp4", "endSec": 5.05, "cropScale": 1.03 },
+    "vfxVideo": { "src": "assets/videos/vfx_h07_flow.mp4", "durationMs": 2850, "fadeOutStartMs": 2150, "beats": [500, 800, 1100, 1950], "weights": [15, 22, 28, 35] },
+    "idle": {
+      "src": "assets/chibi/anim/h07_idle.webp",
+      "cols": 5,
+      "rows": 4,
+      "frames": 20,
+      "cellW": 235,
+      "cellH": 340,
+      "sheetW": 1175,
+      "sheetH": 1360,
+      "footX": 0.5735,
+      "footY": 0.9837,
+      "heightRatio": 0.9471,
+      "fps": 10,
+      "loop": "loop"
+    },
+    "atk": {
+      "src": "assets/chibi/anim/h07_atk.webp",
+      "cols": 6,
+      "rows": 5,
+      "frames": 30,
+      "cellW": 512,
+      "cellH": 288,
+      "sheetW": 3072,
+      "sheetH": 1440,
+      "footX": 0.2858,
+      "footY": 0.8139,
+      "heightRatio": 0.5875,
+      "fps": 20,
+      "durationMs": 1500,
+      "hitProgress": 0.66,
+      "stopOffset": 0.16,
+      "audio": { "src": "assets/chibi/anim/h07_atk.wav", "durationMs": 2980 },
+      "beats": [
+        { "at": 0.17, "share": 0.25, "emphasis": "light" },
+        { "at": 0.34, "share": 0.25, "emphasis": "light" },
+        { "at": 0.66, "share": 0.50, "emphasis": "heavy" }
+      ]
+    },
+    "awakened": {
+      "trigger": "firstUltimate",
+      "scale": 1.49,
+      "tint": 16722504,
+      "ultVideo": { "src": "assets/videos/ult_h07_awakened.mp4", "cropScale": 1.0 },
+      "vfxParts": {
+        "slash": "assets/vfx/h07_flame_slash.webp",
+        "rift": "assets/vfx/h07_rift_core.webp",
+        "ring": "assets/vfx/h07_flame_ring.webp"
+      },
+      "idle": {
+        "src": "assets/chibi/anim/h07_awakened_idle.webp",
+        "cols": 5,
+        "rows": 4,
+        "frames": 20,
+        "cellW": 256,
+        "cellH": 340,
+        "sheetW": 1280,
+        "sheetH": 1360,
+        "footX": 0.3813,
+        "footY": 0.9617,
+        "heightRatio": 0.9257,
+        "fps": 10,
+        "loop": "loop"
+      },
+      "atk": {
+        "src": "assets/chibi/anim/h07_awakened_atk.webp",
+        "cols": 6,
+        "rows": 5,
+        "frames": 30,
+        "cellW": 512,
+        "cellH": 288,
+        "sheetW": 3072,
+        "sheetH": 1440,
+        "footX": 0.2362,
+        "footY": 0.9097,
+        "heightRatio": 0.775,
+        "fps": 20,
+        "durationMs": 1500,
+        "hitProgress": 0.93,
+        "stopOffset": 0.16,
+        "audio": { "src": "assets/chibi/anim/h07_awakened_atk.wav", "durationMs": 2980 },
+        "beats": [
+          { "at": 0.21, "share": 0.25, "emphasis": "light" },
+          { "at": 0.48, "share": 0.25, "emphasis": "light" },
+          { "at": 0.93, "share": 0.50, "emphasis": "heavy" }
+        ]
+      }
+    }
   }
 };
